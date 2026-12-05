@@ -16,6 +16,18 @@ body:
     multiple: true
     options:
       # areas:begin (generated from .github/labels.yml; per-repo)
+      - atproto
+      - auth
+      - build
+      - ci
+      - docs
+      - infra
+      - ui
+      - input
+      - storage
+      - network
+      - media
+      - update
       - core
       - godot
       - data
