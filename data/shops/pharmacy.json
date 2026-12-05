@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "id": "pharmacy",
-  "cost": 40,
+  "cost": 50,
   "startingStock": 60,
-  "startingDemand": 20,
+  "startingDemand": 30,
   "demandGainPerResident": 2,
-  "demandDecayPerDay": 1,
-  "outOfStockDemandDrop": 10,
+  "demandDecayPerDay": 0,
+  "outOfStockDemandDrop": 20,
   "demandPerUnit": 10,
   "pricePerUnit": 3,
-  "restockAmount": 50,
-  "nearbyFloorRange": 2,
-  "outOfStockSatisfactionLoss": 5
+  "restockAmount": 60,
+  "nearbyFloorRange": 3,
+  "outOfStockSatisfactionLoss": 10
 }

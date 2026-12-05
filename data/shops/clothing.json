@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "id": "clothing",
-  "cost": 40,
-  "startingStock": 60,
+  "cost": 60,
+  "startingStock": 50,
   "startingDemand": 20,
-  "demandGainPerResident": 2,
-  "demandDecayPerDay": 1,
-  "outOfStockDemandDrop": 10,
-  "demandPerUnit": 10,
-  "pricePerUnit": 3,
-  "restockAmount": 50,
+  "demandGainPerResident": 3,
+  "demandDecayPerDay": 2,
+  "outOfStockDemandDrop": 12,
+  "demandPerUnit": 12,
+  "pricePerUnit": 5,
+  "restockAmount": 40,
   "nearbyFloorRange": 2,
-  "outOfStockSatisfactionLoss": 5
+  "outOfStockSatisfactionLoss": 6
 }

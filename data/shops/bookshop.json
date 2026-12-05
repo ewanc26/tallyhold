@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "id": "bookshop",
-  "cost": 40,
-  "startingStock": 60,
-  "startingDemand": 20,
-  "demandGainPerResident": 2,
-  "demandDecayPerDay": 1,
-  "outOfStockDemandDrop": 10,
-  "demandPerUnit": 10,
-  "pricePerUnit": 3,
-  "restockAmount": 50,
-  "nearbyFloorRange": 2,
-  "outOfStockSatisfactionLoss": 5
+  "cost": 50,
+  "startingStock": 80,
+  "startingDemand": 15,
+  "demandGainPerResident": 1,
+  "demandDecayPerDay": 0,
+  "outOfStockDemandDrop": 5,
+  "demandPerUnit": 12,
+  "pricePerUnit": 4,
+  "restockAmount": 80,
+  "nearbyFloorRange": 3,
+  "outOfStockSatisfactionLoss": 2
 }
