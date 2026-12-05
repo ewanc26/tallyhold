@@ -11,3 +11,4 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 - The Milestone 1 spike: a C# simulation core with base-ten quantisation and a data-driven rule engine, a Godot front-end whose `SimCore` facade emits one `DayResolved` signal per day, a headless CLI, and a boundary smoke test. Shipped with the repository's shared flow: CI gate, flow checks, dependabot, licence, contributing guide and house-style README. ([#1](https://github.com/ewanc26/tallyhold/pull/1))
 - Shop and office floors with stock, demand, restocking and staffing. ([#4](https://github.com/ewanc26/tallyhold/pull/4))
+- Full gamepad navigation with explicit focus neighbours, data-driven default bindings and hold-to-confirm controls. ([#7](https://github.com/ewanc26/tallyhold/pull/7))
