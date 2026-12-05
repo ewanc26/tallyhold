@@ -25,8 +25,11 @@ public sealed class Simulation
 
     public TowerState State { get; }
 
+    /// <summary>Builds a floor of a balance floor kind, or opens a shop of a shop type from data/shops.</summary>
     public CommandResult PlaceFloor(string kind)
     {
+        if (_balance.Shops.TryGetValue(kind, out var shop))
+            return OpenShop(shop);
         if (!_balance.Floors.TryGetValue(kind, out var spec))
             return CommandResult.Reject(ReasonCodes.UnknownFloorKind);
         if (!State.Wallet.TrySpend(spec.Cost))
@@ -34,6 +37,17 @@ public sealed class Simulation
 
         State.Floors.Add(new Floor(State.NextFloorId++, kind, spec.Capacity));
         State.Raise("floor_built");
+        return CommandResult.Ok();
+    }
+
+    private CommandResult OpenShop(ShopSpec shop)
+    {
+        if (!State.Wallet.TrySpend(shop.Cost))
+            return CommandResult.Reject(ReasonCodes.InsufficientCoins);
+
+        State.Floors.Add(new Floor(State.NextFloorId++, shop.Id, 0, new ShopState(shop.StartingStock, shop.StartingDemand)));
+        State.Raise("floor_built");
+        State.Raise("shop_opened");
         return CommandResult.Ok();
     }
 

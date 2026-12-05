@@ -100,6 +100,7 @@ public class SimulationTests
         for (int day = 0; day < 30; day++)
         {
             if (day == 0) { a.PlaceFloor("home"); b.PlaceFloor("home"); }
+            if (day == 1) { a.PlaceFloor("cafe"); b.PlaceFloor("cafe"); }
             if (day == 5) { a.UpgradeElevator(); b.UpgradeElevator(); }
             a.EndDay();
             b.EndDay();

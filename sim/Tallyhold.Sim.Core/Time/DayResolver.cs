@@ -1,4 +1,5 @@
 using Tallyhold.Sim.Core.Economy;
+using Tallyhold.Sim.Core.Floors;
 using Tallyhold.Sim.Core.Residents;
 using Tallyhold.Sim.Core.Rules;
 using Tallyhold.Sim.Core.Tower;
@@ -28,19 +29,21 @@ public static class DayResolver
         int arrivals = TryArrive(s, b);
         int departures = Depart(s, b);
 
-        // 5: income from residents who are content enough to pay rent.
+        // 5: income from residents who are content enough to pay rent, and from stocked shops.
         long income = 0;
         foreach (var r in s.Residents)
         {
             if (r.Satisfaction.Value >= b.RentSatisfactionThreshold) income += b.RentPerResident;
         }
+        income += ShopDay.Income(s, b);
         s.Wallet.Earn(income);
 
-        // 6: satisfaction moves with commute time.
+        // 6: satisfaction moves with commute time and with empty shops nearby.
         foreach (var r in s.Residents)
         {
             r.Satisfaction.Add(trips >= s.Residents.Count ? b.CommuteGain : -b.CommuteLoss);
         }
+        ShopDay.Satisfaction(s, b);
 
         s.Day++;
         return new DayReport(day, trips, arrivals, departures, income, firings);

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Tallyhold.Sim.Core.Floors;
 
 namespace Tallyhold.Sim.Core.Tower;
 
@@ -23,9 +24,13 @@ public static class TowerHash
 
     public static string Canonical(TowerState s)
     {
-        var floors = string.Join(",", s.Floors.Select(f => $"{f.Id}:{f.Kind}:{f.Capacity}"));
+        var floors = string.Join(",", s.Floors.Select(f => $"{f.Id}:{f.Kind}:{f.Capacity}{ShopPart(f)}"));
         var residents = string.Join(",", s.Residents.Select(r => $"{r.Id}@{r.HomeFloorId}#{r.Satisfaction.Raw}"));
         return FormattableString.Invariant(
             $"day={s.Day};coins={s.Wallet.Coins};speed={s.Elevator.Speed};rng={s.Rng.State};floors=[{floors}];residents=[{residents}];next={s.NextFloorId}/{s.NextResidentId}");
     }
+
+    /// <summary>Shop gauges, both at full accumulator precision. Empty for floors that are not shops.</summary>
+    private static string ShopPart(Floor f) =>
+        f.Shop is null ? string.Empty : $"~stock={f.Shop.Stock.Raw}/demand={f.Shop.Demand.Raw}";
 }
