@@ -64,6 +64,9 @@ public sealed class RuleEngine
         "floors.count" => s.Floors.Count,
         "elevator.speed" => s.Elevator.Speed,
         "coins" => s.Wallet.Coins,
+        "shops.count" => s.Floors.Count(f => f.IsShop),
+        "shops.out_of_stock" => s.Floors.Count(f => f.IsShop && f.Shop!.Stock.Value == 0),
+        "jobs.filled" => s.Residents.Count(r => r.IsEmployed),
         _ => throw new InvalidOperationException($"unknown value {name}"),
     };
 
@@ -78,6 +81,12 @@ public sealed class RuleEngine
                     break;
                 case "coins":
                     s.Wallet.Adjust(effect.Amount);
+                    break;
+                case "shops.demand":
+                    foreach (var f in s.Floors.Where(f => f.IsShop)) f.Shop!.Demand.Add((int)effect.Amount);
+                    break;
+                case "shops.stock":
+                    foreach (var f in s.Floors.Where(f => f.IsShop)) f.Shop!.Stock.Add((int)effect.Amount);
                     break;
                 default:
                     throw new InvalidOperationException($"unknown target {effect.Target}");
