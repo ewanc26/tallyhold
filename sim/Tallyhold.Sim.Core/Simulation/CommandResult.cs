@@ -7,6 +7,8 @@ public static class ReasonCodes
     public const string UnknownFloorKind = "unknown_floor_kind";
     public const string InsufficientCoins = "insufficient_coins";
     public const string ElevatorAtMaxSpeed = "elevator_at_max_speed";
+    public const string UnknownFloor = "unknown_floor";
+    public const string NotAShop = "not_a_shop";
 }
 
 /// <summary>The result of a player command: accepted, or rejected with a reason code.</summary>

@@ -101,6 +101,7 @@ public class SimulationTests
         {
             if (day == 0) { a.PlaceFloor("home"); b.PlaceFloor("home"); }
             if (day == 1) { a.PlaceFloor("cafe"); b.PlaceFloor("cafe"); }
+            if (day == 2) { a.RestockShop(2); b.RestockShop(2); }
             if (day == 5) { a.UpgradeElevator(); b.UpgradeElevator(); }
             a.EndDay();
             b.EndDay();

@@ -15,6 +15,7 @@ public sealed record Balance
     public required int StartingElevatorSpeed { get; init; }
     public required int MaxElevatorSpeed { get; init; }
     public required long ElevatorUpgradeCost { get; init; }
+    public required long RestockCost { get; init; }
     public required int StartingSatisfaction { get; init; }
     public required int ArrivalChancePercent { get; init; }
     public required long RentPerResident { get; init; }
@@ -50,6 +51,7 @@ public sealed record Balance
             StartingElevatorSpeed = JsonFields.Int(r, "startingElevatorSpeed"),
             MaxElevatorSpeed = JsonFields.Int(r, "maxElevatorSpeed"),
             ElevatorUpgradeCost = JsonFields.Long(r, "elevatorUpgradeCost"),
+            RestockCost = JsonFields.Long(r, "restockCost"),
             StartingSatisfaction = JsonFields.Int(r, "startingSatisfaction"),
             ArrivalChancePercent = JsonFields.Int(r, "arrivalChancePercent"),
             RentPerResident = JsonFields.Long(r, "rentPerResident"),
