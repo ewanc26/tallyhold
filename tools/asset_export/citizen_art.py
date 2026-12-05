@@ -11,7 +11,7 @@ def paint(canvas, slot, row):
         canvas.outline()
     elif slot == "trousers":
         citizen_body.paint_trousers(canvas, style, row)
-        canvas.outline()
+        canvas.outline(skip=lambda x, y: y >= 21)  # row 21 and below belong to the shoes
     elif slot == "shoes":
         citizen_body.paint_shoes(canvas, style, row)
         canvas.outline()

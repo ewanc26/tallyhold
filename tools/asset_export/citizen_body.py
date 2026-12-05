@@ -89,32 +89,32 @@ def paint_trousers(c, style, row):
     r = ramp_for(row["palette"])
     c.rect(4, 16, 8, 1, r.dark)
     if style == 0:  # long trousers
-        c.slab(4, 17, 4, 5, r)
-        c.slab(8, 17, 4, 5, r)
+        c.slab(4, 17, 4, 4, r)
+        c.slab(8, 17, 4, 4, r)
     elif style == 1:  # jeans: stitching down each leg
-        c.slab(4, 17, 4, 5, r)
-        c.slab(8, 17, 4, 5, r)
+        c.slab(4, 17, 4, 4, r)
+        c.slab(8, 17, 4, 4, r)
         c.set(5, 18, r.highlight)
         c.set(10, 18, r.highlight)
     elif style == 2:  # shorts, bare knees
         c.slab(4, 17, 4, 2, r)
         c.slab(8, 17, 4, 2, r)
-        c.slab(4, 19, 4, 3, SKIN)
-        c.slab(8, 19, 4, 3, SKIN)
+        c.slab(4, 19, 4, 2, SKIN)
+        c.slab(8, 19, 4, 2, SKIN)
     elif style == 3:  # cargo: side pockets
-        c.slab(4, 17, 4, 5, r)
-        c.slab(8, 17, 4, 5, r)
+        c.slab(4, 17, 4, 4, r)
+        c.slab(8, 17, 4, 4, r)
         c.rect(4, 18, 2, 3, r.shade)
         c.rect(10, 18, 2, 3, r.shade)
     elif style == 4:  # skirt: one panel with a hem
-        c.slab(4, 17, 8, 5, r)
+        c.slab(4, 17, 8, 4, r)
         c.rect(7, 17, 1, 4, r.shade)
-        c.rect(4, 21, 8, 1, r.dark)
+        c.rect(4, 20, 8, 1, r.dark)
     else:  # pinstripe
-        c.slab(4, 17, 4, 5, r)
-        c.slab(8, 17, 4, 5, r)
-        c.rect(5, 17, 1, 5, r.highlight)
-        c.rect(9, 17, 1, 5, r.highlight)
+        c.slab(4, 17, 4, 4, r)
+        c.slab(8, 17, 4, 4, r)
+        c.rect(5, 17, 1, 4, r.highlight)
+        c.rect(9, 17, 1, 4, r.highlight)
 
 
 def paint_shoes(c, style, row):

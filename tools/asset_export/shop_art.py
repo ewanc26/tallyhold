@@ -112,7 +112,7 @@ def _counter(c, look):
     c.rect(45, 26, 10, 9, GLASS.mid)
     c.rect(45, 26, 10, 1, GLASS.highlight)
     c.set(53, 37, GREY_LIGHT)
-    c.outline()
+    c.outline(skip=lambda x, y: 4 <= x <= 40 and 25 <= y <= 37)  # keep the window open
 
 
 def paint(c, slot, row):
