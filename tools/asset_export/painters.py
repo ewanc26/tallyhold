@@ -1,7 +1,7 @@
 """Maps each template to its painter. A painter draws one variation onto a canvas.
 
-A template with no painter yet returns None, and the build falls back to the
-placeholder shapes in render.py.
+Painters are pure: the same row always gives the same pixels. Source PNGs
+(sources.py) override a painter for a variation that has one.
 """
 import citizen_art
 import furniture_art
@@ -22,15 +22,14 @@ PAINTERS = {
 
 
 def paint_canvas(name, tpl, row):
-    """The drawn Canvas for one variation, or None when the template has no painter."""
+    """The drawn Canvas for one variation. Every template in data/templates has a painter."""
     painter = PAINTERS.get(name)
     if painter is None:
-        return None
+        raise KeyError("no painter for template %r" % name)
     canvas = Canvas(tpl["canvas"]["width"], tpl["canvas"]["height"])
     return painter(canvas, row["slot"], row)
 
 
 def paint_rgba(name, tpl, row, colours):
-    """RGBA bytes for one variation, or None when the template has no painter."""
-    canvas = paint_canvas(name, tpl, row)
-    return None if canvas is None else canvas.rgba(colours)
+    """RGBA bytes for one variation."""
+    return paint_canvas(name, tpl, row).rgba(colours)

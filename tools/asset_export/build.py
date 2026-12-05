@@ -43,16 +43,11 @@ def _draw_order(tpl):
 
 def _template_outputs(name, tpl, rows, sources, colours, outputs):
     width, height = tpl["canvas"]["width"], tpl["canvas"]["height"]
-    slots = {slot["id"]: slot for slot in tpl["slots"]}
     frames = []
     for row in rows:
-        slot = slots[row["slot"]]
         source = sources.get((name, row["slot"]), {}).get(row["name"])
         if source is None:
             source = painters.paint_rgba(name, tpl, row, colours)
-        if source is None:
-            source = render.placeholder(width, height, slot["box"], row["style"],
-                                        colours[row["palette"]])
         frames.append(source)
     layers = []
     for slot in _draw_order(tpl):

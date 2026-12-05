@@ -1,7 +1,7 @@
 """Reads optional per-slot source PNGs from art/source/<template>/<slot>/<variation name>.png.
 
-A slot with no source folder, or with an empty one, falls back to the
-placeholder shapes in render.py. A slot that has source PNGs must have
+A slot with no source folder, or with an empty one, is drawn by its painter
+(painters.py). A slot that has source PNGs must have
 exactly one per variation, each at the template's canvas size.
 """
 import os
