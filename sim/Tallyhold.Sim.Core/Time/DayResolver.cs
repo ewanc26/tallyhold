@@ -16,6 +16,8 @@ public static class DayResolver
     public static DayReport Resolve(TowerState s, RuleEngine rules, Balance b)
     {
         int day = s.Day;
+        // The reward baseline. The start of a day is the end of the one before, so nothing extra is saved.
+        int startMean = HiveFeatures.MeanSatisfaction(s);
 
         // 1 and 2: events, then rules that react to them.
         s.Raise("day_started");
@@ -28,7 +30,8 @@ public static class DayResolver
 
         // 4: resident moves. Arrivals use the seeded RNG; departures use the satisfaction threshold.
         int arrivals = TryArrive(s, b);
-        int departures = Depart(s, b);
+        var decisions = new List<HiveDecision>();
+        int departures = Depart(s, b, decisions);
 
         // 5: income from residents who are content enough to pay rent, and from stocked shops.
         long income = 0;
@@ -46,6 +49,10 @@ public static class DayResolver
         }
         ShopDay.Satisfaction(s, b);
         OfficeDay.Satisfaction(s, b);
+
+        // 7: the hive learns once the day's satisfaction and income are known (brief 6.9).
+        int reward = HiveLearning.Reward(startMean, HiveFeatures.MeanSatisfaction(s), income, b.RequireHive());
+        HiveLearning.Apply(s.Hive, decisions, reward);
 
         s.Day++;
         return new DayReport(day, trips, arrivals, departures, income, firings);
@@ -72,14 +79,16 @@ public static class DayResolver
     /// The rule sets the leave threshold. A resident below it is eligible to leave, and the hive decides which
     /// eligible residents actually go (brief 6.9). Residents at or above the threshold always stay.
     /// </summary>
-    private static int Depart(TowerState s, Balance b)
+    private static int Depart(TowerState s, Balance b, List<HiveDecision> decisions)
     {
         int hiveMean = HiveFeatures.MeanSatisfaction(s);
         var leaving = new HashSet<Resident>();
         foreach (var r in s.Residents)
         {
             if (r.Satisfaction.Value >= b.LeaveSatisfactionThreshold) continue;
-            if (s.Hive.Decide(HiveFeatures.For(s, b, r, hiveMean)).Leave) leaving.Add(r);
+            var decision = s.Hive.Decide(HiveFeatures.For(s, b, r, hiveMean));
+            decisions.Add(decision);
+            if (decision.Leave) leaving.Add(r);
         }
         return s.Residents.RemoveAll(leaving.Contains);
     }
