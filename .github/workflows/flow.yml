@@ -1,0 +1,18 @@
+name: flow
+
+# The stack's shared flow checks, hosted by Wolfram (docs/flow.md there). Pinned
+# to a Wolfram tag rather than main, and bumped deliberately, so a change in
+# Wolfram cannot turn this repo red without a PR here.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  flow:
+    uses: ewanc26/wolfram/.github/workflows/flow-reusable.yml@v0.45.0
+    with:
+      canon_ref: v0.45.0
+      macos9_c89: false
