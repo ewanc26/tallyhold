@@ -1,12 +1,12 @@
 """Writes build outputs under the output root.
 
-Only the sprites/ and palettes/ folders are owned by the exporter. Their
+Only the sprites/, palettes/ and animations/ folders are owned by the exporter. Their
 generated PNG and JSON files are removed before writing, so a deleted
 variation does not leave a stale atlas behind. Other files are left alone.
 """
 import os
 
-OWNED_FOLDERS = ("sprites", "palettes")
+OWNED_FOLDERS = ("sprites", "palettes", "animations")
 OWNED_SUFFIXES = (".png", ".json")
 
 
