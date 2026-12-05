@@ -29,6 +29,7 @@ A 2D pixel-art tower-building civilisation game. The simulation core is C# with 
 ```sh
 dotnet test sim/Tallyhold.Sim.Tests/Tallyhold.Sim.Tests.csproj
 tools/ci/check_core.sh
+python3 -I -m unittest discover -s tools/audio_export/tests
 godot --headless --path godot --import
 godot --headless --path godot -s res://tests/smoke_boundary.gd   # exit 0 = pass
 ```

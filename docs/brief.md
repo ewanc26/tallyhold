@@ -71,6 +71,8 @@ These come from the standing requirements for everything built by Ewan, and they
 
 We will also add: readable pixel-art contrast, scalable UI text, colour-blind-safe status icons (never colour alone), and an option to slow game speed.
 
+Sound is never the only cue. Every sound effect has a visual equivalent: status text or an icon shows the same event (an accepted or rejected command, a floor built, the day's income, elevator trips, a save or a load). A player who cannot hear the game, or has muted it, still sees the result. The sound effects are generated from `data/audio/sfx.json` (see `tools/audio_export/MODULE.md`).
+
 ## 5. Asset System: Templates and Variations
 
 All visible art is built from a small set of templates. Each template has a fixed canvas size, a fixed anchor point, and named variation slots. A variation is a palette swap, a detail swap, or both.

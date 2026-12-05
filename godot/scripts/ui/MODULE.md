@@ -7,6 +7,7 @@
 - `focus_grid.gd`: `FocusGrid.link_rows(rows)` sets explicit left, right, top and bottom focus neighbours. Where no control lies in a direction, the neighbour is the control itself.
 - `floor_panel.gd`: `FloorPanel.build(floor, residents)` builds the generic panel for one snapshot floor. It names the kind, so a kind the view does not know still reads clearly and never crashes the view. Every field has a default.
 - `hold_to_confirm.gd`: `HoldToConfirm`, a button for destructive actions. It emits `confirmed` only after the hold time from `InputDefaults.hold_to_confirm_ms()`. Releasing early cancels, and progress shows as text.
+- `main_view.gd` also plays a sound for each action; the sounds come from `scripts/audio/sfx_player.gd`, and each has a visual equivalent in the status text (brief section 4).
 
 **Controller rules.** Every button has an explicit focus neighbour in each direction. A rebuild restores focus to the same control, or to the default action. The default action is grabbed on start. Nothing is focusable only by mouse.
 

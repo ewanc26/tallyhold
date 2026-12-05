@@ -8,6 +8,7 @@
 - `rules/*.json` holds one rule per file, loaded in filename order and then sorted by id.
 - `animations/<template>.json` holds the animation clips for one asset template (schemaVersion 1): name, fps, loop mode, frames and optional slots and styles. The asset exporter reads it (`tools/asset_export/anim_check.py`). It is not read by the core or Godot code.
 - `input/default_bindings.json` holds the default controller and keyboard bindings, and `holdToConfirmMs`. Its action IDs are stable. It is read by Godot (`godot/scripts/input`), not by the core, so it may hold strings.
+- `audio/sfx.json` holds the sound effects: one entry per sound, with a name, a wave, a pitch sweep or a run of notes, a duration, a volume and an envelope. `tools/audio_export` reads it and writes `godot/assets/sfx`. It is read by the asset tool and Godot, not by the core, so it may hold strings.
 
 **Dependencies.** `balance/`, `shops/` and `rules/` are read by `Tallyhold.Sim.Core.Data.ContentLoader`. Every value there must be an integer, and every name is checked at load time. `input/` is read only by the Godot front-end.
 
