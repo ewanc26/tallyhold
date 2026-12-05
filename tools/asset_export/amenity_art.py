@@ -85,7 +85,8 @@ def _park(c, style, row):
         c.rect(40, 32, 1, 4, WOOD.dark)
     elif style == 1:  # tree: trunk and round canopy
         c.rect(34, 40, 3, 8, WOOD.mid)
-        c.sphere(28, 30, 14, 12, tint)
+        for x, y in ((29, 32), (31, 30), (34, 28), (38, 28), (41, 31), (40, 35), (30, 36)):
+            c.blade(35, 39, x, y, tint)
     elif style == 2:  # fountain: a basin with water, a pedestal, a jet and falling drops
         c.slab(28, 42, 14, 5, STONE)  # basin
         c.rect(30, 43, 10, 2, GLASS.mid)  # water
@@ -134,7 +135,8 @@ def _lounge(c, style, row):
         c.rect(49, 44, 1, 3, WOOD.dark)
         c.rect(56, 44, 1, 3, WOOD.dark)
         c.slab(50, 38, 6, 4, ramp(0))
-        c.sphere(48, 32, 10, 7, ramp(3))
+        for x, y in ((48, 33), (51, 31), (55, 31), (58, 33), (50, 35), (56, 35)):
+            c.blade(53, 38, x, y, ramp(3))
     elif style == 4:  # tall bar stool
         c.sphere(49, 36, 9, 3, tint)
         c.rect(53, 39, 1, 7, GREY_DARK)
