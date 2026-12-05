@@ -28,7 +28,9 @@ The rules below follow the pixel-art references listed at the end. Each is appli
 
 - `export.py`: command line entry point; `run()` loads, validates, builds and writes.
 - `loader.py`: reads the JSON files and raises `DataError` with every problem found.
-- `validate.py`: checks canvas and anchor, slot boxes, variation grids (styles x swaps), palette indices, shop types, and the budget in `data/asset_budget.json`.
+- `validate.py`: checks canvas and anchor, slot boxes, variation grids (styles x swaps), palette indices, shop types, the animation clips (through `anim_check.py`), and the budget in `data/asset_budget.json`.
+- `anim_check.py`: checks each clip in `data/animations/`: name, fps (1 to 30), loop mode, frame count (2 to 8), slots, styles, shifts (-2 to 2), and poses against each slot's `poses`.
+- `anim_build.py`: paints the clip frames with the same painters, applies each frame's shift, writes the frame strips and `animations/index.json`. A shift that would push an opaque cell off the canvas is an error.
 - `sources.py`: reads optional source PNGs and checks their names and sizes.
 - `painters.py`: maps each template name to its painter and draws one variation onto a canvas.
 - `pixels.py`: the `Canvas` (rectangles, discs, spheres, lit slabs, the outline pass, RGBA output).
@@ -44,7 +46,7 @@ The rules below follow the pixel-art references listed at the end. Each is appli
 - `build.py`: builds all output bytes and the JSON indexes.
 - `png.py`: a stdlib PNG encoder and decoder (8-bit RGB or RGBA, non-interlaced).
 - `writer.py`: clears generated `sprites/` and `palettes/` files and writes the new ones.
-- `tests/`: `unittest` suite. Run `python3 -m unittest discover -s tools/asset_export/tests` from the repository root. `test_citizen.py` checks that the body has a variant for each of the six skin tones and that no shirt pixel is skin. `test_art.py` checks that drawn layers have an outline and at least four colours, that backgrounds have no outline, that every pixel is a master palette entry, and that the seven shopfronts differ.
+- `tests/`: `unittest` suite. Run `python3 -I -m unittest discover -s tools/asset_export/tests` from the repository root. `test_animation.py` checks the real clip data, the validation errors, frame counts and fps, that each clip's rest frame equals the static layer, that frames add no colour to their sprite, and that the index is byte-identical across runs. `test_citizen.py` checks that the body has a variant for each of the six skin tones and that no shirt pixel is skin. `test_art.py` checks that drawn layers have an outline and at least four colours, that backgrounds have no outline, that every pixel is a master palette entry, and that the seven shopfronts differ.
 
 ## Layout notes
 
@@ -56,7 +58,22 @@ The rules below follow the pixel-art references listed at the end. Each is appli
 - Shop layers draw in slot order: awning, sign, goods, counter, lighting. The counter layer holds the wall, window frame, door and counter, and leaves the window open so the goods show through.
 - The office door sits inside the `desk_bay` slot, and the window in `signage`, so each room element keeps its slot box.
 
-**Outputs.** `sprites/layers/<template>/<slot>.png`, `sprites/<template>_atlas.png` with `sprites/<template>_atlas.json`, `palettes/master.png` and `palettes/master.json`. Each JSON index lists every variation with its id, slot, style, swap, palette index and atlas position.
+## Animation
+
+Clips are data, in `data/animations/<template>.json` (schemaVersion 1). Each clip has a `name`, an `fps` (whole number, 1 to 30), a `loop` mode, a list of `frames` (2 to 8), and optionally `slots` (default: every slot) and `styles` (default: all).
+
+- `loop`: `loop` repeats the frames, `ping_pong` plays them forwards then backwards, `once` plays them and holds the last frame.
+- A frame may hold `dx` and `dy` (whole numbers from -2 to 2), which move every slot of the clip, and `slots`, which gives one slot its own `[dx, dy]` instead. A frame may also hold `pose`, the painter's frame number. Poses need a slot `poses` count in the template (default 1); the car and the park fixture have three.
+- A frame with no shift and pose 0 is the static sprite. The clip's first frame is that rest pose in every clip except `doors_close`, which starts open.
+- Frames are painted by code, so a variation's source PNG (see Layout notes) is not used for its animation.
+
+Clips in the data today: `citizen.idle` (2 frames at 2 fps, so 500 ms each: the figure drops 1 px while the legs stay), `citizen.walk` (4 frames at 10 fps, the legs step by 1 px), `lobby.doors_open` and `lobby.doors_close` (3 poses each at 8 fps, once), `lobby.car_moving` (2 frames at 4 fps, the car bobs 1 px), and `amenity.fountain_water` (3 poses at 4 fps, the drops move along their arcs, for style 2 only).
+
+**Frame strips.** `animations/<template>/<clip>/<slot>.png`: one row per variation of the slot (in data order), one cell per frame, each cell the template's canvas size. `animations/index.json` lists every clip with `id` (`template.name`), `fps`, `loop`, `frames`, `frameWidth`, `frameHeight` and `strips`, and each strip names its slot, its file (relative to `animations/`) and its variation ids in row order.
+
+**Budget.** Animation frames are not variations. They draw on existing variations, so they do not count toward the variant budget in `data/asset_budget.json`, which is unchanged.
+
+**Outputs.** `sprites/layers/<template>/<slot>.png`, `sprites/<template>_atlas.png` with `sprites/<template>_atlas.json`, `palettes/master.png` and `palettes/master.json`. Each JSON index lists every variation with its id, slot, style, swap, palette index and atlas position. Animation outputs are listed above.
 
 **Checks.** Any failure exits with status 1 and prints one `error:` line per problem, and nothing is written.
 
