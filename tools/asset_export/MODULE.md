@@ -69,7 +69,7 @@ Clips are data, in `data/animations/<template>.json` (schemaVersion 1). Each cli
 
 Clips in the data today: `citizen.idle` (2 frames at 2 fps, so 500 ms each: the figure drops 1 px while the legs stay), `citizen.walk` (4 frames at 10 fps, the legs step by 1 px), `lobby.doors_open` and `lobby.doors_close` (3 poses each at 8 fps, once), `lobby.car_moving` (2 frames at 4 fps, the car bobs 1 px), and `amenity.fountain_water` (3 poses at 4 fps, the drops move along their arcs, for style 2 only).
 
-**Frame strips.** `animations/<template>/<clip>/<slot>.png`: one row per variation of the slot (in data order), one cell per frame, each cell the template's canvas size. `animations/index.json` lists every clip with `id` (`template.name`), `fps`, `loop`, `frames`, `frameWidth`, `frameHeight` and `strips`, and each strip names its slot, its file (relative to `animations/`) and its variation ids in row order.
+**Frame strips.** `animations/<template>/<clip>/<slot>.png`: one row per variation of the slot (in data order), one cell per frame, each cell the template's canvas size. `animations/index.json` lists every clip with `id` (`template.name`), `fps`, `loop`, `frames`, `frameWidth`, `frameHeight` and `strips`, and each strip names its slot, its file (relative to `animations/`) and its variation ids in row order. Strips are listed back to front in the template's draw order, so a layer stack can draw them in list order.
 
 **Budget.** Animation frames are not variations. They draw on existing variations, so they do not count toward the variant budget in `data/asset_budget.json`, which is unchanged.
 

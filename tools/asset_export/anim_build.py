@@ -6,7 +6,7 @@ then moved by the frame's integer shift. A frame with no shift and pose 0 is the
 
 Outputs:
   animations/<template>/<clip>/<slot>.png   frame strip, frame width x frame height per cell
-  animations/index.json                      every clip: fps, loop, frames, strips
+  animations/index.json                      every clip: fps, loop, frames, strips (strips back to front)
 
 Output is deterministic: sorted iteration, integer maths, no timestamps.
 """
@@ -67,13 +67,23 @@ def _strip(stem, tpl, clip, slot_id, rows, colours, errors):
     return count, data, [row["id"] for row in chosen]
 
 
+def _back_to_front(tpl):
+    """Slots in draw order, so a Godot layer stack can draw the strips in list order.
+    Same rule as build._draw_order, which this module cannot import without a cycle."""
+    order = tpl.get("drawOrder")
+    if order is None:
+        return tpl["slots"]
+    by_id = {slot["id"]: slot for slot in tpl["slots"]}
+    return [by_id[sid] for sid in order]
+
+
 def _clip_entries(stem, tpl, clip, rows, colours, outputs, errors):
     """Add one strip per animated slot for a clip, and return its index entry."""
     width, height = tpl["canvas"]["width"], tpl["canvas"]["height"]
     slot_ids = clip.get("slots") or [s["id"] for s in tpl["slots"]]
     strips = []
     frame_count = len(clip["frames"])
-    for slot in tpl["slots"]:
+    for slot in _back_to_front(tpl):
         if slot["id"] not in slot_ids:
             continue
         count, data, ids = _strip(stem, tpl, clip, slot["id"], rows, colours, errors)
