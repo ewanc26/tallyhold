@@ -30,6 +30,10 @@ public partial class SimCore : Node
 
     public GDict UpgradeElevator() => ToDict(Sim().UpgradeElevator());
 
+    public GDict RestockShop(long floorId) => ToDict(Sim().RestockShop((int)floorId));
+
+    public GDict StaffOffice(long floorId) => ToDict(Sim().StaffOffice((int)floorId));
+
     public void EndDay()
     {
         var sim = Sim();
@@ -81,6 +85,10 @@ public partial class SimCore : Node
                 ["kind"] = f.Kind,
                 ["capacity"] = f.Capacity,
                 ["occupants"] = f.Occupants,
+                ["stock"] = f.Stock,
+                ["demand"] = f.Demand,
+                ["jobs"] = f.Jobs,
+                ["filled"] = f.Filled,
             });
         }
 
