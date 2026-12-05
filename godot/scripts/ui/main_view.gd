@@ -8,6 +8,7 @@ const SEED := 20260512
 
 var _header: Label
 var _message: Label
+var _lobby: LobbyPanel
 var _floors: HBoxContainer
 var _default_focus: Button
 
@@ -38,6 +39,9 @@ func _build_ui() -> void:
 	_header.add_theme_font_size_override("font_size", 28)
 	column.add_child(_header)
 
+	_lobby = LobbyPanel.new()
+	column.add_child(_lobby)
+
 	_floors = HBoxContainer.new()
 	_floors.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_floors)
@@ -48,11 +52,13 @@ func _build_ui() -> void:
 		func(): _core.EndDay())
 	var build := _make_button("Build home  [%s]" % InputDefaults.hint(&"place_home"), "place_home_button",
 		func(): _show_result("Build home", _core.PlaceFloor("home")))
+	var park := _make_button("Build park", "place_park_button",
+		func(): _show_result("Build park", _core.PlaceFloor("park")))
 	var upgrade := _make_button("Upgrade elevator  [%s]" % InputDefaults.hint(&"upgrade_elevator"),
 		"upgrade_elevator_button", func(): _show_result("Upgrade elevator", _core.UpgradeElevator()))
-	for b in [end_day, build, upgrade]:
+	for b in [end_day, build, park, upgrade]:
 		buttons.add_child(b)
-	FocusGrid.link_rows([[end_day, build, upgrade]])
+	FocusGrid.link_rows([[end_day, build, park, upgrade]])
 
 	_message = Label.new()
 	column.add_child(_message)
@@ -76,11 +82,13 @@ func _on_day_resolved(payload: Dictionary) -> void:
 	print("[Tallyhold] day resolved: day=%d trips=%d arrivals=%d income=%d" % [
 		payload["day"], report["elevator_trips"], report["arrivals"], report["income"]])
 	_refresh(payload["snapshot"])
+	_lobby.run_day(int(report["elevator_trips"]))
 
 
 func _refresh(snapshot: Dictionary) -> void:
 	_header.text = "Tallyhold  -  Day %d  -  Coins %d  -  Elevator speed %d" % [
 		snapshot["day"], snapshot["coins"], snapshot["elevator_speed"]]
+	_lobby.set_speed(int(snapshot["elevator_speed"]))
 
 	var previous: Control = get_viewport().gui_get_focus_owner()
 	# Detach before freeing, so the old panels are gone from the tree at once.

@@ -43,6 +43,7 @@ func _initialize() -> void:
 	_check_focus_restore(main, core)
 	_check_hold_to_confirm()
 	_check_animation_clips()
+	_check_lobby_and_park(main)
 
 	_measure_crossing()
 
@@ -298,3 +299,68 @@ func _check_animation_clips() -> void:
 	_check(cell != null and cell.region.position == Vector2(16, 3 * 24),
 		"a cell is cut at its frame column and variation row")
 	player.free()
+
+
+## The lobby car runs its close, trips and open sequence, and a new day interrupts a run still going. The park's
+## fountain and the commuting walk come from the snapshot, and the park can be built from the view.
+func _check_lobby_and_park(main: Node) -> void:
+	var lobby := LobbyPanel.new()
+	lobby.set_speed(3)
+	lobby.run_day(2)
+	_check(lobby.is_busy(), "a day with trips starts the lobby car")
+	var seen_closed := false
+	for i in 400:
+		lobby.tick(0.01)
+		seen_closed = seen_closed or lobby.car_frame() == 0
+	_check(not lobby.is_busy(), "the lobby car finishes its sequence")
+	_check(lobby.car_frame() == 2, "the car ends with its doors open")
+	_check(seen_closed, "the car begins with its doors closed")
+
+	lobby.run_day(5)
+	lobby.tick(0.1)
+	lobby.run_day(1)
+	for i in 400:
+		lobby.tick(0.01)
+	_check(not lobby.is_busy() and lobby.car_frame() == 2, "a new day replaces a run still going and ends open")
+
+	lobby.run_day(0)
+	_check(not lobby.is_busy(), "a day without trips leaves the car idle")
+	lobby.free()
+
+	var car := ClipPlayer.new()
+	car.setup("lobby.car_moving", 0, 3)
+	car.advance(1.49)
+	_check(car.is_running(), "three cycles of car_moving (1.5 s) keep it running before the end")
+	car.advance(0.02)
+	_check(not car.is_running() and car.current_frame() == 1, "three cycles end on the last frame of the clip")
+	car.free()
+
+	var park := FloorPanel.build({"id": 3, "kind": "park", "capacity": 0, "occupants": 0}, [])
+	var fountains := _players_in(park)
+	_check(fountains.size() == 1 and fountains[0].clip_id() == "amenity.fountain_water",
+		"a park shows its fountain")
+	_check(fountains.size() == 1 and fountains[0].layer_count() == 1, "the fountain is one animated layer")
+	park.free()
+
+	var panel := FloorPanel.build({"id": 1, "kind": "home", "capacity": 2, "occupants": 2},
+		[{"id": 7, "home_floor_id": 1, "satisfaction": 60, "job_floor_id": 2},
+		 {"id": 8, "home_floor_id": 1, "satisfaction": 60, "job_floor_id": -1}])
+	var clips := _players_in(panel).map(func(p: ClipPlayer) -> String: return p.clip_id())
+	_check(clips.has("citizen.walk") and clips.has("citizen.idle"),
+		"a resident with a job walks and one without stands idle")
+	panel.free()
+
+	_check(SpriteSheet.static_slot("lobby", "background") != null, "the lobby background comes from the atlas")
+	_check(SpriteSheet.static_cell("lobby", "lobby.background-00-0") != null, "a static variation is found by id")
+
+	var build_park := main.find_child("place_park_button", true, false) as Button
+	_check(build_park != null and build_park.focus_mode != Control.FOCUS_NONE, "the view has a focusable park button")
+
+
+func _players_in(node: Node) -> Array[ClipPlayer]:
+	var found: Array[ClipPlayer] = []
+	for child in node.get_children():
+		if child is ClipPlayer:
+			found.append(child)
+		found.append_array(_players_in(child))
+	return found

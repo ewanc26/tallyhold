@@ -1,8 +1,11 @@
 class_name FloorPanel
 extends RefCounted
-## Builds the panel for one floor from a snapshot entry. Every floor gets the generic panel today:
-## no floor kind has special art yet. The panel names the kind, so an unknown kind still reads clearly.
-## Each resident on the floor shows its idle clip. Every field is read with a default, so a partial or unexpected entry never crashes the view.
+## Builds the panel for one floor from a snapshot entry. Every floor gets the generic panel: it names the kind, so an
+## unknown kind still reads clearly. A park also shows its fountain. Each resident on the floor walks if they have a
+## job, else stands idle. Every field is read with a default, so a partial or unexpected entry never crashes the view.
+
+## The fountain is the park fixture's style 2, as set in data/animations/amenity.json. Art, not timing.
+const FOUNTAIN_STYLE := 2
 
 
 static func build(floor_data: Dictionary, residents: Array) -> PanelContainer:
@@ -24,20 +27,41 @@ static func build(floor_data: Dictionary, residents: Array) -> PanelContainer:
 	kind_line.text = "Kind: %s  (generic panel)" % kind
 	box.add_child(kind_line)
 
+	if kind == "park":
+		box.add_child(_fountain())
+
 	for r in residents:
 		if typeof(r) != TYPE_DICTIONARY or int(r.get("home_floor_id", -1)) != floor_id:
 			continue
 		var row := HBoxContainer.new()
 		var resident_id := int(r.get("id", -1))
-		var figure := ClipPlayer.new()
-		figure.setup("citizen.idle", resident_id)
-		row.add_child(figure)
+		row.add_child(_figure(r, resident_id))
 		var line := Label.new()
 		var satisfaction := int(r.get("satisfaction", 0))
 		line.text = "Resident %d  satisfaction %d  %s" % [resident_id, satisfaction, status_icon(satisfaction)]
 		row.add_child(line)
 		box.add_child(row)
 	return panel
+
+
+## A resident with a job floor is on their way to work, so they walk. Everyone else stands still.
+static func _figure(resident: Dictionary, resident_id: int) -> ClipPlayer:
+	var figure := ClipPlayer.new()
+	var commuting := int(resident.get("job_floor_id", -1)) >= 0
+	figure.setup("citizen.walk" if commuting else "citizen.idle", resident_id)
+	return figure
+
+
+## The park's fountain: the fountain style of the park fixture, animated over the fixture itself.
+static func _fountain() -> ClipPlayer:
+	var fountain := ClipPlayer.new()
+	var clip_data := SpriteSheet.clip("amenity.fountain_water")
+	var strips: Array = clip_data.get("strips", [])
+	var row := 0
+	if not strips.is_empty():
+		row = SpriteSheet.row_with_style(strips[0], "amenity", FOUNTAIN_STYLE)
+	fountain.setup("amenity.fountain_water", row)
+	return fountain
 
 
 ## Status is shown with a symbol as well as colour, so it reads without colour (brief section 4).

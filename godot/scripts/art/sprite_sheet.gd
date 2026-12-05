@@ -1,15 +1,20 @@
 class_name SpriteSheet
 extends RefCounted
-## Reads assets/animations/index.json and cuts frame cells out of the strip PNGs.
-## Pure lookup: it holds caches of parsed data and textures, and no game state.
-## Strips are listed back to front, so a caller that draws them in list order gets the right layering.
+## Reads the generated sprite data and cuts textures out of it. Pure lookup: it caches parsed data and textures,
+## and holds no game state.
+##   assets/animations/index.json       clips; strips are listed back to front, so draw them in list order
+##   assets/animations/<strip file>     one row per variation, one cell per frame
+##   assets/sprites/<template>_atlas.*  every static variation of a template; frames give x and y in the atlas PNG
 
 const INDEX_PATH := "res://assets/animations/index.json"
 const ANIMATIONS_DIR := "res://assets/animations/"
+const SPRITES_DIR := "res://assets/sprites/"
 
 static var _index: Dictionary = {}
 static var _sheets: Dictionary = {}
 static var _cells: Dictionary = {}
+static var _atlases: Dictionary = {}
+static var _statics: Dictionary = {}
 
 
 static func index() -> Dictionary:
@@ -64,6 +69,59 @@ static func cell(clip_data: Dictionary, strip: Dictionary, variation_index: int,
 		atlas.region = Rect2(frame_index * width, row * height, width, height)
 		_cells[key] = atlas
 	return _cells[key]
+
+
+## The row of a strip whose variation has the given style, or 0 when none does.
+## Styles come from the template's atlas, so a clip can show one style of a fixture (the fountain is style 2).
+static func row_with_style(strip: Dictionary, template: String, style: int) -> int:
+	var frames := _atlas(template).get("by_id", {}) as Dictionary
+	var ids: Array = strip.get("variations", [])
+	for i in ids.size():
+		if int(frames.get(str(ids[i]), {}).get("style", -1)) == style:
+			return i
+	return 0
+
+
+## A static variation from a template's atlas, by its id such as "lobby.background-00-0". Null if unknown.
+static func static_cell(template: String, variation_id: String) -> Texture2D:
+	var entry: Dictionary = _atlas(template).get("by_id", {}).get(variation_id, {})
+	return _static_region(template, entry)
+
+
+## The first static variation of a slot, for a layer that is not animated.
+static func static_slot(template: String, slot: String) -> Texture2D:
+	for entry in _atlas(template).get("frames", []):
+		if str(entry.get("slot", "")) == slot:
+			return _static_region(template, entry)
+	return null
+
+
+static func _static_region(template: String, entry: Dictionary) -> Texture2D:
+	if entry.is_empty():
+		return null
+	var atlas := _atlas(template)
+	var key := "%s|%s" % [template, entry.get("id", "")]
+	if not _statics.has(key):
+		var texture := AtlasTexture.new()
+		texture.atlas = atlas.get("texture")
+		texture.region = Rect2(int(entry.get("x", 0)), int(entry.get("y", 0)),
+			int(atlas.get("frameWidth", 0)), int(atlas.get("frameHeight", 0)))
+		_statics[key] = texture
+	return _statics[key]
+
+
+static func _atlas(template: String) -> Dictionary:
+	if not _atlases.has(template):
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(
+			SPRITES_DIR + template + "_atlas.json"))
+		var parsed: Dictionary = data if typeof(data) == TYPE_DICTIONARY else {}
+		var by_id := {}
+		for entry in parsed.get("frames", []):
+			by_id[str(entry.get("id", ""))] = entry
+		parsed["by_id"] = by_id
+		parsed["texture"] = load(SPRITES_DIR + template + "_atlas.png") as Texture2D
+		_atlases[template] = parsed
+	return _atlases[template]
 
 
 static func _sheet(file: String) -> Texture2D:
