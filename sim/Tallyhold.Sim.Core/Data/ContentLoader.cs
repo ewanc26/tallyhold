@@ -1,4 +1,5 @@
 using Tallyhold.Sim.Core.Economy;
+using Tallyhold.Sim.Core.Hive;
 using Tallyhold.Sim.Core.Rules;
 
 namespace Tallyhold.Sim.Core.Data;
@@ -10,7 +11,11 @@ public static class ContentLoader
     {
         string balancePath = Path.Combine(dataDir, "balance", "spike.json");
         var balance = Balance.FromJson(File.ReadAllText(balancePath));
-        balance = balance with { Shops = LoadShops(dataDir, balance) };
+        balance = balance with
+        {
+            Shops = LoadShops(dataDir, balance),
+            Hive = HiveSpec.FromJson(File.ReadAllText(Path.Combine(dataDir, "hive", "network.json"))),
+        };
 
         string rulesDir = Path.Combine(dataDir, "rules");
         var ruleJson = Directory.GetFiles(rulesDir, "*.json")
