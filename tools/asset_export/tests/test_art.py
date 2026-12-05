@@ -122,5 +122,23 @@ class DrawnSpriteTest(unittest.TestCase):
         jet = [y for y in range(canvas.height) if canvas.get(34, y) == shading.GLASS.light]
         self.assertTrue(jet and min(jet) < 36, "fountain has no jet above its pedestal")
 
+    def test_narrow_shopfronts_are_transparent_beyond_their_width(self):
+        """A 2 or 3 cell front is drawn from the left edge: every layer is empty past it, and
+        the awning ends exactly at the frontage edge, so the drawn width matches cells."""
+        rows = self.data["variations"]["shop"]["variations"]
+        narrow = [r for r in rows if r.get("cells", 4) < 4]
+        self.assertTrue(narrow)
+        for row in narrow:
+            width = row["cells"] * 16
+            where = "%s %s cells %d" % (row["shop"], row["slot"], row["cells"])
+            canvas = self.canvas("shop", row)
+            for y in range(canvas.height):
+                for x in range(width, canvas.width):
+                    self.assertIsNone(canvas.get(x, y), "%s: pixel %d,%d drawn past the front"
+                                      % (where, x, y))
+            if row["slot"] == "awning":
+                self.assertIsNotNone(canvas.get(width - 1, 0), where + ": awning stops short")
+
+
 if __name__ == "__main__":
     unittest.main()
