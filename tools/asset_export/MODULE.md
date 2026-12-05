@@ -37,7 +37,8 @@ The rules below follow the pixel-art references listed at the end. Each is appli
 - `furniture_art.py`, `furniture_devices.py`: desk, bed, sofa, plant, television, appliance.
 - `shop_art.py`, `shop_goods.py`: shopfront layers. `shop_art.py` holds the per-type look table (`LOOKS`); unknown shop ids fall back to a deterministic hue and crates.
 - `rooms_interior.py`: office (window, wall decor, desk bay with door) and home (bed, decor, personal items).
-- `rooms_public.py`: lobby (backgrounds, shaft, ten car designs) and amenity (gym, park, lounge fixtures).
+- `rooms_public.py`: lobby (backgrounds, shaft, ten car designs).
+- `amenity_art.py`: amenity (gym equipment, park and lounge fixtures).
 - `render.py`: packs frames into strips and grids.
 - `build.py`: builds all output bytes and the JSON indexes.
 - `png.py`: a stdlib PNG encoder and decoder (8-bit RGB or RGBA, non-interlaced).
