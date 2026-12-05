@@ -100,6 +100,7 @@ public partial class SimCore : Node
                 ["id"] = r.Id,
                 ["home_floor_id"] = r.HomeFloorId,
                 ["satisfaction"] = r.Satisfaction,
+                ["job_floor_id"] = r.JobFloorId ?? -1,
             });
         }
 

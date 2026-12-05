@@ -6,6 +6,7 @@
 - `NewGame(seed)`, `PlaceFloor(kind)`, `UpgradeElevator()`, `RestockShop(floorId)`, `StaffOffice(floorId)`, `EndDay()`, `Snapshot()`.
 - `PlaceFloor`, `UpgradeElevator`, `RestockShop` and `StaffOffice` return `{accepted, reason}`.
 - Each floor in a snapshot has `id`, `kind`, `capacity`, `occupants`, `stock`, `demand`, `jobs` and `filled`. The last four are 0 where they do not apply.
+- - Each resident has `id`, `home_floor_id`, `satisfaction` and `job_floor_id` (-1 while unemployed).
 - Signal `DayResolved(payload)`, emitted once per `EndDay`. C# signal names stay PascalCase when read from GDScript. `payload` has `day`, `report` and `snapshot`.
 
 **Dependencies.** `Tallyhold.Sim.Core` and Godot. No game logic belongs here.
