@@ -38,6 +38,7 @@ func _initialize() -> void:
 
 	_check(main.is_inside_tree(), "scene is in the tree")
 	_check(not _focus_is_null(main), "a button has focus for gamepad navigation")
+	_check_floor_kinds(main)
 
 	_measure_crossing()
 
@@ -87,6 +88,35 @@ func _has_joypad_event(action: StringName) -> bool:
 
 func _focus_is_null(main: Node) -> bool:
 	return main.get_viewport().gui_get_focus_owner() == null
+
+
+## A kind the view does not know must render with its name shown, and must not crash the view.
+func _check_floor_kinds(main: Node) -> void:
+	var odd := FloorPanel.build({"id": 9, "kind": "observatory", "capacity": 2, "occupants": 1},
+		[{"id": 4, "home_floor_id": 9, "satisfaction": 55}])
+	_check(_label_texts(odd).any(func(t: String) -> bool: return t.contains("observatory")),
+		"an unknown floor kind names itself on its panel")
+	odd.free()
+	var bare := FloorPanel.build({}, [{}])
+	_check(bare != null, "a floor with no fields builds a panel")
+	bare.free()
+
+	var snapshot := {
+		"day": 3, "coins": 10, "elevator_speed": 3, "residents": [],
+		"floors": [{"id": 1, "kind": "observatory", "capacity": 2, "occupants": 0}],
+	}
+	main.call("_refresh", snapshot)
+	_check(_label_texts(main).any(func(t: String) -> bool: return t.contains("observatory")),
+		"the view renders an unknown floor kind without crashing")
+
+
+func _label_texts(node: Node) -> Array[String]:
+	var texts: Array[String] = []
+	if node is Label:
+		texts.append(node.text)
+	for child in node.get_children():
+		texts.append_array(_label_texts(child))
+	return texts
 
 
 ## Measured on a bare SimCore with no view and no signal listeners, so only the boundary is timed.
