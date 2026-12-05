@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "template": "lobby",
+  "clips": [
+    {
+      "name": "doors_open",
+      "fps": 8,
+      "loop": "once",
+      "slots": ["car"],
+      "frames": [{"pose": 0}, {"pose": 1}, {"pose": 2}]
+    },
+    {
+      "name": "doors_close",
+      "fps": 8,
+      "loop": "once",
+      "slots": ["car"],
+      "frames": [{"pose": 2}, {"pose": 1}, {"pose": 0}]
+    },
+    {
+      "name": "car_moving",
+      "fps": 4,
+      "loop": "loop",
+      "slots": ["car"],
+      "frames": [{}, {"dy": -1}]
+    }
+  ]
+}

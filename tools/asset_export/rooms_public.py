@@ -62,6 +62,28 @@ def _shaft(c, style, row):
         c.rect(60, 36, 20, 2, STONE.light)
 
 
+def _doors(c, pose):
+    """The two car doors: closed at pose 0 (the static sprite), half open at 1, open at 2.
+    The gap between them is the dark shaft behind the car.
+    """
+    if pose == 0:
+        c.rect(61, 30, 6, 13, GREY_MID)  # left door
+        c.rect(69, 30, 6, 13, GREY_MID)  # right door
+        c.rect(67, 30, 2, 13, GREY_DARK)  # centre seam
+        c.rect(62, 32, 4, 6, GLASS.mid)  # door windows
+        c.rect(70, 32, 4, 6, GLASS.mid)
+    elif pose == 1:
+        c.rect(61, 30, 4, 13, GREY_MID)
+        c.rect(71, 30, 4, 13, GREY_MID)
+        c.rect(65, 30, 6, 13, GREY_DARK)  # gap
+        c.rect(62, 32, 2, 6, GLASS.mid)
+        c.rect(72, 32, 2, 6, GLASS.mid)
+    else:
+        c.rect(61, 30, 2, 13, GREY_MID)
+        c.rect(73, 30, 2, 13, GREY_MID)
+        c.rect(63, 30, 10, 13, GREY_DARK)  # gap
+
+
 def _car(c, style, row):
     """An elevator car inside its 20 by 18 box (x 60 to 79, y 26 to 43): a framed cabin, a
     one-row floor display along the top, two doors with a centre seam, and a button panel on
@@ -73,11 +95,7 @@ def _car(c, style, row):
     c.rect(61, 27, 18, 16, STONE.mid)  # cabin interior
     c.rect(62, 28, 6, 1, GREY_DARK)  # floor display: one row
     c.rect(63, 28, 2, 1, LAMP)
-    c.rect(61, 30, 6, 13, GREY_MID)  # left door
-    c.rect(69, 30, 6, 13, GREY_MID)  # right door
-    c.rect(67, 30, 2, 13, GREY_DARK)  # centre seam
-    c.rect(62, 32, 4, 6, GLASS.mid)  # door windows
-    c.rect(70, 32, 4, 6, GLASS.mid)
+    _doors(c, row.get("pose", 0))
     c.rect(75, 30, 1, 13, GREY_LIGHT)  # wall between doors and panel
     c.rect(76, 30, 3, 13, GREY_DARK)  # button panel
     c.set(77, 31, LAMP)  # lit button
