@@ -1,4 +1,4 @@
-# Canonical in ewanc26/wolfram; drift-checked in every repo (tools/repo_sync.py forms check).
+# Canonical in ewanc26/tallyhold; drift-checked in every repo (tools/repo_sync.py forms check).
 name: Parity gap
 description: Something one client does that another doesn't, or does differently.
 labels:
@@ -29,10 +29,6 @@ body:
       - network
       - media
       - update
-      - core
-      - godot
-      - data
-      - tooling
       # areas:end
   validations:
     required: true
