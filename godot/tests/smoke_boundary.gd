@@ -41,6 +41,7 @@ func _initialize() -> void:
 	_check_floor_kinds(main)
 	await _check_focus_neighbours(main)
 	_check_focus_restore(main, core)
+	_check_hold_to_confirm()
 
 	_measure_crossing()
 
@@ -178,6 +179,64 @@ func _check_focus_restore(main: Node, core: Node) -> void:
 	_check(main.get_viewport().gui_get_focus_owner() == upgrade, "focus stays on its button after a rebuild")
 	core.EndDay()
 	_check(main.get_viewport().gui_get_focus_owner() != null, "focus is not empty after a day resolves")
+
+
+## The hold-to-confirm control fires only after its hold time, once per hold, and releasing early cancels.
+func _check_hold_to_confirm() -> void:
+	var hold := HoldToConfirm.new()
+	root.add_child(hold)
+	var fired: Array = []
+	hold.confirmed.connect(func() -> void: fired.append(true))
+	var ms := hold.hold_ms
+	_check(ms > 0 and ms == InputDefaults.hold_to_confirm_ms(), "hold time comes from the bindings file")
+
+	# Driven through tick: one millisecond short does nothing, the full time fires exactly once.
+	hold.begin_hold()
+	hold.tick(ms - 1)
+	_check(fired.is_empty(), "does not fire one millisecond before its hold time")
+	hold.tick(1)
+	_check(fired.size() == 1, "fires once its hold time is reached")
+	hold.tick(ms)
+	_check(fired.size() == 1, "does not fire again while still held")
+	hold.end_hold()
+
+	# Progress shows as text: half way reads 50%.
+	hold.begin_hold()
+	hold.tick(ms / 2)
+	_check(hold.text.contains("50%"), "progress is shown as text")
+	hold.end_hold()
+
+	# Through the real input path, on the focused control.
+	hold.grab_focus()
+	Input.action_press(&"ui_accept")
+	hold._process(float(ms - 100) / 1000.0)
+	_check(fired.size() == 1, "a real hold does not fire early")
+	hold._process(0.2)
+	_check(fired.size() == 2, "a real hold fires after its hold time")
+	hold._process(0.5)
+	_check(fired.size() == 2, "a real hold fires once, not again while held")
+	Input.action_release(&"ui_accept")
+	hold._process(0.016)
+
+	Input.action_press(&"ui_accept")
+	hold._process(float(ms) / 2000.0)
+	Input.action_release(&"ui_accept")
+	hold._process(0.016)
+	Input.action_press(&"ui_accept")
+	hold._process(float(ms - 1) / 1000.0)
+	Input.action_release(&"ui_accept")
+	hold._process(0.016)
+	_check(fired.size() == 2, "releasing early cancels the hold, so a fresh hold starts from zero")
+
+	# Not focused: the hold action does nothing.
+	hold.release_focus()
+	Input.action_press(&"ui_accept")
+	hold._process(float(ms) / 500.0)
+	Input.action_release(&"ui_accept")
+	_check(fired.size() == 2, "an unfocused hold control ignores the hold action")
+
+	root.remove_child(hold)
+	hold.free()
 
 
 func _label_texts(node: Node) -> Array[String]:
