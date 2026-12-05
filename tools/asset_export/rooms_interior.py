@@ -148,8 +148,8 @@ def _personal(c, style, row):
         c.rect(47, 25, 1, 4, GREY_DARK)
         c.rect(44, 29, 7, 2, GREY_DARK)
     else:  # slippers
-        c.slab(41, 30, 5, 2, tint)
-        c.slab(48, 30, 5, 2, tint)
+        c.slab(41, 29, 5, 3, tint)
+        c.slab(48, 29, 5, 3, tint)
     c.outline()
 
 
