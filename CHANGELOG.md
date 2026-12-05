@@ -7,6 +7,10 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ## [Unreleased]
 
+### Fixed
+
+- Citizen layers draw in a data-driven order, so hats sit over hair. ([#10](https://github.com/ewanc26/tallyhold/pull/10))
+
 ### Added
 
 - The Milestone 1 spike: a C# simulation core with base-ten quantisation and a data-driven rule engine, a Godot front-end whose `SimCore` facade emits one `DayResolved` signal per day, a headless CLI, and a boundary smoke test. Shipped with the repository's shared flow: CI gate, flow checks, dependabot, licence, contributing guide and house-style README. ([#1](https://github.com/ewanc26/tallyhold/pull/1))
