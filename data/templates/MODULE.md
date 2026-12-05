@@ -7,10 +7,11 @@
 - Every file holds `id` (equal to the file name), `canvas` (`width`, `height` in pixels), `anchor` (`x`, `y`), and `slots`.
 - A slot holds `id`, `styles` (the number of shapes), `swaps` (palette swaps per style) and `box` (where the placeholder shape is drawn).
 - Cell-based templates (`furniture`, `shop`, `office`, `home`, `lobby`, `amenity`) set `cellPx` 16. Furniture sets a `footprint`. Shop sets `width` (2 to 4 cells) and `heightCells` 3.
+- `citizen.json` may set `drawOrder`: the slot ids back to front (shoes, trousers, shirt, hair, glasses, hat). Every slot must appear exactly once. Without it, layers draw in slot-list order.
 - Shop slots apply to every shop type in `data/shops/`, so the shop's `perSet` is `shopType`.
 
 **Variant count per template.** A slot yields `styles` x `swaps` variants. Citizen: 94. Furniture: 69. Shop: 12 per shop type. Office: 48. Home: 48. Lobby: 34. Amenity: 72. Total: 449 with seven shop types loaded.
 
-**Budget.** `data/asset_budget.json` (one level up) holds the template and variant bounds that `tools/asset_export` checks. The brief's section 5.7 says "about 12" templates, but sections 5.2 to 5.6 name seven. The file records both bounds, so the discrepancy is visible and the count stays declared.
+**Budget.** `data/asset_budget.json` (one level up) holds the template and variant bounds that `tools/asset_export` checks. Seven templates, as decided in brief section 9. Shop types are variation sets, not templates. The file keeps the bounds declared.
 
 **Dependencies.** Read by `tools/asset_export`, which checks these files against `data/variations/` and `data/palettes/`.

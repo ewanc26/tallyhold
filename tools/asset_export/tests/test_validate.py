@@ -40,6 +40,12 @@ class BrokenDataTest(common.TempCase):
                    lambda v: v.__setitem__("variations", [r for r in v["variations"] if r["slot"] != "hat"]))
         self._expect_rejected(data_dir, "slot 'hat' has no variations")
 
+    def test_draw_order_must_name_every_slot(self):
+        data_dir = self.copy_data()
+        _edit_json(os.path.join(data_dir, "templates", "citizen.json"),
+                   lambda v: v.__setitem__("drawOrder", ["hat", "hair", "glasses", "shirt", "trousers"]))
+        self._expect_rejected(data_dir, "drawOrder must list every slot id exactly once")
+
     def test_canvas_size_must_be_positive(self):
         data_dir = self.copy_data()
         _edit_json(os.path.join(data_dir, "templates", "citizen.json"),

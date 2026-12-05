@@ -31,6 +31,15 @@ def _json_rows(header, key, rows):
     return "\n".join(lines).encode("utf-8")
 
 
+def _draw_order(tpl):
+    """Slots back to front: the template's drawOrder when given, else its slot list."""
+    order = tpl.get("drawOrder")
+    if order is None:
+        return tpl["slots"]
+    by_id = {slot["id"]: slot for slot in tpl["slots"]}
+    return [by_id[sid] for sid in order]
+
+
 def _template_outputs(name, tpl, rows, sources, colours, outputs):
     width, height = tpl["canvas"]["width"], tpl["canvas"]["height"]
     slots = {slot["id"]: slot for slot in tpl["slots"]}
@@ -43,7 +52,7 @@ def _template_outputs(name, tpl, rows, sources, colours, outputs):
                                         colours[row["palette"]])
         frames.append(source)
     layers = []
-    for slot in tpl["slots"]:
+    for slot in _draw_order(tpl):
         indexes = [i for i, row in enumerate(rows) if row["slot"] == slot["id"]]
         strip = render.layer_strip([frames[i] for i in indexes], width, height)
         outputs["sprites/layers/%s/%s.png" % (name, slot["id"])] = png.encode_rgba(

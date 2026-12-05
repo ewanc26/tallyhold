@@ -111,6 +111,10 @@ def _check_template(name, tpl, errors):
         if not (_dim(slot, "styles") and _dim(slot, "swaps")):
             errors.append("%s: slot '%s' needs integer styles and swaps of at least 1" % (where, sid))
         _check_box("%s slot '%s'" % (where, sid), slot.get("box"), width, height, errors)
+    order = tpl.get("drawOrder")
+    if order is not None:
+        if not isinstance(order, list) or sorted(order, key=str) != sorted(seen, key=str):
+            errors.append("%s: drawOrder must list every slot id exactly once" % where)
 
 
 def _check_variation_row(where, row, slots, per_set, shop_ids, palette_size, errors):

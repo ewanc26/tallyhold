@@ -3,7 +3,7 @@
   "columns": 8,
   "frameHeight": 24,
   "frameWidth": 16,
-  "layers": [{"file": "layers/citizen/hat.png", "frames": 8, "slot": "hat"}, {"file": "layers/citizen/hair.png", "frames": 12, "slot": "hair"}, {"file": "layers/citizen/glasses.png", "frames": 6, "slot": "glasses"}, {"file": "layers/citizen/shirt.png", "frames": 40, "slot": "shirt"}, {"file": "layers/citizen/trousers.png", "frames": 24, "slot": "trousers"}, {"file": "layers/citizen/shoes.png", "frames": 4, "slot": "shoes"}],
+  "layers": [{"file": "layers/citizen/shoes.png", "frames": 4, "slot": "shoes"}, {"file": "layers/citizen/trousers.png", "frames": 24, "slot": "trousers"}, {"file": "layers/citizen/shirt.png", "frames": 40, "slot": "shirt"}, {"file": "layers/citizen/hair.png", "frames": 12, "slot": "hair"}, {"file": "layers/citizen/glasses.png", "frames": 6, "slot": "glasses"}, {"file": "layers/citizen/hat.png", "frames": 8, "slot": "hat"}],
   "schemaVersion": 1,
   "template": "citizen",
   "frames": [
