@@ -130,7 +130,9 @@ One office template: an interior with a desk bay, a window and a door. Slots set
 
 ### 5.7 Asset budget
 
-Templates: about 12 in total. Variations: roughly 400 to 600 sprite variants, all built from palette swaps and small layer swaps. Target: one artist and one part-time pixel-art contributor for six months, with the tooling built by the developer.
+Decided: seven templates, not twelve. Sections 5.2 to 5.6 define seven, and shop types are counted as variations.
+
+Templates: seven in total (citizen, furniture, shop, office, home, lobby, amenity). Shop types are variation sets under the shop template (section 5.4), so they do not count as templates. Variations: roughly 400 to 600 sprite variants, all built from palette swaps and small layer swaps. Target: one artist and one part-time pixel-art contributor for six months, with the tooling built by the developer.
 
 ## 6. Simulation Design
 
@@ -357,3 +359,12 @@ These durations assume a small team and need checking against the team's real ca
 - [Godot docs, cross-language scripting (4.2)](https://docs.godotengine.org/en/4.2/tutorials/scripting/cross_language_scripting.html)
 - [Godot docs, C# platform support (4.3, Spanish mirror)](https://docs.godotengine.org/es/4.3/tutorials/scripting/c_sharp/index.html)
 - [Godot blog, platform state in C# for Godot 4.2](https://godotengine.org/article/platform-state-in-csharp-for-godot-4-2/)
+
+### Decided
+
+Recorded by the owner. These close the open points raised during the asset and shop work.
+
+6. **Template count.** Seven templates. Shop types are variation sets under the shop template (section 5.4).
+7. **Shop balance.** The six shop types added with the asset system copy cafe's numbers. They are placeholders until the balance pass in Milestone 5.
+8. **Variant counts.** Furniture has three palette swaps per style. Office, home, lobby and amenity have four per style. Shops have twelve per type. These are recorded in `data/templates/MODULE.md`.
+9. **Citizen draw order.** Draw order is explicit data, not read from the table in section 5.2. Layers draw bottom to top: shoes, trousers, shirt, hair, glasses, hat. The hat draws last so it sits over the hair. The generator must read this order from data; until it does, it draws in the table's order, which is wrong for hats.
