@@ -18,4 +18,8 @@
     <ProjectReference Include="../Tallyhold.Sim.Core/Tallyhold.Sim.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
