@@ -10,15 +10,25 @@ LAMP = ramp(1).highlight
 
 
 
+def _line(c, x0, y0, x1, y1, colour):
+    """A one-pixel line between two cells, in integer steps (a frame tube)."""
+    steps = max(abs(x1 - x0), abs(y1 - y0), 1)
+    for i in range(steps + 1):
+        c.set(x0 + ((x1 - x0) * i * 2 + steps) // (2 * steps),
+              y0 + ((y1 - y0) * i * 2 + steps) // (2 * steps), colour)
+
+
 def _gym(c, style, row):
     tint = ramp_for(row["palette"])
-    if style == 0:  # treadmill: deck, rails and a console
-        c.slab(3, 40, 18, 3, STONE)
-        c.rect(3, 43, 18, 1, GREY_DARK)
-        c.rect(5, 29, 2, 11, GREY_DARK)
-        c.rect(16, 29, 2, 11, GREY_DARK)
-        c.rect(5, 26, 13, 3, GREY_LIGHT)
-        c.rect(8, 27, 6, 2, GLASS.mid)
+    if style == 0:  # treadmill: a deck with a belt, two uprights and a console on top
+        c.slab(4, 39, 18, 3, STONE)
+        c.rect(6, 40, 14, 1, GREY_DARK)  # belt
+        c.rect(6, 27, 2, 12, GREY_DARK)
+        c.rect(16, 27, 2, 12, GREY_DARK)
+        c.slab(5, 24, 16, 4, neutral(GREY_LIGHT, GREY_MID, GREY_DARK))  # console
+        c.rect(7, 25, 9, 2, GLASS.mid)
+        c.set(18, 25, GREY_DARK)
+        c.rect(4, 42, 18, 1, GREY_DARK)
     elif style == 1:  # dumbbell rack on two shelves
         c.rect(4, 32, 20, 1, WOOD.mid)
         c.rect(4, 40, 20, 1, WOOD.mid)
@@ -37,19 +47,24 @@ def _gym(c, style, row):
         c.rect(4, 32, 16, 1, GREY_LIGHT)
         c.sphere(2, 30, 4, 5, neutral(GREY_MID, GREY_DARK, GREY_DARK))
         c.sphere(18, 30, 4, 5, neutral(GREY_MID, GREY_DARK, GREY_DARK))
-    elif style == 3:  # exercise bike
-        c.sphere(3, 34, 12, 12, STONE)  # wheel
-        c.sphere(6, 37, 6, 6, neutral(GREY_MID, GREY_DARK, GREY_DARK))
-        c.set(8, 39, GREY_DARK)
-        c.rect(8, 30, 4, 2, tint.mid)  # saddle
-        c.rect(10, 32, 2, 4, GREY_DARK)  # frame
-        c.rect(14, 26, 2, 12, GREY_DARK)  # handlebar post
-        c.rect(12, 25, 5, 2, tint.mid)
-    elif style == 4:  # rowing machine: rail, seat and a handle
-        c.slab(4, 42, 20, 3, STONE)
-        c.rect(6, 36, 16, 1, GREY_DARK)
-        c.sphere(8, 33, 5, 4, tint)
-        c.rect(18, 30, 2, 12, GREY_DARK)
+    elif style == 3:  # exercise bike: flywheel, frame tubes, saddle and handlebars
+        c.rect(4, 44, 16, 1, GREY_DARK)  # base
+        c.sphere(4, 36, 8, 8, STONE)  # flywheel
+        c.set(8, 40, GREY_DARK)
+        c.rect(9, 39, 4, 1, GREY_DARK)  # bottom bracket
+        _line(c, 12, 39, 14, 28, GREY_DARK)  # seat tube
+        _line(c, 12, 39, 18, 25, GREY_DARK)  # handlebar post
+        c.rect(11, 26, 6, 2, tint.mid)  # saddle
+        c.rect(17, 24, 4, 1, GREY_DARK)  # handlebars
+    elif style == 4:  # rowing machine: rail, carriage with a seat, flywheel housing, handle
+        c.slab(4, 41, 18, 2, STONE)  # rail
+        c.rect(4, 43, 18, 1, GREY_DARK)
+        c.slab(5, 39, 8, 2, neutral(GREY_MID, GREY_DARK, GREY_DARK))  # carriage
+        c.slab(6, 36, 6, 3, tint)  # seat
+        c.sphere(15, 33, 7, 7, neutral(GREY_LIGHT, GREY_MID, GREY_DARK))  # housing
+        c.set(18, 36, GREY_DARK)
+        c.rect(18, 27, 1, 6, GREY_DARK)  # handle arm
+        c.rect(16, 26, 5, 1, GREY_LIGHT)  # handle
     else:  # punch bag hung from a frame
         c.rect(12, 24, 1, 10, GREY_LIGHT)
         c.sphere(8, 32, 9, 12, tint)
