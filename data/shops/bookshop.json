@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "bookshop",
+  "cost": 40,
+  "startingStock": 60,
+  "startingDemand": 20,
+  "demandGainPerResident": 2,
+  "demandDecayPerDay": 1,
+  "outOfStockDemandDrop": 10,
+  "demandPerUnit": 10,
+  "pricePerUnit": 3,
+  "restockAmount": 50,
+  "nearbyFloorRange": 2,
+  "outOfStockSatisfactionLoss": 5
+}
