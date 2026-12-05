@@ -30,13 +30,19 @@ dotnet run --project sim/Tallyhold.Sim.Cli -- --data data --seed 42 --days 10 --
 
 This prints a seeded tower for ten days as JSON. Open `godot/` in Godot 4.7 and run the main scene to play the spike with a keyboard or gamepad.
 
+## Controls
+
+Every control works with a gamepad alone. The left stick or d-pad moves focus between buttons, and A presses the focused one. The default actions are: RB ends the day, LB builds a home, and Y upgrades the elevator. On the keyboard, the arrow keys move focus, Enter or Space presses, and E, H and U match the three actions.
+
+The defaults live in `data/input/default_bindings.json`, so changing them needs no code. Remapping is not built yet.
+
 ## Layout
 
 - `godot/`: the Godot project (scenes, GDScript UI, the `SimCore` facade in `scripts/bridge`).
 - `sim/Tallyhold.Sim.Core/`: the pure C# simulation. No Godot types.
 - `sim/Tallyhold.Sim.Tests/`: xunit tests for the core, run headless.
 - `sim/Tallyhold.Sim.Cli/`: `tallyhold-cli`, headless diagnostics that print state as JSON.
-- `data/`: balance numbers, shop types and rules, as data files.
+- `data/`: balance numbers, shop types, rules and default input bindings, as data files.
 - `tools/ci/`: the core guard script.
 
 ## Build and test
