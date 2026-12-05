@@ -74,36 +74,8 @@ func _refresh(snapshot: Dictionary) -> void:
 
 	for child in _floors.get_children():
 		child.queue_free()
-	for floor_data in snapshot["floors"]:
-		_floors.add_child(_floor_panel(floor_data, snapshot["residents"]))
-
-
-func _floor_panel(floor_data: Dictionary, residents: Array) -> PanelContainer:
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var box := VBoxContainer.new()
-	panel.add_child(box)
-
-	var title := Label.new()
-	title.text = "Floor %d: %s  (%d / %d)" % [floor_data["id"], floor_data["kind"], floor_data["occupants"], floor_data["capacity"]]
-	box.add_child(title)
-
-	for r in residents:
-		if r["home_floor_id"] != floor_data["id"]:
-			continue
-		var line := Label.new()
-		line.text = "Resident %d  satisfaction %d  %s" % [r["id"], r["satisfaction"], _status_icon(r["satisfaction"])]
-		box.add_child(line)
-	return panel
-
-
-## Status is shown with a symbol as well as colour, so it reads without colour (brief section 4).
-func _status_icon(satisfaction: int) -> String:
-	if satisfaction >= 60:
-		return "[+] content"
-	if satisfaction >= 40:
-		return "[=] settled"
-	return "[!] unhappy"
+	for floor_data in snapshot.get("floors", []):
+		_floors.add_child(FloorPanel.build(floor_data, snapshot.get("residents", [])))
 
 
 func _show_result(label: String, result: Dictionary) -> void:
