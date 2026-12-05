@@ -1,6 +1,7 @@
 using Tallyhold.Sim.Core.Economy;
 using Tallyhold.Sim.Core.Events;
 using Tallyhold.Sim.Core.Floors;
+using Tallyhold.Sim.Core.Hive;
 using Tallyhold.Sim.Core.Random;
 using Tallyhold.Sim.Core.Residents;
 
@@ -11,22 +12,27 @@ public sealed class TowerState
 {
     public TowerState(ulong seed, Balance balance)
         : this(new DeterministicRng(seed), new Wallet(balance.StartingCoins),
-            new Elevator(balance.StartingElevatorSpeed, balance.MaxElevatorSpeed))
+            new Elevator(balance.StartingElevatorSpeed, balance.MaxElevatorSpeed),
+            HiveNetwork.Initial(balance.RequireHive()))
     {
     }
 
     /// <summary>Builds a tower from saved parts. Floors, residents and events are added by the caller.</summary>
-    public TowerState(DeterministicRng rng, Wallet wallet, Elevator elevator)
+    public TowerState(DeterministicRng rng, Wallet wallet, Elevator elevator, HiveNetwork hive)
     {
         Rng = rng;
         Wallet = wallet;
         Elevator = elevator;
+        Hive = hive;
     }
 
     public int Day { get; set; }
     public Wallet Wallet { get; }
     public Elevator Elevator { get; }
     public DeterministicRng Rng { get; }
+
+    /// <summary>The hive network that makes resident choices (brief 6.9). It is part of the hash and of every save.</summary>
+    public HiveNetwork Hive { get; set; }
     public List<Floor> Floors { get; } = new();
     public List<Resident> Residents { get; } = new();
     public List<SimEvent> PendingEvents { get; } = new();

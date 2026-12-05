@@ -1,5 +1,6 @@
 using Tallyhold.Sim.Core.Economy;
 using Tallyhold.Sim.Core.Floors;
+using Tallyhold.Sim.Core.Hive;
 using Tallyhold.Sim.Core.Residents;
 using Tallyhold.Sim.Core.Rules;
 using Tallyhold.Sim.Core.Tower;
@@ -67,9 +68,19 @@ public static class DayResolver
         return 0;
     }
 
+    /// <summary>
+    /// The rule sets the leave threshold. A resident below it is eligible to leave, and the hive decides which
+    /// eligible residents actually go (brief 6.9). Residents at or above the threshold always stay.
+    /// </summary>
     private static int Depart(TowerState s, Balance b)
     {
-        int removed = s.Residents.RemoveAll(r => r.Satisfaction.Value < b.LeaveSatisfactionThreshold);
-        return removed;
+        int hiveMean = HiveFeatures.MeanSatisfaction(s);
+        var leaving = new HashSet<Resident>();
+        foreach (var r in s.Residents)
+        {
+            if (r.Satisfaction.Value >= b.LeaveSatisfactionThreshold) continue;
+            if (s.Hive.Decide(HiveFeatures.For(s, b, r, hiveMean)).Leave) leaving.Add(r);
+        }
+        return s.Residents.RemoveAll(leaving.Contains);
     }
 }
