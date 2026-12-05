@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "id": "bakery",
-  "cost": 40,
-  "startingStock": 60,
+  "cost": 30,
+  "startingStock": 40,
   "startingDemand": 20,
   "demandGainPerResident": 2,
   "demandDecayPerDay": 1,
-  "outOfStockDemandDrop": 10,
-  "demandPerUnit": 10,
-  "pricePerUnit": 3,
-  "restockAmount": 50,
+  "outOfStockDemandDrop": 15,
+  "demandPerUnit": 6,
+  "pricePerUnit": 2,
+  "restockAmount": 30,
   "nearbyFloorRange": 2,
-  "outOfStockSatisfactionLoss": 5
+  "outOfStockSatisfactionLoss": 4
 }

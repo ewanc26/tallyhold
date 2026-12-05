@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "id": "florist",
-  "cost": 40,
-  "startingStock": 60,
-  "startingDemand": 20,
+  "cost": 30,
+  "startingStock": 40,
+  "startingDemand": 25,
   "demandGainPerResident": 2,
-  "demandDecayPerDay": 1,
-  "outOfStockDemandDrop": 10,
-  "demandPerUnit": 10,
+  "demandDecayPerDay": 2,
+  "outOfStockDemandDrop": 15,
+  "demandPerUnit": 8,
   "pricePerUnit": 3,
-  "restockAmount": 50,
+  "restockAmount": 25,
   "nearbyFloorRange": 2,
-  "outOfStockSatisfactionLoss": 5
+  "outOfStockSatisfactionLoss": 3
 }
