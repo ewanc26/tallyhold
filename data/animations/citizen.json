@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "template": "citizen",
+  "clips": [
+    {
+      "name": "idle",
+      "fps": 2,
+      "loop": "loop",
+      "frames": [
+        {},
+        {"dy": 1, "slots": {"shoes": [0, 0], "trousers": [0, 0]}}
+      ]
+    },
+    {
+      "name": "walk",
+      "fps": 10,
+      "loop": "loop",
+      "frames": [
+        {},
+        {"slots": {"trousers": [-1, 0], "shoes": [-1, 0]}},
+        {},
+        {"slots": {"trousers": [1, 0], "shoes": [1, 0]}}
+      ]
+    }
+  ]
+}

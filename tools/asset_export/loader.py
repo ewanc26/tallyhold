@@ -59,6 +59,7 @@ def load(data_dir):
     templates = _read_dir(os.path.join(data_dir, "templates"), "templates", errors)
     variations = _read_dir(os.path.join(data_dir, "variations"), "variations", errors)
     shops = _read_dir(os.path.join(data_dir, "shops"), "shops", errors)
+    animations = _read_dir(os.path.join(data_dir, "animations"), "animations", errors)
     if errors:
         raise DataError(errors)
     return {
@@ -67,4 +68,5 @@ def load(data_dir):
         "templates": templates,
         "variations": variations,
         "shops": shops,
+        "animations": animations,
     }

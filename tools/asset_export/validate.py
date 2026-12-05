@@ -2,6 +2,7 @@
 
 Every problem is collected, then raised together as one DataError.
 """
+import anim_check
 from loader import DataError
 
 
@@ -258,6 +259,7 @@ def check(data):
         counts[name] = len(rows) if isinstance(rows, list) else 0
     total = sum(counts.values())
     _check_budget(data["budget"], len(templates), total, errors)
+    anim_check.check(data.get("animations", {}), templates, errors)
     if errors:
         raise DataError(errors)
     return {"templates": len(templates), "variants": total, "per_template": counts}
