@@ -1,10 +1,13 @@
-"""Citizen body: the body layer (face, neck, arms, hands), then the shirt, trousers and shoes.
+"""Citizen body: the body layer (face, neck, arms, legs, feet), then the shirt, trousers and shoes.
 
 The body is the back-most layer, in the skin tone of its swap. Garments sit over it.
 Coordinates are on the 16 by 24 canvas; feet are on row 23.
+
+Legs and feet are in the body's tone, so bare knees (shorts) and bare feet (sandals) follow the
+citizen's skin tone with no skin-tone variants of those garments.
 """
 from pixels import Canvas
-from shading import OUTLINE, SKIN, SKIN_TONES, WHITE, WOOD, GREY_DARK, GREY_LIGHT, GREY_MID, neutral, ramp_for
+from shading import OUTLINE, SKIN_TONES, WHITE, WOOD, GREY_DARK, GREY_LIGHT, GREY_MID, neutral, ramp_for
 
 
 def _draw_base(c, tone):
@@ -18,16 +21,37 @@ def _draw_base(c, tone):
     c.slab(11, 12, 2, 6, tone)
 
 
+def _draw_legs(c, tone):
+    """Legs to the hem of the shortest trousers (row 20), then one row of foot on row 21.
+
+    The feet stop at row 21 so the idle clip, which moves the body down a pixel, does not push the body's
+    outline off the canvas. Shoes cover the rest of the foot, and sandals show this row above the strap.
+    """
+    c.slab(4, 17, 4, 4, tone)
+    c.slab(8, 17, 4, 4, tone)
+    c.rect(3, 21, 4, 1, tone.mid)
+    c.rect(9, 21, 4, 1, tone.mid)
+
+
 def paint_body(c, swap):
     """The body layer: the base in skin tone `swap`, outlined. Garments cover its torso."""
     _draw_base(c, SKIN_TONES[swap])
+    _draw_legs(c, SKIN_TONES[swap])
     c.outline()
 
 
 def body_cells(width, height):
-    """The cells the body layer covers, before its outline. Garments leave these to the body."""
+    """The arm and face cells the body layer covers. Garments leave these to the body (trousers clear them)."""
     base = Canvas(width, height)
     _draw_base(base, SKIN_TONES[0])
+    return frozenset((x, y) for y in range(height) for x in range(width) if base.get(x, y) is not None)
+
+
+def leg_cells(width, height):
+    """The leg and foot cells. Trousers and shorts leave these to the body, and their outlines skip them,
+    so bare knees and feet are not outlined."""
+    base = Canvas(width, height)
+    _draw_legs(base, SKIN_TONES[0])
     return frozenset((x, y) for y in range(height) for x in range(width) if base.get(x, y) is not None)
 
 
@@ -111,10 +135,7 @@ def paint_trousers(c, style, row):
         c.set(5, 18, r.highlight)
         c.set(10, 18, r.highlight)
     elif style == 2:  # shorts, bare knees
-        c.slab(4, 17, 4, 2, r)
-        c.slab(8, 17, 4, 2, r)
-        c.slab(4, 19, 4, 2, SKIN)
-        c.slab(8, 19, 4, 2, SKIN)
+        c.slab(4, 17, 4, 2, r)  # the knees (rows 19 and 20) are left clear: the body's legs show through
     elif style == 3:  # cargo: side pockets
         c.slab(4, 17, 4, 4, r)
         c.slab(8, 17, 4, 4, r)
@@ -144,7 +165,7 @@ def paint_shoes(c, style, row):
         elif style == 2:  # dress shoes: black-grey with a shine
             c.slab(x, 22, 4, 2, neutral(GREY_LIGHT, GREY_MID, GREY_DARK))
             c.set(x + 1, 22, WHITE)
-        else:  # sandals: bare feet with a coloured strap
-            c.slab(x, 21, 4, 3, SKIN)
+        else:  # sandals: a coloured strap and sole over the body's bare foot
             c.rect(x, 22, 4, 1, r.mid)
+            c.set(x + 1, 22, r.light)
             c.rect(x, 23, 4, 1, WOOD.dark)
