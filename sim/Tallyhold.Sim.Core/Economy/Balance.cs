@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Tallyhold.Sim.Core.Data;
 
 namespace Tallyhold.Sim.Core.Economy;
 
@@ -30,51 +31,30 @@ public sealed record Balance
         using var doc = JsonDocument.Parse(json);
         var r = doc.RootElement;
 
-        int schema = Int(r, "schemaVersion");
+        int schema = JsonFields.Int(r, "schemaVersion");
         if (schema != SupportedSchemaVersion)
             throw new InvalidDataException($"balance schemaVersion {schema} is not supported");
 
         var floors = new Dictionary<string, FloorSpec>(StringComparer.Ordinal);
-        foreach (var prop in Obj(r, "floors").EnumerateObject())
+        foreach (var prop in JsonFields.Obj(r, "floors").EnumerateObject())
         {
-            floors[prop.Name] = new FloorSpec(Long(prop.Value, "cost"), Int(prop.Value, "capacity"));
+            floors[prop.Name] = new FloorSpec(JsonFields.Long(prop.Value, "cost"), JsonFields.Int(prop.Value, "capacity"));
         }
 
         return new Balance
         {
-            StartingCoins = Long(r, "startingCoins"),
-            StartingElevatorSpeed = Int(r, "startingElevatorSpeed"),
-            MaxElevatorSpeed = Int(r, "maxElevatorSpeed"),
-            ElevatorUpgradeCost = Long(r, "elevatorUpgradeCost"),
-            StartingSatisfaction = Int(r, "startingSatisfaction"),
-            ArrivalChancePercent = Int(r, "arrivalChancePercent"),
-            RentPerResident = Long(r, "rentPerResident"),
-            RentSatisfactionThreshold = Int(r, "rentSatisfactionThreshold"),
-            LeaveSatisfactionThreshold = Int(r, "leaveSatisfactionThreshold"),
-            CommuteGain = Int(r, "commuteGain"),
-            CommuteLoss = Int(r, "commuteLoss"),
+            StartingCoins = JsonFields.Long(r, "startingCoins"),
+            StartingElevatorSpeed = JsonFields.Int(r, "startingElevatorSpeed"),
+            MaxElevatorSpeed = JsonFields.Int(r, "maxElevatorSpeed"),
+            ElevatorUpgradeCost = JsonFields.Long(r, "elevatorUpgradeCost"),
+            StartingSatisfaction = JsonFields.Int(r, "startingSatisfaction"),
+            ArrivalChancePercent = JsonFields.Int(r, "arrivalChancePercent"),
+            RentPerResident = JsonFields.Long(r, "rentPerResident"),
+            RentSatisfactionThreshold = JsonFields.Int(r, "rentSatisfactionThreshold"),
+            LeaveSatisfactionThreshold = JsonFields.Int(r, "leaveSatisfactionThreshold"),
+            CommuteGain = JsonFields.Int(r, "commuteGain"),
+            CommuteLoss = JsonFields.Int(r, "commuteLoss"),
             Floors = floors,
         };
-    }
-
-    private static JsonElement Obj(JsonElement e, string name)
-    {
-        if (!e.TryGetProperty(name, out var v) || v.ValueKind != JsonValueKind.Object)
-            throw new InvalidDataException($"balance field '{name}' must be an object");
-        return v;
-    }
-
-    private static int Int(JsonElement e, string name)
-    {
-        if (!e.TryGetProperty(name, out var v) || !v.TryGetInt32(out int i))
-            throw new InvalidDataException($"balance field '{name}' must be an integer");
-        return i;
-    }
-
-    private static long Long(JsonElement e, string name)
-    {
-        if (!e.TryGetProperty(name, out var v) || !v.TryGetInt64(out long i))
-            throw new InvalidDataException($"balance field '{name}' must be an integer");
-        return i;
     }
 }
