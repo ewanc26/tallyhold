@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "sounds": [
+    {
+      "durationMs": 35,
+      "file": "ui_move.wav",
+      "name": "ui_move"
+    },
+    {
+      "durationMs": 70,
+      "file": "ui_accept.wav",
+      "name": "ui_accept"
+    },
+    {
+      "durationMs": 240,
+      "file": "ui_error.wav",
+      "name": "ui_error"
+    },
+    {
+      "durationMs": 360,
+      "file": "build.wav",
+      "name": "build"
+    },
+    {
+      "durationMs": 80,
+      "file": "coin.wav",
+      "name": "coin"
+    },
+    {
+      "durationMs": 800,
+      "file": "day_end.wav",
+      "name": "day_end"
+    },
+    {
+      "durationMs": 700,
+      "file": "elevator_ding.wav",
+      "name": "elevator_ding"
+    },
+    {
+      "durationMs": 220,
+      "file": "save.wav",
+      "name": "save"
+    },
+    {
+      "durationMs": 220,
+      "file": "load.wav",
+      "name": "load"
+    }
+  ]
+}
