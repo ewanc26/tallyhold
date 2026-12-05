@@ -14,6 +14,11 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    # Explicit labels stop Dependabot creating its own defaults ("dependencies"),
+    # which are not in .github/labels.yml and fail flow / labels and metadata.
+    labels:
+      - chore
+      - "area: tooling"
   - package-ecosystem: nuget
     directory: "/sim/Tallyhold.Sim.Core"
     schedule:
@@ -22,6 +27,9 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 3
+    labels:
+      - chore
+      - "area: core"
   - package-ecosystem: nuget
     directory: "/godot"
     schedule:
@@ -30,6 +38,9 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 3
+    labels:
+      - chore
+      - "area: godot"
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
@@ -38,6 +49,10 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 3
+    # github_actions is a Dependabot default, not in the taxonomy; use existing labels.
+    labels:
+      - chore
+      - "area: ci"
     groups:
       actions:
         patterns: ["*"]
