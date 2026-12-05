@@ -8,6 +8,7 @@ Outputs:
 """
 import json
 
+import painters
 import png
 import render
 
@@ -47,6 +48,8 @@ def _template_outputs(name, tpl, rows, sources, colours, outputs):
     for row in rows:
         slot = slots[row["slot"]]
         source = sources.get((name, row["slot"]), {}).get(row["name"])
+        if source is None:
+            source = painters.paint_rgba(name, tpl, row, colours)
         if source is None:
             source = render.placeholder(width, height, slot["box"], row["style"],
                                         colours[row["palette"]])

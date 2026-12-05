@@ -46,3 +46,22 @@ def ramp_for(palette_index):
 def neutral(light, mid, dark):
     """A ramp of three neutral indexes, used where a hue would look wrong."""
     return Ramp(highlight=light, light=light, mid=mid, shade=dark, dark=dark)
+
+
+# Hair tones by palette family: ginger, blonde, brown, grey, teal, black, violet, pink.
+# Indexes are master palette entries, so a hair swap still comes from the master palette.
+HAIR = (
+    Ramp(highlight=5, light=5, mid=3, shade=2, dark=1),
+    Ramp(highlight=14, light=13, mid=11, shade=10, dark=9),
+    Ramp(highlight=10, light=10, mid=9, shade=8, dark=8),
+    Ramp(highlight=67, light=68, mid=69, shade=70, dark=70),
+    Ramp(highlight=38, light=37, mid=35, shade=34, dark=33),
+    Ramp(highlight=42, light=42, mid=41, shade=41, dark=40),
+    Ramp(highlight=54, light=53, mid=51, shade=50, dark=49),
+    Ramp(highlight=62, light=61, mid=59, shade=58, dark=57),
+)
+
+
+def hair_ramp(palette_index):
+    """Hair ramp for a variation's palette value (its family picks the natural tone)."""
+    return HAIR[(palette_index // 8) % 8]

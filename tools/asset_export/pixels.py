@@ -39,6 +39,23 @@ class Canvas:
                 if dx * dx * h * h + dy * dy * w * w <= w * w * h * h:
                     self.set(x + xx, y + yy, colour)
 
+    def sphere(self, x, y, w, h, ramp):
+        """A disc shaded like a slab: light on the top-left rim, shade on the bottom-right rim."""
+        inside = set()
+        for yy in range(h):
+            for xx in range(w):
+                dx, dy = 2 * xx + 1 - w, 2 * yy + 1 - h
+                if dx * dx * h * h + dy * dy * w * w <= w * w * h * h:
+                    inside.add((x + xx, y + yy))
+        for px, py in inside:
+            if (px - 1, py) not in inside or (px, py - 1) not in inside:
+                colour = ramp.light
+            elif (px + 1, py) not in inside or (px, py + 1) not in inside:
+                colour = ramp.shade
+            else:
+                colour = ramp.mid
+            self.set(px, py, colour)
+
     def slab(self, x, y, w, h, ramp):
         """A block lit from the top left: light on top and left, shade below and right."""
         self.rect(x, y, w, h, ramp.mid)
