@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>tallyhold-cli</AssemblyName>
+    <RootNamespace>Tallyhold.Sim.Cli</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Tallyhold.Sim.Core/Tallyhold.Sim.Core.csproj" />
+  </ItemGroup>
+
+</Project>
