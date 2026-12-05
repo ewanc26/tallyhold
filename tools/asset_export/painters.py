@@ -6,6 +6,7 @@ Painters are pure: the same row always gives the same pixels. Source PNGs
 import citizen_art
 import furniture_art
 import rooms_interior
+import amenity_art
 import rooms_public
 import shop_art
 from pixels import Canvas
@@ -17,7 +18,7 @@ PAINTERS = {
     "office": rooms_interior.paint_office,
     "home": rooms_interior.paint_home,
     "lobby": rooms_public.lobby,
-    "amenity": rooms_public.amenity,
+    "amenity": amenity_art.amenity,
 }
 
 
