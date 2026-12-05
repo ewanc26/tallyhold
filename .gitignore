@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+.vs/
+.idea/
+
+# Godot
+.godot/
+.mono/
+godot/.godot/
+*.translation
+
+# OS
+.DS_Store
