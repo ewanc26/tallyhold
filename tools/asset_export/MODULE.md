@@ -17,7 +17,7 @@ Python 3 standard library only. The same data gives byte-identical output, so th
 
 The rules below follow the pixel-art references listed at the end. Each is applied in code:
 
-- **Limited palette.** A sprite uses a handful of master palette entries (typically 4 to 8). Master indexes are `family * 8 + step`: eight hue families (red, gold, olive, green, teal, blue, violet, magenta), each with eight steps from darkest to palest. `shading.py` picks ramps from these.
+- **Limited palette.** A sprite uses a handful of master palette entries: typically 4 to 6 per variation, and at most 20 (`test_art.py` enforces the cap). The busiest variations are the bookshop and clothing goods (17 to 19) and a few office desk bays (12 to 13); they are the first candidates for a redraw. Master indexes are `family * 8 + step`: eight hue families (red, gold, olive, green, teal, blue, violet, magenta), each with eight steps from darkest to palest. `shading.py` picks ramps from these.
 - **Hue-shifted ramps.** A light leans one family toward gold, and a shadow leans toward blue or violet (`WARM` and `COOL` in `shading.py`). Shadows are not darker copies of their own hue.
 - **One light.** Light comes from the top left. `Canvas.slab` lights the top and left edges and shades the bottom and right edges. `Canvas.sphere` does the same for rounded shapes.
 - **Outlines on objects, not tiles.** Characters and objects get one outline colour (`shading.OUTLINE`, a dark cool navy, never black), added to the outside of each layer's silhouette. Lobby backgrounds and the shaft are environment, so they are not outlined.
