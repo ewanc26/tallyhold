@@ -16,6 +16,7 @@
   "officeIncomePerJob": 8,
   "floors": {
     "home": { "cost": 30, "capacity": 2, "jobs": 0 },
-    "office": { "cost": 30, "capacity": 0, "jobs": 2 }
+    "office": { "cost": 30, "capacity": 0, "jobs": 2 },
+    "park": { "cost": 20, "capacity": 0, "jobs": 0 }
   }
 }
