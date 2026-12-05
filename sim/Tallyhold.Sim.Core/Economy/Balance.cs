@@ -24,6 +24,9 @@ public sealed record Balance
     public required int CommuteLoss { get; init; }
     public required IReadOnlyDictionary<string, FloorSpec> Floors { get; init; }
 
+    /// <summary>Shop types from data/shops. Filled by ContentLoader, which reads one file per type.</summary>
+    public IReadOnlyDictionary<string, ShopSpec> Shops { get; init; } = new Dictionary<string, ShopSpec>(StringComparer.Ordinal);
+
     public sealed record FloorSpec(long Cost, int Capacity);
 
     public static Balance FromJson(string json)
