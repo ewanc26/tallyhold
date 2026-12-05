@@ -9,6 +9,7 @@
 - `hive/network.json` holds the hive network (brief 6.9), schemaVersion 1, integers only: the hidden layer size, the learning rate, the reward clamp and income divisor, the weight limit, the initial hidden and bias weights, and the leave score threshold. Weights are fixed-point, where 100 is 1.00. The input count and the output count are fixed by the code, not by this file. The neutral start leaves every eligible resident leaving, so the shipped numbers reproduce the rule-only outcome before any learning.
 - `animations/<template>.json` holds the animation clips for one asset template (schemaVersion 1): name, fps, loop mode, frames and optional slots and styles. The asset exporter reads it (`tools/asset_export/anim_check.py`). It is not read by the core or Godot code.
 - `input/default_bindings.json` holds the default controller and keyboard bindings, and `holdToConfirmMs`. Its action IDs are stable. It is read by Godot (`godot/scripts/input`), not by the core, so it may hold strings.
+- `audio/sfx.json` holds the sound effects: one entry per sound, with a name, a wave, a pitch sweep or a run of notes, a duration, a volume and an envelope. `tools/audio_export` reads it and writes `godot/assets/sfx`. It is read by the asset tool and Godot, not by the core, so it may hold strings.
 
 **Dependencies.** `balance/`, `shops/`, `rules/` and `hive/` are read by `Tallyhold.Sim.Core.Data.ContentLoader`. Every value there must be an integer, and every name is checked at load time. `input/` is read only by the Godot front-end.
 
