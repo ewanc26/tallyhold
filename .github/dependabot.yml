@@ -1,0 +1,44 @@
+version: 2
+# Dependabot version-update config for tallyhold.
+#
+# A 7-day cooldown lets newly published releases age so compromised
+# versions are usually yanked before we adopt them. Security updates
+# are never delayed. Auto-merge is intentionally disabled.
+
+updates:
+  - package-ecosystem: nuget
+    directory: "/sim/Tallyhold.Sim.Tests"
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+  - package-ecosystem: nuget
+    directory: "/sim/Tallyhold.Sim.Core"
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+  - package-ecosystem: nuget
+    directory: "/godot"
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]

@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.7"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: Core tests and guard
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Test the simulation core
+        run: dotnet test sim/Tallyhold.Sim.Tests/Tallyhold.Sim.Tests.csproj
+
+      - name: Check the core guard (no Godot, no floats, file size)
+        run: tools/ci/check_core.sh
+
+      - name: Build the headless CLI
+        run: dotnet build sim/Tallyhold.Sim.Cli/Tallyhold.Sim.Cli.csproj
+
+  godot:
+    name: Godot build and boundary smoke test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Install Godot ${{ env.GODOT_VERSION }} (.NET)
+        run: |
+          set -euo pipefail
+          base="Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64"
+          url="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/${base}.zip"
+
+          curl -fsSL -o godot.zip "$url"
+          unzip -q godot.zip
+
+          # The archive's directory and its executable are named slightly
+          # differently, so locate the binary rather than reconstructing its name.
+          godot="$(find "$PWD/${base}" -maxdepth 1 -type f -name 'Godot_v*' | head -n 1)"
+          test -n "$godot" || { echo "Godot binary not found in ${base}/"; ls -la "${base}"; exit 1; }
+
+          chmod +x "$godot"
+          "$godot" --version
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+
+      - name: Build the Godot C# project
+        run: dotnet build godot/Tallyhold.csproj
+
+      - name: Import the Godot project
+        # The first headless run populates godot/.godot/ and is separated so an
+        # import failure is distinguishable from a test failure.
+        run: ${GODOT} --headless --path godot --import || true
+
+      - name: Boundary smoke test
+        run: ${GODOT} --headless --path godot -s res://tests/smoke_boundary.gd
+
+  ci-gate:
+    name: CI gate
+    if: always()
+    needs: [core, godot]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every required job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for r in $RESULTS; do
+            [ "$r" = success ] || { echo "a required job did not succeed"; exit 1; }
+          done
