@@ -9,6 +9,4 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
-- Milestone 1 spike: a pure C# simulation core with base-ten quantisation, a data-driven rule engine, a fixed-order day resolver and a seeded determinism check.
-- A Godot front-end with a `SimCore` facade that emits one `DayResolved` signal per day, default controller bindings and a headless boundary smoke test.
-- A headless CLI that prints tower state as JSON with a `schemaVersion`.
+- The Milestone 1 spike: a C# simulation core with base-ten quantisation and a data-driven rule engine, a Godot front-end whose `SimCore` facade emits one `DayResolved` signal per day, a headless CLI, and a boundary smoke test. Shipped with the repository's shared flow: CI gate, flow checks, dependabot, licence, contributing guide and house-style README. ([#1](https://github.com/ewanc26/tallyhold/pull/1))
