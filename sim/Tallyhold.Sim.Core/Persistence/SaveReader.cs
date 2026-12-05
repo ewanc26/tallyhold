@@ -3,6 +3,7 @@ using System.Text.Json;
 using Tallyhold.Sim.Core.Economy;
 using Tallyhold.Sim.Core.Events;
 using Tallyhold.Sim.Core.Floors;
+using Tallyhold.Sim.Core.Hive;
 using Tallyhold.Sim.Core.Quantise;
 using Tallyhold.Sim.Core.Random;
 using Tallyhold.Sim.Core.Residents;
@@ -57,7 +58,8 @@ public static class SaveReader
         var state = new TowerState(
             DeterministicRng.FromState(ParseRng(root)),
             new Wallet(Long(root, "coins", 0, long.MaxValue)),
-            new Elevator(Int(root, "elevatorSpeed", 1, balance.MaxElevatorSpeed), balance.MaxElevatorSpeed))
+            new Elevator(Int(root, "elevatorSpeed", 1, balance.MaxElevatorSpeed), balance.MaxElevatorSpeed),
+            HiveNetwork.Initial(balance.RequireHive()))
         {
             Day = Int(root, "day", 0, int.MaxValue),
             NextFloorId = Int(root, "nextFloorId", 1, int.MaxValue),
