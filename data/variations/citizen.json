@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "template": "citizen",
   "variations": [
+    {"id": "citizen.body-00-0", "name": "body-00-0", "palette": 72, "slot": "body", "style": 0, "swap": 0},
+    {"id": "citizen.body-00-1", "name": "body-00-1", "palette": 75, "slot": "body", "style": 0, "swap": 1},
+    {"id": "citizen.body-00-2", "name": "body-00-2", "palette": 78, "slot": "body", "style": 0, "swap": 2},
+    {"id": "citizen.body-00-3", "name": "body-00-3", "palette": 81, "slot": "body", "style": 0, "swap": 3},
+    {"id": "citizen.body-00-4", "name": "body-00-4", "palette": 84, "slot": "body", "style": 0, "swap": 4},
+    {"id": "citizen.body-00-5", "name": "body-00-5", "palette": 87, "slot": "body", "style": 0, "swap": 5},
     {"id": "citizen.hat-00-0", "name": "hat-00-0", "palette": 0, "slot": "hat", "style": 0, "swap": 0},
     {"id": "citizen.hat-01-0", "name": "hat-01-0", "palette": 17, "slot": "hat", "style": 1, "swap": 0},
     {"id": "citizen.hat-02-0", "name": "hat-02-0", "palette": 34, "slot": "hat", "style": 2, "swap": 0},

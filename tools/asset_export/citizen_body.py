@@ -1,20 +1,34 @@
-"""Citizen body: the shared base (face, neck, arms, hands) and the shirt, trousers and shoes.
+"""Citizen body: the body layer (face, neck, arms, hands), then the shirt, trousers and shoes.
 
-The template has no body slot, so the base is drawn in the shirt layer. Garments
-then sit over it. Coordinates are on the 16 by 24 canvas; feet are on row 23.
+The body is the back-most layer, in the skin tone of its swap. Garments sit over it.
+Coordinates are on the 16 by 24 canvas; feet are on row 23.
 """
-from shading import OUTLINE, SKIN, WHITE, WOOD, GREY_DARK, GREY_LIGHT, GREY_MID, neutral, ramp_for
+from pixels import Canvas
+from shading import OUTLINE, SKIN, SKIN_TONES, WHITE, WOOD, GREY_DARK, GREY_LIGHT, GREY_MID, neutral, ramp_for
 
 
-def paint_base(c):
-    """Face, neck and bare arms. Shirts cover the arms where they have sleeves."""
-    c.slab(4, 3, 8, 8, SKIN)
+def _draw_base(c, tone):
+    """Face, neck and bare arms in one skin tone (a Ramp)."""
+    c.slab(4, 3, 8, 8, tone)
     c.set(5, 6, OUTLINE)
     c.set(10, 6, OUTLINE)
-    c.rect(7, 9, 2, 1, SKIN.shade)
-    c.rect(6, 11, 4, 1, SKIN.shade)
-    c.slab(3, 12, 2, 6, SKIN)
-    c.slab(11, 12, 2, 6, SKIN)
+    c.rect(7, 9, 2, 1, tone.shade)
+    c.rect(6, 11, 4, 1, tone.shade)
+    c.slab(3, 12, 2, 6, tone)
+    c.slab(11, 12, 2, 6, tone)
+
+
+def paint_body(c, swap):
+    """The body layer: the base in skin tone `swap`, outlined. Garments cover its torso."""
+    _draw_base(c, SKIN_TONES[swap])
+    c.outline()
+
+
+def body_cells(width, height):
+    """The cells the body layer covers, before its outline. Garments leave these to the body."""
+    base = Canvas(width, height)
+    _draw_base(base, SKIN_TONES[0])
+    return frozenset((x, y) for y in range(height) for x in range(width) if base.get(x, y) is not None)
 
 
 def _torso(c, ramp):
