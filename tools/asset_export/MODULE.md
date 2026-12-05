@@ -50,7 +50,7 @@ The rules below follow the pixel-art references listed at the end. Each is appli
 
 ## Layout notes
 
-- The citizen's body slot is back-most (`drawOrder` starts with `body`). Its face, neck and arms are drawn in the skin tone of its swap, so the shirt layer holds only the shirt. Garments that overlap the arms leave those cells to the body: the trousers clear them, and the shirt and trousers outlines skip them. Where a trouser leg meets an arm, the outline is now the trouser colour, not navy; no other cell changed.
+- The citizen's body slot is back-most (`drawOrder` starts with `body`). Its face, neck, arms, legs and feet are drawn in the skin tone of its swap, so the shirt layer holds only the shirt. Shorts leave the knees clear and sandals sit over the bare foot, so both follow the skin tone with no skin-tone variants of those garments. Garments that overlap the arms leave those cells to the body: the trousers clear them, and the shirt and trousers outlines skip them. Where a trouser leg meets an arm, the outline is now the trouser colour, not navy; no other cell changed.
 - The glasses box is three rows (rows 6 to 8), so each lens is a frame row over two rows of glass.
 - Hat style 0 and glasses style 0 are "none" and draw an empty layer, as brief 5.2 allows.
 - A shop variation may set `cells` (2 to 4). Every slot of one shop type must agree, so the layers line up. A narrower front is drawn from the left edge, and each layer stops at its edge (no outline past it).

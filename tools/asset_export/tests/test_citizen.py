@@ -45,5 +45,35 @@ class CitizenBodyTest(unittest.TestCase):
             self.assertEqual(found, set(), "%s has skin pixels %s" % (row["name"], sorted(found)))
 
 
+    def test_legs_and_feet_are_the_body_tone_for_every_skin(self):
+        for row in self._rows("body"):
+            tone = shading.SKIN_TONES[row["swap"]]
+            canvas = self._canvas(row)
+            self.assertEqual(canvas.get(5, 18), tone.mid, "%s leg is not its tone" % row["name"])
+            self.assertEqual(canvas.get(9, 18), tone.mid, "%s leg is not its tone" % row["name"])
+            self.assertEqual(canvas.get(4, 21), tone.mid, "%s foot is not its tone" % row["name"])
+
+    def _trousers(self, style):
+        return [row for row in self._rows("trousers") if row["style"] == style]
+
+    def test_shorts_leave_the_knees_to_the_body(self):
+        for row in self._trousers(2):
+            canvas = self._canvas(row)
+            self.assertIsNotNone(canvas.get(5, 17), "%s has no thigh" % row["name"])
+            self.assertIsNone(canvas.get(5, 19), "%s covers the knee" % row["name"])
+            self.assertEqual(canvas.colours() & SKIN_INDEXES, set(), "%s has skin pixels" % row["name"])
+
+    def test_long_trousers_cover_the_legs(self):
+        for row in self._trousers(0):
+            canvas = self._canvas(row)
+            self.assertIsNotNone(canvas.get(5, 19), "%s leaves a knee bare" % row["name"])
+
+    def test_sandals_hold_no_skin_pixels(self):
+        for row in self._rows("shoes"):
+            if row["style"] != 3:
+                continue
+            self.assertEqual(self._canvas(row).colours() & SKIN_INDEXES, set(), "%s has skin pixels" % row["name"])
+
+
 if __name__ == "__main__":
     unittest.main()
