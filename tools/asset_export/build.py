@@ -8,6 +8,7 @@ Outputs:
 """
 import json
 
+import anim_build
 import painters
 import png
 import render
@@ -97,4 +98,5 @@ def build_all(data, sources):
         rows = data["variations"][name]["variations"]
         _template_outputs(name, data["templates"][name], rows, sources, colours, outputs)
     _palette_outputs(data["palette"], outputs)
+    anim_build.add_outputs(data, outputs)
     return outputs

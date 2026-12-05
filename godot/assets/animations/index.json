@@ -1,0 +1,313 @@
+{
+  "clips": [
+    {
+      "fps": 2,
+      "frameHeight": 24,
+      "frameWidth": 16,
+      "frames": 2,
+      "id": "citizen.idle",
+      "loop": "loop",
+      "name": "idle",
+      "strips": [
+        {
+          "file": "citizen/idle/body.png",
+          "slot": "body",
+          "variations": [
+            "citizen.body-00-0",
+            "citizen.body-00-1",
+            "citizen.body-00-2",
+            "citizen.body-00-3",
+            "citizen.body-00-4",
+            "citizen.body-00-5"
+          ]
+        },
+        {
+          "file": "citizen/idle/hat.png",
+          "slot": "hat",
+          "variations": [
+            "citizen.hat-00-0",
+            "citizen.hat-01-0",
+            "citizen.hat-02-0",
+            "citizen.hat-03-0",
+            "citizen.hat-04-0",
+            "citizen.hat-05-0",
+            "citizen.hat-06-0",
+            "citizen.hat-07-0"
+          ]
+        },
+        {
+          "file": "citizen/idle/hair.png",
+          "slot": "hair",
+          "variations": [
+            "citizen.hair-00-0",
+            "citizen.hair-01-0",
+            "citizen.hair-02-0",
+            "citizen.hair-03-0",
+            "citizen.hair-04-0",
+            "citizen.hair-05-0",
+            "citizen.hair-06-0",
+            "citizen.hair-07-0",
+            "citizen.hair-08-0",
+            "citizen.hair-09-0",
+            "citizen.hair-10-0",
+            "citizen.hair-11-0"
+          ]
+        },
+        {
+          "file": "citizen/idle/glasses.png",
+          "slot": "glasses",
+          "variations": [
+            "citizen.glasses-00-0",
+            "citizen.glasses-01-0",
+            "citizen.glasses-02-0",
+            "citizen.glasses-03-0",
+            "citizen.glasses-04-0",
+            "citizen.glasses-05-0"
+          ]
+        },
+        {
+          "file": "citizen/idle/shirt.png",
+          "slot": "shirt",
+          "variations": [
+            "citizen.shirt-00-0",
+            "citizen.shirt-00-1",
+            "citizen.shirt-00-2",
+            "citizen.shirt-00-3",
+            "citizen.shirt-01-0",
+            "citizen.shirt-01-1",
+            "citizen.shirt-01-2",
+            "citizen.shirt-01-3",
+            "citizen.shirt-02-0",
+            "citizen.shirt-02-1",
+            "citizen.shirt-02-2",
+            "citizen.shirt-02-3",
+            "citizen.shirt-03-0",
+            "citizen.shirt-03-1",
+            "citizen.shirt-03-2",
+            "citizen.shirt-03-3",
+            "citizen.shirt-04-0",
+            "citizen.shirt-04-1",
+            "citizen.shirt-04-2",
+            "citizen.shirt-04-3",
+            "citizen.shirt-05-0",
+            "citizen.shirt-05-1",
+            "citizen.shirt-05-2",
+            "citizen.shirt-05-3",
+            "citizen.shirt-06-0",
+            "citizen.shirt-06-1",
+            "citizen.shirt-06-2",
+            "citizen.shirt-06-3",
+            "citizen.shirt-07-0",
+            "citizen.shirt-07-1",
+            "citizen.shirt-07-2",
+            "citizen.shirt-07-3",
+            "citizen.shirt-08-0",
+            "citizen.shirt-08-1",
+            "citizen.shirt-08-2",
+            "citizen.shirt-08-3",
+            "citizen.shirt-09-0",
+            "citizen.shirt-09-1",
+            "citizen.shirt-09-2",
+            "citizen.shirt-09-3"
+          ]
+        },
+        {
+          "file": "citizen/idle/trousers.png",
+          "slot": "trousers",
+          "variations": [
+            "citizen.trousers-00-0",
+            "citizen.trousers-00-1",
+            "citizen.trousers-00-2",
+            "citizen.trousers-00-3",
+            "citizen.trousers-01-0",
+            "citizen.trousers-01-1",
+            "citizen.trousers-01-2",
+            "citizen.trousers-01-3",
+            "citizen.trousers-02-0",
+            "citizen.trousers-02-1",
+            "citizen.trousers-02-2",
+            "citizen.trousers-02-3",
+            "citizen.trousers-03-0",
+            "citizen.trousers-03-1",
+            "citizen.trousers-03-2",
+            "citizen.trousers-03-3",
+            "citizen.trousers-04-0",
+            "citizen.trousers-04-1",
+            "citizen.trousers-04-2",
+            "citizen.trousers-04-3",
+            "citizen.trousers-05-0",
+            "citizen.trousers-05-1",
+            "citizen.trousers-05-2",
+            "citizen.trousers-05-3"
+          ]
+        },
+        {
+          "file": "citizen/idle/shoes.png",
+          "slot": "shoes",
+          "variations": [
+            "citizen.shoes-00-0",
+            "citizen.shoes-01-0",
+            "citizen.shoes-02-0",
+            "citizen.shoes-03-0"
+          ]
+        }
+      ],
+      "template": "citizen"
+    },
+    {
+      "fps": 10,
+      "frameHeight": 24,
+      "frameWidth": 16,
+      "frames": 4,
+      "id": "citizen.walk",
+      "loop": "loop",
+      "name": "walk",
+      "strips": [
+        {
+          "file": "citizen/walk/body.png",
+          "slot": "body",
+          "variations": [
+            "citizen.body-00-0",
+            "citizen.body-00-1",
+            "citizen.body-00-2",
+            "citizen.body-00-3",
+            "citizen.body-00-4",
+            "citizen.body-00-5"
+          ]
+        },
+        {
+          "file": "citizen/walk/hat.png",
+          "slot": "hat",
+          "variations": [
+            "citizen.hat-00-0",
+            "citizen.hat-01-0",
+            "citizen.hat-02-0",
+            "citizen.hat-03-0",
+            "citizen.hat-04-0",
+            "citizen.hat-05-0",
+            "citizen.hat-06-0",
+            "citizen.hat-07-0"
+          ]
+        },
+        {
+          "file": "citizen/walk/hair.png",
+          "slot": "hair",
+          "variations": [
+            "citizen.hair-00-0",
+            "citizen.hair-01-0",
+            "citizen.hair-02-0",
+            "citizen.hair-03-0",
+            "citizen.hair-04-0",
+            "citizen.hair-05-0",
+            "citizen.hair-06-0",
+            "citizen.hair-07-0",
+            "citizen.hair-08-0",
+            "citizen.hair-09-0",
+            "citizen.hair-10-0",
+            "citizen.hair-11-0"
+          ]
+        },
+        {
+          "file": "citizen/walk/glasses.png",
+          "slot": "glasses",
+          "variations": [
+            "citizen.glasses-00-0",
+            "citizen.glasses-01-0",
+            "citizen.glasses-02-0",
+            "citizen.glasses-03-0",
+            "citizen.glasses-04-0",
+            "citizen.glasses-05-0"
+          ]
+        },
+        {
+          "file": "citizen/walk/shirt.png",
+          "slot": "shirt",
+          "variations": [
+            "citizen.shirt-00-0",
+            "citizen.shirt-00-1",
+            "citizen.shirt-00-2",
+            "citizen.shirt-00-3",
+            "citizen.shirt-01-0",
+            "citizen.shirt-01-1",
+            "citizen.shirt-01-2",
+            "citizen.shirt-01-3",
+            "citizen.shirt-02-0",
+            "citizen.shirt-02-1",
+            "citizen.shirt-02-2",
+            "citizen.shirt-02-3",
+            "citizen.shirt-03-0",
+            "citizen.shirt-03-1",
+            "citizen.shirt-03-2",
+            "citizen.shirt-03-3",
+            "citizen.shirt-04-0",
+            "citizen.shirt-04-1",
+            "citizen.shirt-04-2",
+            "citizen.shirt-04-3",
+            "citizen.shirt-05-0",
+            "citizen.shirt-05-1",
+            "citizen.shirt-05-2",
+            "citizen.shirt-05-3",
+            "citizen.shirt-06-0",
+            "citizen.shirt-06-1",
+            "citizen.shirt-06-2",
+            "citizen.shirt-06-3",
+            "citizen.shirt-07-0",
+            "citizen.shirt-07-1",
+            "citizen.shirt-07-2",
+            "citizen.shirt-07-3",
+            "citizen.shirt-08-0",
+            "citizen.shirt-08-1",
+            "citizen.shirt-08-2",
+            "citizen.shirt-08-3",
+            "citizen.shirt-09-0",
+            "citizen.shirt-09-1",
+            "citizen.shirt-09-2",
+            "citizen.shirt-09-3"
+          ]
+        },
+        {
+          "file": "citizen/walk/trousers.png",
+          "slot": "trousers",
+          "variations": [
+            "citizen.trousers-00-0",
+            "citizen.trousers-00-1",
+            "citizen.trousers-00-2",
+            "citizen.trousers-00-3",
+            "citizen.trousers-01-0",
+            "citizen.trousers-01-1",
+            "citizen.trousers-01-2",
+            "citizen.trousers-01-3",
+            "citizen.trousers-02-0",
+            "citizen.trousers-02-1",
+            "citizen.trousers-02-2",
+            "citizen.trousers-02-3",
+            "citizen.trousers-03-0",
+            "citizen.trousers-03-1",
+            "citizen.trousers-03-2",
+            "citizen.trousers-03-3",
+            "citizen.trousers-04-0",
+            "citizen.trousers-04-1",
+            "citizen.trousers-04-2",
+            "citizen.trousers-04-3",
+            "citizen.trousers-05-0",
+            "citizen.trousers-05-1",
+            "citizen.trousers-05-2",
+            "citizen.trousers-05-3"
+          ]
+        },
+        {
+          "file": "citizen/walk/shoes.png",
+          "slot": "shoes",
+          "variations": [
+            "citizen.shoes-00-0",
+            "citizen.shoes-01-0",
+            "citizen.shoes-02-0",
+            "citizen.shoes-03-0"
+          ]
+        }
+      ],
+      "template": "citizen"
+    }
+  ],
+  "schemaVersion": 1
+}
