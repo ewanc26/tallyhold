@@ -9,6 +9,9 @@
 - `Quantise.Scale`, `Quantise.Gauge` — the 0–100 base-ten scale with a hidden accumulator.
 - `Tower.TowerHash` — canonical FNV-1a state hash. It covers shop stock and demand, and each resident's post.
 - `Random.DeterministicRng` — integer-only xorshift64*.
+- `Persistence.SaveFormat` — save version 1: a base-ten integer record (the RNG state is a decimal string, so JavaScript and jq keep its precision). It keeps the hidden gauge accumulators, pending events and list order, and it ends with the state hash. Writing is deterministic: a loaded game saves to the same bytes.
+- `Persistence.SaveReader` — checks every field before building anything (ranges, references, office staffing, schema version), then checks the stored hash. A failure carries a reason code and a detail.
+- `Persistence.SaveStore` — files. A write goes to `.tmp`, is flushed, and replaces the save. The previous save becomes `.bak`. A damaged save is moved to `.corrupt`, so a good backup is never overwritten. A load that uses the backup says so in `Source`.
 
 **Dependencies.** None outside the BCL. Must not reference Godot or any float type (checked by `tools/ci/check_core.sh`).
 

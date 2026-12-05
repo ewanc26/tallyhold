@@ -1,0 +1,109 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using Tallyhold.Sim.Core.Floors;
+using Tallyhold.Sim.Core.Simulation;
+using Tallyhold.Sim.Core.Tower;
+
+namespace Tallyhold.Sim.Core.Persistence;
+
+/// <summary>
+/// The save file, version 1 (brief 7.3). Every number is a base-ten integer. The RNG state is a base-ten string,
+/// because it is a 64-bit value and JavaScript and jq lose precision above 2^53.
+/// Writing is deterministic: fixed field order, fixed indentation, lists in their stored order. Saving a loaded
+/// game again gives the same bytes.
+/// </summary>
+public static class SaveFormat
+{
+    public const int Version = 1;
+
+    /// <summary>Stable reason codes for saving and loading. The front-end shows these, and tests assert them.</summary>
+    public static class Reasons
+    {
+        public const string Ok = "ok";
+        public const string Missing = "missing";
+        public const string Unreadable = "unreadable";
+        public const string UnsupportedVersion = "unsupported_version";
+        public const string Invalid = "invalid";
+        public const string HashMismatch = "hash_mismatch";
+        public const string IoError = "io_error";
+    }
+
+    public static string Write(Simulation.Simulation sim)
+    {
+        var s = sim.State;
+        var stream = new MemoryStream();
+        using (var w = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
+        {
+            w.WriteStartObject();
+            w.WriteNumber("schemaVersion", Version);
+            w.WriteNumber("day", s.Day);
+            w.WriteNumber("coins", s.Wallet.Coins);
+            w.WriteNumber("elevatorSpeed", s.Elevator.Speed);
+            w.WriteString("rng", s.Rng.State.ToString(CultureInfo.InvariantCulture));
+            w.WriteNumber("nextFloorId", s.NextFloorId);
+            w.WriteNumber("nextResidentId", s.NextResidentId);
+
+            w.WriteStartArray("pendingEvents");
+            foreach (var ev in s.PendingEvents)
+            {
+                w.WriteStartObject();
+                w.WriteString("type", ev.Type);
+                w.WriteNumber("day", ev.Day);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+
+            w.WriteStartArray("floors");
+            foreach (var f in s.Floors) WriteFloor(w, f);
+            w.WriteEndArray();
+
+            w.WriteStartArray("residents");
+            foreach (var r in s.Residents)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("id", r.Id);
+                w.WriteNumber("home", r.HomeFloorId);
+                w.WriteNumber("satisfaction", r.Satisfaction.Raw);
+                if (r.JobFloorId is int job) w.WriteNumber("job", job);
+                else w.WriteNull("job");
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+
+            w.WriteString("stateHash", TowerHash.Of(s));
+            w.WriteEndObject();
+        }
+        return Encoding.UTF8.GetString(stream.ToArray()) + "\n";
+    }
+
+    /// <summary>True when the text is JSON with an object at the top. Says nothing about the contents.</summary>
+    public static bool IsWellFormed(string text)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(text);
+            return doc.RootElement.ValueKind == JsonValueKind.Object;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    private static void WriteFloor(Utf8JsonWriter w, Floor f)
+    {
+        w.WriteStartObject();
+        w.WriteNumber("id", f.Id);
+        w.WriteString("kind", f.Kind);
+        w.WriteNumber("capacity", f.Capacity);
+        w.WriteNumber("jobs", f.Jobs);
+        if (f.Shop is not null)
+        {
+            // Shop gauges are stored at full accumulator precision, the same values the hash covers.
+            w.WriteNumber("stock", f.Shop.Stock.Raw);
+            w.WriteNumber("demand", f.Shop.Demand.Raw);
+        }
+        w.WriteEndObject();
+    }
+}
