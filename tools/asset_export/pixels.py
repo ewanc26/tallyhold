@@ -64,11 +64,17 @@ class Canvas:
         self.rect(x, y, w, 1, ramp.light)
         self.rect(x, y, 1, h, ramp.light)
 
-    def outline(self, colour=OUTLINE):
-        """Colour each empty cell that touches an opaque cell (4 neighbours)."""
+    def outline(self, colour=OUTLINE, skip=None):
+        """Colour each empty cell that touches an opaque cell (4 neighbours).
+
+        skip(x, y) returns True for cells that must stay as they are, for example an
+        opening where another layer's pixels show through, or a row another layer draws.
+        """
         edge = []
         for y in range(self.height):
             for x in range(self.width):
+                if skip is not None and skip(x, y):
+                    continue
                 if self.get(x, y) is None and any(
                         self.get(x + dx, y + dy) is not None for dx, dy in NEIGHBOURS):
                     edge.append((x, y))
