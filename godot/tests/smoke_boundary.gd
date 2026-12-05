@@ -39,6 +39,8 @@ func _initialize() -> void:
 	_check(main.is_inside_tree(), "scene is in the tree")
 	_check(not _focus_is_null(main), "a button has focus for gamepad navigation")
 	_check_floor_kinds(main)
+	await _check_focus_neighbours(main)
+	_check_focus_restore(main, core)
 
 	_measure_crossing()
 
@@ -108,6 +110,74 @@ func _check_floor_kinds(main: Node) -> void:
 	main.call("_refresh", snapshot)
 	_check(_label_texts(main).any(func(t: String) -> bool: return t.contains("observatory")),
 		"the view renders an unknown floor kind without crashing")
+
+
+## Every focusable control must point at a focusable control in each direction that has one, and at itself where none
+## lies. Geometry comes from the laid-out rects, so this waits for layout to settle first.
+func _check_focus_neighbours(main: Node) -> void:
+	await process_frame
+	await process_frame
+	var controls := _focusable_controls(main)
+	_check(controls.size() >= 3, "main view has at least three focusable controls")
+	for c in controls:
+		for side in ["left", "right", "top", "bottom"]:
+			var target := c.get_node_or_null(c.get("focus_neighbor_" + side)) as Control
+			if _has_control_towards(c, controls, side):
+				_check(target != null and target != c and controls.has(target) and _points_towards(c, target, side),
+					"%s has a focusable neighbour to its %s" % [c.name, side])
+			else:
+				_check(target == c, "%s has no control to its %s, so that neighbour is itself" % [c.name, side])
+
+
+func _focusable_controls(node: Node) -> Array[Control]:
+	var found: Array[Control] = []
+	for child in node.get_children():
+		if child is Control and child.focus_mode != Control.FOCUS_NONE and child.is_visible_in_tree():
+			found.append(child as Control)
+		found.append_array(_focusable_controls(child))
+	return found
+
+
+func _has_control_towards(c: Control, controls: Array[Control], side: String) -> bool:
+	var a := c.get_global_rect()
+	for other in controls:
+		if other == c:
+			continue
+		var b := other.get_global_rect()
+		var shares_row := b.position.y < a.end.y and b.end.y > a.position.y
+		var shares_column := b.position.x < a.end.x and b.end.x > a.position.x
+		if side == "left" and shares_row and b.get_center().x < a.get_center().x:
+			return true
+		if side == "right" and shares_row and b.get_center().x > a.get_center().x:
+			return true
+		if side == "top" and shares_column and b.get_center().y < a.get_center().y:
+			return true
+		if side == "bottom" and shares_column and b.get_center().y > a.get_center().y:
+			return true
+	return false
+
+
+func _points_towards(from: Control, to: Control, side: String) -> bool:
+	var d := to.get_global_rect().get_center() - from.get_global_rect().get_center()
+	match side:
+		"left":
+			return d.x < 0
+		"right":
+			return d.x > 0
+		"top":
+			return d.y < 0
+		_:
+			return d.y > 0
+
+
+## Focus stays on the same button when the view rebuilds, and a rebuild never leaves focus empty.
+func _check_focus_restore(main: Node, core: Node) -> void:
+	var upgrade := main.find_child("upgrade_elevator_button", true, false) as Control
+	upgrade.grab_focus()
+	main.call("_refresh", core.Snapshot())
+	_check(main.get_viewport().gui_get_focus_owner() == upgrade, "focus stays on its button after a rebuild")
+	core.EndDay()
+	_check(main.get_viewport().gui_get_focus_owner() != null, "focus is not empty after a day resolves")
 
 
 func _label_texts(node: Node) -> Array[String]:

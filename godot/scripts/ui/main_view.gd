@@ -1,5 +1,6 @@
 extends Control
 ## Spike view. Renders what SimCore reports and holds no game state of its own.
+## Every button has explicit focus neighbours (FocusGrid), and focus is restored after each rebuild.
 
 const SEED := 20260512
 
@@ -8,6 +9,7 @@ const SEED := 20260512
 var _header: Label
 var _message: Label
 var _floors: HBoxContainer
+var _default_focus: Button
 
 
 func _ready() -> void:
@@ -42,19 +44,27 @@ func _build_ui() -> void:
 
 	var buttons := HBoxContainer.new()
 	column.add_child(buttons)
-	buttons.add_child(_make_button("End day  [%s]" % InputDefaults.hint(&"end_day"), func(): _core.EndDay()))
-	buttons.add_child(_make_button("Build home  [%s]" % InputDefaults.hint(&"place_home"), func(): _show_result("Build home", _core.PlaceFloor("home"))))
-	buttons.add_child(_make_button("Upgrade elevator  [%s]" % InputDefaults.hint(&"upgrade_elevator"), func(): _show_result("Upgrade elevator", _core.UpgradeElevator())))
+	var end_day := _make_button("End day  [%s]" % InputDefaults.hint(&"end_day"), "end_day_button",
+		func(): _core.EndDay())
+	var build := _make_button("Build home  [%s]" % InputDefaults.hint(&"place_home"), "place_home_button",
+		func(): _show_result("Build home", _core.PlaceFloor("home")))
+	var upgrade := _make_button("Upgrade elevator  [%s]" % InputDefaults.hint(&"upgrade_elevator"),
+		"upgrade_elevator_button", func(): _show_result("Upgrade elevator", _core.UpgradeElevator()))
+	for b in [end_day, build, upgrade]:
+		buttons.add_child(b)
+	FocusGrid.link_rows([[end_day, build, upgrade]])
 
 	_message = Label.new()
 	column.add_child(_message)
 
 	# Controller-only play: focus the first action so the d-pad and A reach the menu.
-	buttons.get_child(0).grab_focus()
+	_default_focus = end_day
+	_default_focus.grab_focus()
 
 
-func _make_button(text: String, on_press: Callable) -> Button:
+func _make_button(text: String, node_name: String, on_press: Callable) -> Button:
 	var b := Button.new()
+	b.name = node_name
 	b.text = text
 	b.custom_minimum_size = Vector2(240, 48)
 	b.pressed.connect(on_press)
@@ -72,10 +82,22 @@ func _refresh(snapshot: Dictionary) -> void:
 	_header.text = "Tallyhold  -  Day %d  -  Coins %d  -  Elevator speed %d" % [
 		snapshot["day"], snapshot["coins"], snapshot["elevator_speed"]]
 
+	var previous: Control = get_viewport().gui_get_focus_owner()
+	# Detach before freeing, so the old panels are gone from the tree at once.
 	for child in _floors.get_children():
+		_floors.remove_child(child)
 		child.queue_free()
 	for floor_data in snapshot.get("floors", []):
 		_floors.add_child(FloorPanel.build(floor_data, snapshot.get("residents", [])))
+	_restore_focus(previous)
+
+
+## Focus must never fall to nothing after a rebuild: put it back on the same control, or on the default action.
+func _restore_focus(previous: Control) -> void:
+	if is_instance_valid(previous) and previous.is_inside_tree() and previous.focus_mode != Control.FOCUS_NONE:
+		previous.grab_focus()
+	else:
+		_default_focus.grab_focus()
 
 
 func _show_result(label: String, result: Dictionary) -> void:
