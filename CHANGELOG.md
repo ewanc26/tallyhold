@@ -7,6 +7,10 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ## [Unreleased]
 
+### Added
+
+- Citizens play an idle animation in their floor panel, from the generated clip index. ([#16](https://github.com/ewanc26/tallyhold/pull/16))
+
 ### Changed
 
 - Shopfronts have a width per shop type (cafe and electronics 3 cells, bakery and pharmacy 2, clothing and bookshop 4, florist 3), and the lobby lift car is redrawn larger with a floor display, doors and a button panel. ([#14](https://github.com/ewanc26/tallyhold/pull/14))
