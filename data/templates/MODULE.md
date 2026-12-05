@@ -5,7 +5,7 @@
 **Layout.**
 - `citizen.json`, `furniture.json`, `shop.json`, `office.json`, `home.json`, `lobby.json`, `amenity.json`.
 - Every file holds `id` (equal to the file name), `canvas` (`width`, `height` in pixels), `anchor` (`x`, `y`), and `slots`.
-- A slot holds `id`, `styles` (the number of shapes), `swaps` (palette swaps per style) and `box` (where the placeholder shape is drawn).
+- A slot holds `id`, `styles` (the number of shapes), `swaps` (palette swaps per style) and `box` (the area the element is drawn in, a guide for the painter in `tools/asset_export/painters.py`).
 - Cell-based templates (`furniture`, `shop`, `office`, `home`, `lobby`, `amenity`) set `cellPx` 16. Furniture sets a `footprint`. Shop sets `width` (2 to 4 cells) and `heightCells` 3.
 - `citizen.json` may set `drawOrder`: the slot ids back to front (shoes, trousers, shirt, hair, glasses, hat). Every slot must appear exactly once. Without it, layers draw in slot-list order.
 - Shop slots apply to every shop type in `data/shops/`, so the shop's `perSet` is `shopType`.
