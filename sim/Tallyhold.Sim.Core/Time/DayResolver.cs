@@ -1,0 +1,71 @@
+using Tallyhold.Sim.Core.Economy;
+using Tallyhold.Sim.Core.Residents;
+using Tallyhold.Sim.Core.Rules;
+using Tallyhold.Sim.Core.Tower;
+
+namespace Tallyhold.Sim.Core.Time;
+
+/// <summary>
+/// Resolves one day in fixed order: events, rules, elevator trips, resident moves, income, satisfaction.
+/// Nothing here depends on wall-clock time or on the front-end.
+/// </summary>
+public static class DayResolver
+{
+    public static DayReport Resolve(TowerState s, RuleEngine rules, Balance b)
+    {
+        int day = s.Day;
+
+        // 1 and 2: events, then rules that react to them.
+        s.Raise("day_started");
+        var events = s.PendingEvents.ToList();
+        s.PendingEvents.Clear();
+        var firings = rules.Dispatch(events, s);
+
+        // 3: elevator trips for the day come from the speed tier.
+        int trips = s.Elevator.Speed;
+
+        // 4: resident moves. Arrivals use the seeded RNG; departures use the satisfaction threshold.
+        int arrivals = TryArrive(s, b);
+        int departures = Depart(s, b);
+
+        // 5: income from residents who are content enough to pay rent.
+        long income = 0;
+        foreach (var r in s.Residents)
+        {
+            if (r.Satisfaction.Value >= b.RentSatisfactionThreshold) income += b.RentPerResident;
+        }
+        s.Wallet.Earn(income);
+
+        // 6: satisfaction moves with commute time.
+        foreach (var r in s.Residents)
+        {
+            r.Satisfaction.Add(trips >= s.Residents.Count ? b.CommuteGain : -b.CommuteLoss);
+        }
+
+        s.Day++;
+        return new DayReport(day, trips, arrivals, departures, income, firings);
+    }
+
+    private static int TryArrive(TowerState s, Balance b)
+    {
+        if (s.Residents.Count >= s.TotalCapacity) return 0;
+        if (s.Rng.Below(100) >= b.ArrivalChancePercent) return 0;
+
+        foreach (var floor in s.Floors)
+        {
+            int occupants = s.Residents.Count(r => r.HomeFloorId == floor.Id);
+            if (occupants < floor.Capacity)
+            {
+                s.Residents.Add(new Resident(s.NextResidentId++, floor.Id, b.StartingSatisfaction));
+                return 1;
+            }
+        }
+        return 0;
+    }
+
+    private static int Depart(TowerState s, Balance b)
+    {
+        int removed = s.Residents.RemoveAll(r => r.Satisfaction.Value < b.LeaveSatisfactionThreshold);
+        return removed;
+    }
+}
