@@ -115,10 +115,13 @@ def _decor_home(c, style, row):
         c.rect(34, 15, 24, 1, WOOD.mid)
         for i, x in enumerate(range(35, 56, 3)):
             c.rect(x, 11 + i % 2, 2, 4 - i % 2, ramp(i * 2 % 8).mid)
-    elif style == 2:  # oval mirror
-        c.sphere(44, 8, 10, 10, WOOD)
-        c.sphere(46, 10, 6, 6, GLASS)
-        c.rect(48, 18, 2, 2, WOOD.mid)
+    elif style == 2:  # wall mirror: a framed rectangle with pale reflective glass
+        c.slab(44, 8, 8, 10, FRAME)
+        c.rect(45, 9, 6, 8, GLASS.highlight)
+        c.rect(45, 9, 6, 1, WHITE)
+        c.set(46, 11, WHITE)
+        c.set(47, 12, WHITE)
+        c.rect(45, 15, 6, 2, GLASS.light)
     elif style == 3:  # round wall clock
         c.sphere(47, 8, 10, 10, PORCELAIN)
         c.rect(51, 10, 1, 3, GREY_DARK)
