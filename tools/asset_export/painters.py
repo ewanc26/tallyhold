@@ -5,11 +5,13 @@ placeholder shapes in render.py.
 """
 import citizen_art
 import furniture_art
+import shop_art
 from pixels import Canvas
 
 PAINTERS = {
     "citizen": citizen_art.paint,
     "furniture": furniture_art.paint,
+    "shop": shop_art.paint,
 }
 
 
