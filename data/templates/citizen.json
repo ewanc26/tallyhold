@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "citizen",
+  "canvas": { "width": 16, "height": 24 },
+  "anchor": { "x": 8, "y": 24 },
+  "slots": [
+    { "id": "hat", "styles": 8, "swaps": 1, "box": { "x": 3, "y": 0, "w": 10, "h": 4 } },
+    { "id": "hair", "styles": 12, "swaps": 1, "box": { "x": 2, "y": 2, "w": 12, "h": 5 } },
+    { "id": "glasses", "styles": 6, "swaps": 1, "box": { "x": 4, "y": 6, "w": 8, "h": 2 } },
+    { "id": "shirt", "styles": 10, "swaps": 4, "box": { "x": 3, "y": 9, "w": 10, "h": 7 } },
+    { "id": "trousers", "styles": 6, "swaps": 4, "box": { "x": 4, "y": 16, "w": 8, "h": 5 } },
+    { "id": "shoes", "styles": 4, "swaps": 1, "box": { "x": 3, "y": 21, "w": 10, "h": 3 } }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "home",
+  "canvas": { "width": 64, "height": 48 },
+  "anchor": { "x": 0, "y": 48 },
+  "cellPx": 16,
+  "slots": [
+    { "id": "bed", "styles": 3, "swaps": 4, "box": { "x": 4, "y": 30, "w": 24, "h": 14 } },
+    { "id": "decor", "styles": 4, "swaps": 4, "box": { "x": 34, "y": 8, "w": 26, "h": 10 } },
+    { "id": "personal", "styles": 5, "swaps": 4, "box": { "x": 40, "y": 24, "w": 16, "h": 8 } }
+  ]
+}

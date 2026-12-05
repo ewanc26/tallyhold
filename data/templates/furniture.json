@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "furniture",
+  "canvas": { "width": 16, "height": 16 },
+  "anchor": { "x": 8, "y": 16 },
+  "cellPx": 16,
+  "footprint": { "minCells": 1, "maxCells": 4, "heightCells": 1 },
+  "slots": [
+    { "id": "desk", "styles": 4, "swaps": 3, "box": { "x": 1, "y": 8, "w": 14, "h": 8 } },
+    { "id": "bed", "styles": 3, "swaps": 3, "box": { "x": 1, "y": 9, "w": 14, "h": 7 } },
+    { "id": "sofa", "styles": 4, "swaps": 3, "box": { "x": 1, "y": 10, "w": 14, "h": 6 } },
+    { "id": "plant", "styles": 5, "swaps": 3, "box": { "x": 4, "y": 2, "w": 8, "h": 14 } },
+    { "id": "television", "styles": 3, "swaps": 3, "box": { "x": 3, "y": 4, "w": 10, "h": 7 } },
+    { "id": "appliance", "styles": 4, "swaps": 3, "box": { "x": 3, "y": 5, "w": 10, "h": 11 } }
+  ]
+}
