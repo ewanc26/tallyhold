@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "startingCoins": 100,
+  "startingElevatorSpeed": 3,
+  "maxElevatorSpeed": 10,
+  "elevatorUpgradeCost": 40,
+  "startingSatisfaction": 50,
+  "arrivalChancePercent": 60,
+  "rentPerResident": 5,
+  "rentSatisfactionThreshold": 40,
+  "leaveSatisfactionThreshold": 20,
+  "commuteGain": 5,
+  "commuteLoss": 5,
+  "floors": {
+    "home": { "cost": 30, "capacity": 2 }
+  }
+}
