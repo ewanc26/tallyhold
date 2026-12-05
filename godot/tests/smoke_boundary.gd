@@ -42,6 +42,7 @@ func _initialize() -> void:
 	await _check_focus_neighbours(main)
 	_check_focus_restore(main, core)
 	_check_hold_to_confirm()
+	_check_animation_clips()
 
 	_measure_crossing()
 
@@ -272,3 +273,28 @@ func _measure_crossing() -> void:
 func _check(condition: bool, message: String) -> void:
 	if not condition:
 		_failures.append(message)
+
+
+## The index names the clips the view needs, frame timing follows the clip's loop mode, and a player stacks one layer
+## per strip and cuts the variation cell the index describes.
+func _check_animation_clips() -> void:
+	var idle := SpriteSheet.clip("citizen.idle")
+	_check(not idle.is_empty() and int(idle["frames"]) == 2, "citizen.idle is in the index with 2 frames")
+	_check(SpriteSheet.clip("no.such_clip").is_empty(), "an unknown clip id gives an empty entry, not an error")
+	_check(SpriteSheet.frame_at(0.0, 4, 10, "loop") == 0 and SpriteSheet.frame_at(0.45, 4, 10, "loop") == 0 \
+		and SpriteSheet.frame_at(0.35, 4, 10, "loop") == 3, "a loop clip wraps back to frame 0")
+	_check(SpriteSheet.frame_at(99.0, 3, 8, "once") == 2, "a once clip holds its last frame")
+	var ping := [0, 1, 2, 1, 0]
+	for step in ping.size():
+		_check(SpriteSheet.frame_at(float(step), 3, 1, "ping_pong") == ping[step],
+			"ping_pong step %d shows frame %d" % [step, ping[step]])
+
+	var player := ClipPlayer.new()
+	player.setup("citizen.idle", 3)
+	_check(player.layer_count() == idle["strips"].size(), "the player has one layer per strip")
+	_check(player.current_frame() == 0, "the player starts on frame 0")
+	var cell := SpriteSheet.cell(idle, idle["strips"][0], 3, 1) as AtlasTexture
+	_check(cell != null and cell.region.size == Vector2(16, 24), "a cell is one frame in size")
+	_check(cell != null and cell.region.position == Vector2(16, 3 * 24),
+		"a cell is cut at its frame column and variation row")
+	player.free()

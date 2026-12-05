@@ -2,7 +2,7 @@ class_name FloorPanel
 extends RefCounted
 ## Builds the panel for one floor from a snapshot entry. Every floor gets the generic panel today:
 ## no floor kind has special art yet. The panel names the kind, so an unknown kind still reads clearly.
-## Every field is read with a default, so a partial or unexpected entry never crashes the view.
+## Each resident on the floor shows its idle clip. Every field is read with a default, so a partial or unexpected entry never crashes the view.
 
 
 static func build(floor_data: Dictionary, residents: Array) -> PanelContainer:
@@ -27,10 +27,16 @@ static func build(floor_data: Dictionary, residents: Array) -> PanelContainer:
 	for r in residents:
 		if typeof(r) != TYPE_DICTIONARY or int(r.get("home_floor_id", -1)) != floor_id:
 			continue
+		var row := HBoxContainer.new()
+		var resident_id := int(r.get("id", -1))
+		var figure := ClipPlayer.new()
+		figure.setup("citizen.idle", resident_id)
+		row.add_child(figure)
 		var line := Label.new()
 		var satisfaction := int(r.get("satisfaction", 0))
-		line.text = "Resident %d  satisfaction %d  %s" % [int(r.get("id", -1)), satisfaction, status_icon(satisfaction)]
-		box.add_child(line)
+		line.text = "Resident %d  satisfaction %d  %s" % [resident_id, satisfaction, status_icon(satisfaction)]
+		row.add_child(line)
+		box.add_child(row)
 	return panel
 
 
