@@ -90,19 +90,25 @@ def _sofa(c, style, row):
     c.outline()
 
 
+def _bush(c, leaf):
+    """A leafy bush: pointed blades fanning out of the pot, with gaps between them."""
+    for x, y in ((3, 4), (12, 4), (2, 8), (13, 8), (6, 2), (10, 2), (8, 1)):
+        c.blade(8, 11, x, y, leaf)
+
+
 def _plant(c, style, row):
     pot = ramp_for(0)  # terracotta, whatever the swap
     leaf = ramp_for(row["palette"])
     leaves = {
-        0: lambda: c.sphere(3, 3, 10, 8, leaf),
+        0: lambda: _bush(c, leaf),
         1: lambda: (c.rect(5, 2, 2, 10, leaf.mid), c.rect(8, 3, 2, 9, leaf.light),
                     c.rect(10, 4, 2, 8, leaf.shade)),
         2: lambda: (c.rect(7, 4, 2, 8, leaf.mid), c.rect(5, 7, 2, 2, leaf.mid),
                     c.rect(9, 5, 2, 2, leaf.mid)),
         3: lambda: (c.rect(3, 6, 10, 1, leaf.mid), c.rect(2, 8, 12, 1, leaf.light),
                     c.rect(3, 10, 10, 1, leaf.mid), c.rect(5, 4, 6, 1, leaf.shade)),
-        4: lambda: (c.sphere(3, 3, 4, 4, leaf), c.sphere(9, 2, 4, 4, leaf),
-                    c.set(7, 6, GREY_LIGHT)),
+        4: lambda: (c.blade(7, 8, 3, 3, leaf), c.blade(7, 8, 12, 3, leaf),
+                    c.blade(7, 6, 5, 1, leaf), c.blade(7, 6, 10, 1, leaf)),
     }
     if style == 4:
         c.rect(7, 6, 1, 6, ramp_for(3).mid)

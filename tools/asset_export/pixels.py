@@ -39,6 +39,17 @@ class Canvas:
                 if dx * dx * h * h + dy * dy * w * w <= w * w * h * h:
                     self.set(x + xx, y + yy, colour)
 
+    def blade(self, x0, y0, x1, y1, ramp):
+        """A leaf blade from (x0, y0) out to its tip (x1, y1): a mid line, lit at the tip."""
+        steps = max(abs(x1 - x0), abs(y1 - y0), 1)
+        for i in range(steps + 1):
+            x = x0 + ((x1 - x0) * i * 2 + steps) // (2 * steps)
+            y = y0 + ((y1 - y0) * i * 2 + steps) // (2 * steps)
+            self.set(x, y, ramp.light if i == steps else ramp.mid)
+            if i and i < steps:
+                self.set(x, y + 1, ramp.shade)
+        return self
+
     def sphere(self, x, y, w, h, ramp):
         """A disc shaded like a slab: light on the top-left rim, shade on the bottom-right rim."""
         inside = set()
