@@ -11,6 +11,7 @@ import painters
 import shading
 
 MIN_COLOURS = 4  # distinct master palette entries in a drawn layer or shopfront
+MAX_COLOURS = 20  # no variation may use more; the busiest (bookshop and clothing goods) reach 19, most use 4 to 6
 SHOP_LAYERS = ("awning", "sign", "goods", "counter")  # lighting is a pale glow, not outlined
 NONE_STYLES = {"hat": 0, "glasses": 0}
 
@@ -56,6 +57,12 @@ class DrawnSpriteTest(unittest.TestCase):
             for slot in slots:
                 for row in _rows(self.data, template, slot):
                     self.assert_reads(template, row)
+
+    def test_no_variation_uses_more_than_the_colour_cap(self):
+        for template in ("citizen", "furniture", "shop", "office", "home", "lobby", "amenity"):
+            for row in self.data["variations"][template]["variations"]:
+                count = len(self.canvas(template, row).colours())
+                self.assertLessEqual(count, MAX_COLOURS, "%s has %d colours" % (row["id"], count))
 
     def test_environment_tiles_are_not_outlined(self):
         for row in _rows(self.data, "lobby", "background"):
