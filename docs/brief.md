@@ -134,6 +134,18 @@ Decided: seven templates, not twelve. Sections 5.2 to 5.6 define seven, and shop
 
 Templates: seven in total (citizen, furniture, shop, office, home, lobby, amenity). Shop types are variation sets under the shop template (section 5.4), so they do not count as templates. Variations: roughly 400 to 600 sprite variants, all built from palette swaps and small layer swaps. Target: one artist and one part-time pixel-art contributor for six months, with the tooling built by the developer.
 
+### 5.8 Animation
+
+Animation is data-defined. Each template may have clips in `data/animations/`, and the asset exporter draws their frames with the same painters as the static sprites.
+
+- A clip sets a frame rate in whole frames per second, a loop mode (loop, ping pong, or once), and two to eight frames. A frame moves the drawn pixels by whole pixels, up to two in each direction, and may pick a painter pose, such as an open door.
+- Citizens: an idle clip of two frames at 2 fps, so each frame lasts about 500 ms, where the figure drops 1 pixel; and a walk clip of four frames at 10 fps, with the legs stepping.
+- Lobby elevator: door open and close clips of three poses each, and a car-moving clip that bobs the car.
+- Amenity fountain: a water clip of three frames at 4 fps, where the drops move along their arcs.
+- Frames keep the static sprite's canvas size and palette, so they are drawn from the master palette only. Animation frames are not sprite variations, so they do not count toward the budget in section 5.7.
+
+The exporter writes the frame strips and `godot/assets/animations/index.json`, and the front-end plays them. Animation is presentation only and never changes simulation state (section 6.8). Nothing in `godot/scripts` reads the index yet.
+
 ## 6. Simulation Design
 
 ### 6.1 Scale rule
