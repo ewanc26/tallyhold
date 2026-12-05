@@ -1,4 +1,4 @@
-"""Generate placeholder sprite atlases and palette swatches from data/.
+"""Generate sprite atlases and palette swatches from data/.
 
 Usage:
   python3 tools/asset_export/export.py [--data DIR] [--out DIR] [--source DIR]
@@ -39,7 +39,7 @@ def run(data_dir, out_dir, source_dir):
 
 def main(argv=None):
     root = repo_root()
-    parser = argparse.ArgumentParser(description="Export placeholder sprite atlases.")
+    parser = argparse.ArgumentParser(description="Export sprite atlases.")
     parser.add_argument("--data", default=os.path.join(root, "data"))
     parser.add_argument("--out", default=os.path.join(root, "godot", "assets"))
     parser.add_argument("--source", default=os.path.join(root, "art", "source"))
