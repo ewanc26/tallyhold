@@ -121,15 +121,16 @@ def paint_shoes(c, style, row):
     r = ramp_for(row["palette"])
     for x in (3, 9):
         if style == 0:  # boots: dark leather, light toe
-            c.slab(x, 22, 4, 2, WOOD)
-            c.set(x + 1, 22, WOOD.light)
+            c.slab(x, 21, 4, 3, WOOD)
+            c.set(x + 1, 21, WOOD.highlight)
+            c.rect(x, 23, 4, 1, WOOD.dark)
         elif style == 1:  # trainers: white upper, coloured sole
-            c.slab(x, 22, 4, 1, neutral(WHITE, GREY_LIGHT, GREY_MID))
+            c.slab(x, 21, 4, 3, neutral(WHITE, GREY_LIGHT, GREY_MID))
             c.rect(x, 23, 4, 1, r.mid)
         elif style == 2:  # dress shoes: black-grey with a shine
             c.slab(x, 22, 4, 2, neutral(GREY_LIGHT, GREY_MID, GREY_DARK))
             c.set(x + 1, 22, WHITE)
         else:  # sandals: bare feet with a coloured strap
-            c.slab(x, 22, 4, 1, SKIN)
+            c.slab(x, 21, 4, 3, SKIN)
             c.rect(x, 22, 4, 1, r.mid)
             c.rect(x, 23, 4, 1, WOOD.dark)

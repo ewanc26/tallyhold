@@ -56,7 +56,7 @@ HAIR = (
     Ramp(highlight=10, light=10, mid=9, shade=8, dark=8),
     Ramp(highlight=67, light=68, mid=69, shade=70, dark=70),
     Ramp(highlight=38, light=37, mid=35, shade=34, dark=33),
-    Ramp(highlight=42, light=42, mid=41, shade=41, dark=40),
+    Ramp(highlight=43, light=43, mid=42, shade=41, dark=41),  # navy; step 0 is the outline
     Ramp(highlight=54, light=53, mid=51, shade=50, dark=49),
     Ramp(highlight=62, light=61, mid=59, shade=58, dark=57),
 )

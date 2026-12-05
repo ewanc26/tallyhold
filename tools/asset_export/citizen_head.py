@@ -79,9 +79,10 @@ def paint_hair(c, style, row):
         c.rect(7, 4, 5, 1, r.mid)
         c.rect(3, 4, 1, 2, r.mid)
     elif style == 8:  # buzz cut
-        c.rect(4, 2, 8, 1, r.shade)
-        c.rect(3, 3, 1, 1, r.shade)
-        c.rect(12, 3, 1, 1, r.shade)
+        c.rect(4, 2, 8, 1, r.light)  # crown, lit from above
+        c.rect(3, 3, 10, 1, r.mid)  # hairline
+        c.rect(3, 4, 1, 2, r.mid)
+        c.rect(12, 4, 1, 2, r.shade)
     elif style == 9:  # pigtails with ties
         cap()
         c.slab(1, 4, 2, 6, r)
