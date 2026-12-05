@@ -22,3 +22,4 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 - Shop and office floors with stock, demand, restocking and staffing. ([#4](https://github.com/ewanc26/tallyhold/pull/4))
 - Full gamepad navigation with explicit focus neighbours, data-driven default bindings and hold-to-confirm controls. ([#7](https://github.com/ewanc26/tallyhold/pull/7))
 - Template and variation data with placeholder sprite atlases from a stdlib generator, and six new shop types (bakery, clothing, electronics, pharmacy, bookshop, florist). ([#8](https://github.com/ewanc26/tallyhold/pull/8))
+- Citizens have a skin tone: a body slot draws the face, neck and arms in one of six skin tones, and the glasses are three rows tall. ([#13](https://github.com/ewanc26/tallyhold/pull/13))
