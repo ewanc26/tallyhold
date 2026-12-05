@@ -1,4 +1,4 @@
-"""Citizen head layers: hats, hair and glasses. Each is drawn over the face in the shirt layer.
+"""Citizen head layers: hats, hair and glasses. Each is drawn over the face in the body layer.
 
 Style 0 of hat and glasses is "none": the layer is empty, as brief 5.2 allows.
 Hair styles are 12 silhouettes; hats are 7 shapes plus none.

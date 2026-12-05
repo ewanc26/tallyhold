@@ -33,7 +33,7 @@ The rules below follow the pixel-art references listed at the end. Each is appli
 - `painters.py`: maps each template name to its painter and draws one variation onto a canvas.
 - `pixels.py`: the `Canvas` (rectangles, discs, spheres, lit slabs, the outline pass, RGBA output).
 - `shading.py`: hue families, ramps, the outline colour, skin, neutrals, wood, glass and hair tones.
-- `citizen_art.py`, `citizen_body.py`, `citizen_head.py`: the citizen. The body base (face, neck, arms) is drawn in the shirt layer; shirts, trousers, shoes, hats, hair and glasses in their own layers.
+- `citizen_art.py`, `citizen_body.py`, `citizen_head.py`: the citizen. The body layer (face, neck, arms) is drawn in one of six skin tones (`shading.SKIN_TONES`, swap n is tone n); shirts, trousers and shoes are drawn in `citizen_body.py`, and hats, hair and glasses in `citizen_head.py`.
 - `furniture_art.py`, `furniture_devices.py`: desk, bed, sofa, plant, television, appliance.
 - `shop_art.py`, `shop_goods.py`: shopfront layers. `shop_art.py` holds the per-type look table (`LOOKS`); unknown shop ids fall back to a deterministic hue and crates.
 - `rooms_interior.py`: office (window, wall decor, desk bay with door) and home (bed, decor, personal items).
@@ -43,11 +43,12 @@ The rules below follow the pixel-art references listed at the end. Each is appli
 - `build.py`: builds all output bytes and the JSON indexes.
 - `png.py`: a stdlib PNG encoder and decoder (8-bit RGB or RGBA, non-interlaced).
 - `writer.py`: clears generated `sprites/` and `palettes/` files and writes the new ones.
-- `tests/`: `unittest` suite. Run `python3 -m unittest discover -s tools/asset_export/tests` from the repository root. `test_art.py` checks that drawn layers have an outline and at least four colours, that backgrounds have no outline, that every pixel is a master palette entry, and that the seven shopfronts differ.
+- `tests/`: `unittest` suite. Run `python3 -m unittest discover -s tools/asset_export/tests` from the repository root. `test_citizen.py` checks that the body has a variant for each of the six skin tones and that no shirt pixel is skin. `test_art.py` checks that drawn layers have an outline and at least four colours, that backgrounds have no outline, that every pixel is a master palette entry, and that the seven shopfronts differ.
 
 ## Layout notes
 
-- The template has no body slot. The citizen's face, neck and arms are drawn in the shirt layer, so the layer PNG for `shirt` holds the base body as well as the shirt. Hair, glasses and hats draw over it. This keeps the 449-variant count and the file layout, at the cost of the base body living in one garment layer.
+- The citizen's body slot is back-most (`drawOrder` starts with `body`). Its face, neck and arms are drawn in the skin tone of its swap, so the shirt layer holds only the shirt. Garments that overlap the arms leave those cells to the body: the trousers clear them, and the shirt and trousers outlines skip them. Where a trouser leg meets an arm, the outline is now the trouser colour, not navy; no other cell changed.
+- The glasses box is three rows (rows 6 to 8), so each lens is a frame row over two rows of glass.
 - Hat style 0 and glasses style 0 are "none" and draw an empty layer, as brief 5.2 allows.
 - Shop layers draw in slot order: awning, sign, goods, counter, lighting. The counter layer holds the wall, window frame, door and counter, and leaves the window open so the goods show through.
 - The office door sits inside the `desk_bay` slot, and the window in `signage`, so each room element keeps its slot box.
