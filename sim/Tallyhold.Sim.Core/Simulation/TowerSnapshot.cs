@@ -10,7 +10,8 @@ namespace Tallyhold.Sim.Core.Simulation;
 public sealed record FloorView(int Id, string Kind, int Capacity, int Occupants, int Stock, int Demand, int Jobs, int Filled);
 
 /// <summary>A resident as the front-end sees them. Satisfaction is the quantised value, never the raw accumulator.</summary>
-public sealed record ResidentView(int Id, int HomeFloorId, int Satisfaction);
+/// <summary>JobFloorId is the office the resident works at, or null while unemployed.</summary>
+public sealed record ResidentView(int Id, int HomeFloorId, int Satisfaction, int? JobFloorId);
 
 /// <summary>A read-only view of the tower, built on request. Plain values only, so it crosses the boundary cleanly.</summary>
 public sealed record TowerSnapshot(
@@ -29,6 +30,6 @@ public sealed record TowerSnapshot(
             s.Residents.Count(r => r.HomeFloorId == f.Id),
             f.Shop?.Stock.Value ?? 0, f.Shop?.Demand.Value ?? 0,
             f.Jobs, OfficeDay.Filled(s, f))).ToList(),
-        s.Residents.Select(r => new ResidentView(r.Id, r.HomeFloorId, r.Satisfaction.Value)).ToList(),
+        s.Residents.Select(r => new ResidentView(r.Id, r.HomeFloorId, r.Satisfaction.Value, r.JobFloorId)).ToList(),
         TowerHash.Of(s));
 }
