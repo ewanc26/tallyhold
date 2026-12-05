@@ -307,6 +307,90 @@
         }
       ],
       "template": "citizen"
+    },
+    {
+      "fps": 4,
+      "frameHeight": 48,
+      "frameWidth": 96,
+      "frames": 2,
+      "id": "lobby.car_moving",
+      "loop": "loop",
+      "name": "car_moving",
+      "strips": [
+        {
+          "file": "lobby/car_moving/car.png",
+          "slot": "car",
+          "variations": [
+            "lobby.car-00-0",
+            "lobby.car-01-0",
+            "lobby.car-02-0",
+            "lobby.car-03-0",
+            "lobby.car-04-0",
+            "lobby.car-05-0",
+            "lobby.car-06-0",
+            "lobby.car-07-0",
+            "lobby.car-08-0",
+            "lobby.car-09-0"
+          ]
+        }
+      ],
+      "template": "lobby"
+    },
+    {
+      "fps": 8,
+      "frameHeight": 48,
+      "frameWidth": 96,
+      "frames": 3,
+      "id": "lobby.doors_close",
+      "loop": "once",
+      "name": "doors_close",
+      "strips": [
+        {
+          "file": "lobby/doors_close/car.png",
+          "slot": "car",
+          "variations": [
+            "lobby.car-00-0",
+            "lobby.car-01-0",
+            "lobby.car-02-0",
+            "lobby.car-03-0",
+            "lobby.car-04-0",
+            "lobby.car-05-0",
+            "lobby.car-06-0",
+            "lobby.car-07-0",
+            "lobby.car-08-0",
+            "lobby.car-09-0"
+          ]
+        }
+      ],
+      "template": "lobby"
+    },
+    {
+      "fps": 8,
+      "frameHeight": 48,
+      "frameWidth": 96,
+      "frames": 3,
+      "id": "lobby.doors_open",
+      "loop": "once",
+      "name": "doors_open",
+      "strips": [
+        {
+          "file": "lobby/doors_open/car.png",
+          "slot": "car",
+          "variations": [
+            "lobby.car-00-0",
+            "lobby.car-01-0",
+            "lobby.car-02-0",
+            "lobby.car-03-0",
+            "lobby.car-04-0",
+            "lobby.car-05-0",
+            "lobby.car-06-0",
+            "lobby.car-07-0",
+            "lobby.car-08-0",
+            "lobby.car-09-0"
+          ]
+        }
+      ],
+      "template": "lobby"
     }
   ],
   "schemaVersion": 1
