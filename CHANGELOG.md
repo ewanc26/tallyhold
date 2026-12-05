@@ -9,6 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- Sound effects for the buttons, a rejected command, a built floor, the day's income and elevator trips, and save and load. They are generated from `data/audio/sfx.json` the same way as the art. ([#30](https://github.com/ewanc26/tallyhold/pull/30))
 - Save game and Load game buttons. Each save keeps the previous one as a backup, and a load from the backup says so. ([#25](https://github.com/ewanc26/tallyhold/pull/25))
 - The lobby car animates: it closes its doors, runs once per elevator trip and opens them. Parks show their fountain, residents with a job walk, and a Build park button is in the action row. ([#18](https://github.com/ewanc26/tallyhold/pull/18))
 - A park amenity floor, placed like any other floor, with a placeholder cost. ([#17](https://github.com/ewanc26/tallyhold/pull/17))
