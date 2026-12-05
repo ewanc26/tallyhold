@@ -1,0 +1,8 @@
+{
+  "id": "upgrade_relief",
+  "trigger": "elevator_upgraded",
+  "when": [],
+  "then": [
+    { "target": "residents.satisfaction", "add": 10 }
+  ]
+}

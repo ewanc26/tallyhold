@@ -1,0 +1,10 @@
+{
+  "id": "congestion_penalty",
+  "trigger": "day_started",
+  "when": [
+    { "left": "residents.count", "op": "gt", "right": "elevator.speed" }
+  ],
+  "then": [
+    { "target": "residents.satisfaction", "add": -10 }
+  ]
+}
