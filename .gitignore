@@ -12,3 +12,6 @@ godot/.godot/
 
 # OS
 .DS_Store
+
+# Python bytecode from tools/asset_export
+__pycache__/
