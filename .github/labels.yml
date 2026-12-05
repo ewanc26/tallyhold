@@ -110,14 +110,14 @@ renames:
 # Repo-specific labels.
 local:
 - name: 'area: core'
-  color: 0075ca
+  color: 1d76db
   description: The integer simulation in sim/Tallyhold.Sim.Core
 - name: 'area: godot'
-  color: 0075ca
+  color: 1d76db
   description: The Godot front-end, scenes and SimCore bridge
 - name: 'area: data'
-  color: 0075ca
+  color: 1d76db
   description: Balance and rule files under data/
 - name: 'area: tooling'
-  color: 0075ca
+  color: 1d76db
   description: The CLI, tests, guard script and build
