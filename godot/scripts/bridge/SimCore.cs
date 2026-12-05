@@ -4,6 +4,7 @@ using GArray = Godot.Collections.Array;
 using GDict = Godot.Collections.Dictionary;
 using CoreSimulation = Tallyhold.Sim.Core.Simulation.Simulation;
 using Tallyhold.Sim.Core.Data;
+using Tallyhold.Sim.Core.Persistence;
 using Tallyhold.Sim.Core.Simulation;
 using Tallyhold.Sim.Core.Time;
 
@@ -49,10 +50,36 @@ public partial class SimCore : Node
 
     public GDict Snapshot() => SnapshotToDict(Sim().Snapshot());
 
+    /// <summary>Writes the current game to path (a res:// or user:// path, or a plain file path). Returns {accepted, reason}.</summary>
+    public GDict SaveGame(string path) => ToDict(SaveStore.Write(GlobalPath(path), Sim()));
+
+    /// <summary>
+    /// Replaces the current game with the save at path, falling back to its backup. Returns {accepted, reason,
+    /// source, detail}; source is "main" or "backup", and detail says why the main save was rejected.
+    /// </summary>
+    public GDict LoadGame(string path)
+    {
+        var (balance, rules) = ContentLoader.Load(DataDirectory());
+        var result = SaveStore.Load(GlobalPath(path), balance, rules);
+        if (result.Accepted) _sim = result.Game;
+        return new GDict
+        {
+            ["accepted"] = result.Accepted,
+            ["reason"] = result.Reason,
+            ["source"] = result.Source,
+            ["detail"] = result.Detail,
+        };
+    }
+
     private CoreSimulation Sim() => _sim ?? throw new InvalidOperationException("call NewGame first");
 
     // Spike only: data lives in the repo root, outside the Godot project. Exported builds must copy it in.
     private static string DataDirectory() => ProjectSettings.GlobalizePath("res://") + "/../data";
+
+    private static string GlobalPath(string path) =>
+        path.StartsWith("user://", StringComparison.Ordinal) || path.StartsWith("res://", StringComparison.Ordinal)
+            ? ProjectSettings.GlobalizePath(path)
+            : path;
 
     private static GDict ToDict(CommandResult r) => new()
     {

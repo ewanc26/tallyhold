@@ -3,6 +3,7 @@ extends Control
 ## Every button has explicit focus neighbours (FocusGrid), and focus is restored after each rebuild.
 
 const SEED := 20260512
+const SAVE_PATH := "user://save.json"
 
 @onready var _core: Node = $SimCore
 
@@ -58,7 +59,14 @@ func _build_ui() -> void:
 		"upgrade_elevator_button", func(): _show_result("Upgrade elevator", _core.UpgradeElevator()))
 	for b in [end_day, build, park, upgrade]:
 		buttons.add_child(b)
-	FocusGrid.link_rows([[end_day, build, park, upgrade]])
+	var persistence := HBoxContainer.new()
+	column.add_child(persistence)
+	var save := _make_button("Save game", "save_game_button",
+		func(): _show_result("Save game", _core.SaveGame(SAVE_PATH)))
+	var load := _make_button("Load game", "load_game_button", _on_load_pressed)
+	persistence.add_child(save)
+	persistence.add_child(load)
+	FocusGrid.link_rows([[end_day, build, park, upgrade], [save, load]])
 
 	_message = Label.new()
 	column.add_child(_message)
@@ -106,6 +114,17 @@ func _restore_focus(previous: Control) -> void:
 		previous.grab_focus()
 	else:
 		_default_focus.grab_focus()
+
+
+## A load replaces the whole game, so the view redraws from the new snapshot. A load from the backup says so.
+func _on_load_pressed() -> void:
+	var result: Dictionary = _core.LoadGame(SAVE_PATH)
+	if result["accepted"]:
+		_refresh(_core.Snapshot())
+		var from_backup := "  (from backup: %s)" % result["detail"] if result["source"] == "backup" else ""
+		_message.text = "Load game: accepted%s" % from_backup
+	else:
+		_message.text = "Load game: rejected (%s)" % result["reason"]
 
 
 func _show_result(label: String, result: Dictionary) -> void:
