@@ -43,6 +43,8 @@ The defaults live in `data/input/default_bindings.json`, so changing them needs 
 - `sim/Tallyhold.Sim.Tests/`: xunit tests for the core, run headless.
 - `sim/Tallyhold.Sim.Cli/`: `tallyhold-cli`, headless diagnostics that print state as JSON.
 - `data/`: balance numbers, shop types, rules and default input bindings, as data files.
+- `tools/asset_export/`: the sprite and palette generator (Python, standard library).
+- `tools/audio_export/`: the sound effect generator, from `data/audio/sfx.json` to `godot/assets/sfx`.
 - `tools/ci/`: the core guard script.
 
 ## Build and test
