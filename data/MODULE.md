@@ -10,3 +10,21 @@
 - `input/default_bindings.json` holds the default controller and keyboard bindings, and `holdToConfirmMs`. Its action IDs are stable. It is read by Godot (`godot/scripts/input`), not by the core, so it may hold strings.
 
 **Dependencies.** `balance/`, `shops/` and `rules/` are read by `Tallyhold.Sim.Core.Data.ContentLoader`. Every value there must be an integer, and every name is checked at load time. `input/` is read only by the Godot front-end.
+
+## Shop profiles
+
+The six shop types were placeholders that copied the cafe. The milestone 5 balance pass gives each its own numbers. The cafe is the baseline and is unchanged. Every type keeps the same field set and is read by `ShopSpec`.
+
+| Type | Profile | Cost | Stock / restock | Price / per unit | Demand gain / decay | Range | Empty: demand drop / satisfaction loss |
+|---|---|---|---|---|---|---|---|
+| cafe (baseline) | steady, the reference shop | 40 | 60 / 50 | 3 / 10 | 2 / 1 | 2 | 10 / 5 |
+| bakery | cheap, high volume, perishable, restocked often | 30 | 40 / 30 | 2 / 6 | 2 / 1 | 2 | 15 / 4 |
+| bookshop | slow to build, long-lived demand, big stock, draws from further away | 50 | 80 / 80 | 4 / 12 | 1 / 0 | 3 | 5 / 2 |
+| clothing | high ticket, fastest demand swings, big restocks | 60 | 50 / 40 | 5 / 12 | 3 / 2 | 2 | 12 / 6 |
+| electronics | expensive to open, few large sales, small stock, far reach | 60 | 20 / 20 | 9 / 25 | 2 / 1 | 3 | 20 / 3 |
+| florist | cheap to open, demand follows residents quickly, perishable | 30 | 40 / 25 | 3 / 8 | 2 / 2 | 2 | 15 / 3 |
+| pharmacy | essential, steady demand that does not decay, residents notice when empty | 50 | 60 / 60 | 3 / 10 | 2 / 0 | 3 | 20 / 10 |
+
+**Income band.** `sim/Tallyhold.Sim.Tests/ShopBalanceTests.cs` runs each type in one fixed scenario: a home floor, one shop, residents arriving at the shipped chance, rent off, and a restock whenever the shop is empty. Over 30 days (seed 2026) each type must earn between half and twice the cafe's income. The cafe earns 600 in that scenario, so the band is 300 to 1200. The shipped types earn 460 (bookshop) to 850 (clothing), about 0.77 to 1.42 of the cafe. The band is wide enough for different shapes and narrow enough that no shop is a trap or dominates. The spread should come from how a shop sells, not from paying far more.
+
+Rent is off in the scenario so that the test isolates shop income. Restock cost is not counted as income. Seed 1 differs by up to about 40 coins from the figures above, and the other seeds tried give the same figures, so the band has room to spare.

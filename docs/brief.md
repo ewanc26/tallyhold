@@ -378,7 +378,7 @@ These durations assume a small team and need checking against the team's real ca
 Recorded by the owner. These close the open points raised during the asset and shop work.
 
 6. **Template count.** Seven templates. Shop types are variation sets under the shop template (section 5.4).
-7. **Shop balance.** The six shop types added with the asset system copy cafe's numbers. They are placeholders until the balance pass in Milestone 5.
+7. **Shop balance.** The six shop types added with the asset system copied cafe's numbers. The Milestone 5 balance pass gave each its own profile, held to a 30-day income band, recorded in `data/MODULE.md`.
 8. **Variant counts.** Furniture has three palette swaps per style. Office, home, lobby and amenity have four per style. Shops have twelve per type. These are recorded in `data/templates/MODULE.md`.
 9. **Citizen draw order.** Draw order is explicit data: `drawOrder` in `data/templates/citizen.json`, drawn from back to front: body, shoes, trousers, shirt, hair, glasses, hat. The body is back-most, and the hat draws last so it sits over the hair. The generator reads this order, and the animation strips follow it too. This replaces the table order in section 5.2, which is wrong for hats.
 10. **Source art format.** One PNG per variation under `art/source/<template>/<slot>/<variation name>.png`, at the template's canvas size. Aseprite is not used: the owner cannot buy it, and the build script reads plain PNGs. Section 5.1 describes this.
