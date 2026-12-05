@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "sounds": [
+    {"name": "ui_move", "wave": "triangle", "startHz": 880, "endHz": 880, "durationMs": 35, "volume": 25, "attackMs": 1, "decayMs": 30},
+    {"name": "ui_accept", "wave": "sine", "startHz": 880, "endHz": 1320, "durationMs": 70, "volume": 35, "attackMs": 1, "decayMs": 60},
+    {"name": "ui_error", "wave": "square", "startHz": 220, "endHz": 180, "durationMs": 240, "volume": 30, "attackMs": 2, "decayMs": 200},
+    {"name": "build", "wave": "sine", "notes": 2, "startHz": 523, "endHz": 784, "durationMs": 360, "volume": 40, "attackMs": 4, "decayMs": 200},
+    {"name": "coin", "wave": "square", "startHz": 1760, "endHz": 2093, "durationMs": 80, "volume": 22, "attackMs": 1, "decayMs": 70},
+    {"name": "day_end", "wave": "triangle", "startHz": 220, "endHz": 165, "durationMs": 800, "volume": 35, "attackMs": 60, "decayMs": 500},
+    {"name": "elevator_ding", "wave": "sine", "startHz": 1319, "endHz": 1319, "durationMs": 700, "volume": 45, "attackMs": 2, "decayMs": 650},
+    {"name": "save", "wave": "sine", "notes": 2, "startHz": 660, "endHz": 880, "durationMs": 220, "volume": 35, "attackMs": 3, "decayMs": 120},
+    {"name": "load", "wave": "sine", "notes": 2, "startHz": 880, "endHz": 660, "durationMs": 220, "volume": 35, "attackMs": 3, "decayMs": 120}
+  ]
+}
