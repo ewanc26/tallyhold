@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Tallyhold.Sim.Core.Data;
+using Tallyhold.Sim.Core.Hive;
 
 namespace Tallyhold.Sim.Core.Economy;
 
@@ -29,6 +30,9 @@ public sealed record Balance
 
     /// <summary>Shop types from data/shops. Filled by ContentLoader, which reads one file per type.</summary>
     public IReadOnlyDictionary<string, ShopSpec> Shops { get; init; } = new Dictionary<string, ShopSpec>(StringComparer.Ordinal);
+
+    /// <summary>The hive network shape and learning numbers from data/hive. Filled by ContentLoader.</summary>
+    public HiveSpec? Hive { get; init; }
 
     public sealed record FloorSpec(long Cost, int Capacity, int Jobs);
 

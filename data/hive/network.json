@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "hiddenSize": 4,
+  "learningRate": 2,
+  "rewardClamp": 20,
+  "rewardIncomeDivisor": 10,
+  "weightLimit": 1000,
+  "initialHiddenWeight": 10,
+  "initialBiasWeight": 100,
+  "leaveScoreThreshold": 50
+}
