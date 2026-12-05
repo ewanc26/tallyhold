@@ -15,6 +15,11 @@ OUTLINE = 40
 # Appended to master.json (indexes 64 to 70): skin and neutrals.
 SKIN = Ramp(highlight=64, light=64, mid=65, shade=66, dark=66)
 WHITE, GREY_LIGHT, GREY_MID, GREY_DARK = 67, 68, 69, 70
+# Appended as indexes 71 to 88: six skin tones, lightest first, three each (light, mid, shade).
+# Body swap n draws SKIN_TONES[n]. The light leans warm, the shade leans cool (rose to violet).
+SKIN_TONES = tuple(
+    Ramp(highlight=71 + 3 * n, light=71 + 3 * n, mid=72 + 3 * n, shade=73 + 3 * n, dark=73 + 3 * n)
+    for n in range(6))
 # Family 1 (gold, brown and ochre) for wood: 8 dark, 10 mid, 11 light.
 WOOD = Ramp(highlight=11, light=11, mid=10, shade=9, dark=8)
 # Family 4 and 5 for glass and screens: pale cyan at the top left, blue shadow.
