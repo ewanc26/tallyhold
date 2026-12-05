@@ -63,6 +63,20 @@ public sealed class Simulation
         return CommandResult.Ok();
     }
 
+    /// <summary>Pays RestockCost and refills a shop's stock by its restock amount.</summary>
+    public CommandResult RestockShop(int floorId)
+    {
+        var floor = State.Floors.FirstOrDefault(f => f.Id == floorId);
+        if (floor is null) return CommandResult.Reject(ReasonCodes.UnknownFloor);
+        if (!floor.IsShop) return CommandResult.Reject(ReasonCodes.NotAShop);
+        if (!State.Wallet.TrySpend(_balance.RestockCost))
+            return CommandResult.Reject(ReasonCodes.InsufficientCoins);
+
+        floor.Shop!.Stock.Add(_balance.Shops[floor.Kind].RestockAmount);
+        State.Raise("floor_restocked");
+        return CommandResult.Ok();
+    }
+
     public DayReport EndDay() => DayResolver.Resolve(State, _rules, _balance);
 
     public TowerSnapshot Snapshot() => TowerSnapshot.Of(State);

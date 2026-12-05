@@ -17,6 +17,7 @@ public sealed record ShopSpec(
     int OutOfStockDemandDrop,
     int DemandPerUnit,
     long PricePerUnit,
+    int RestockAmount,
     int NearbyFloorRange,
     int OutOfStockSatisfactionLoss)
 {
@@ -41,6 +42,7 @@ public sealed record ShopSpec(
             JsonFields.Int(r, "outOfStockDemandDrop"),
             JsonFields.Int(r, "demandPerUnit"),
             JsonFields.Long(r, "pricePerUnit"),
+            JsonFields.Int(r, "restockAmount"),
             JsonFields.Int(r, "nearbyFloorRange"),
             JsonFields.Int(r, "outOfStockSatisfactionLoss"));
 

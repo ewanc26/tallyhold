@@ -4,6 +4,7 @@
   "startingElevatorSpeed": 3,
   "maxElevatorSpeed": 10,
   "elevatorUpgradeCost": 40,
+  "restockCost": 15,
   "startingSatisfaction": 50,
   "arrivalChancePercent": 60,
   "rentPerResident": 5,
