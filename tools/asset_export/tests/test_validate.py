@@ -68,3 +68,31 @@ class BrokenDataTest(common.TempCase):
                                   "--source", os.path.join(self.tmp, "none")])
         self.assertEqual(status, 1)
         self.assertIn("error:", errors.getvalue())
+
+    def test_shopfront_width_outside_two_to_four_is_rejected(self):
+        for bad in (1, 5):
+            with self.subTest(cells=bad):
+                data_dir = self.copy_data("data%d" % bad)
+
+                def change(value, bad=bad):
+                    value["variations"][0]["cells"] = bad
+
+                _edit_json(os.path.join(data_dir, "variations", "shop.json"), change)
+                self._expect_rejected(data_dir, "a shopfront width must be a whole number from 2 to 4")
+
+    def test_shop_type_with_mixed_frontage_widths_is_rejected(self):
+        data_dir = self.copy_data()
+
+        def change(value):
+            for row in value["variations"]:
+                if row["shop"] == "cafe" and row["slot"] == "awning" and row["swap"] == 0:
+                    row["cells"] = 2
+
+        _edit_json(os.path.join(data_dir, "variations", "shop.json"), change)
+        self._expect_rejected(data_dir, "shop 'cafe' mixes frontage widths")
+
+    def test_frontage_width_on_a_non_shop_template_is_rejected(self):
+        data_dir = self.copy_data()
+        _edit_json(os.path.join(data_dir, "variations", "lobby.json"),
+                   lambda v: v["variations"][0].__setitem__("cells", 2))
+        self._expect_rejected(data_dir, "only shop templates have a frontage")

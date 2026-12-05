@@ -117,6 +117,10 @@ def _check_template(name, tpl, errors):
             errors.append("%s: drawOrder must list every slot id exactly once" % where)
 
 
+def _frontage_ok(cells):
+    return _int(cells) and 2 <= cells <= 4
+
+
 def _check_variation_row(where, row, slots, per_set, shop_ids, palette_size, errors):
     """Return (set key, slot id, style, swap, palette) for a valid row, else None."""
     vid = row.get("id")
@@ -133,6 +137,10 @@ def _check_variation_row(where, row, slots, per_set, shop_ids, palette_size, err
     elif "shop" in row:
         errors.append("%s has a shop field, but this template is not per shop type" % label)
         return None
+    if "cells" in row and not _frontage_ok(row["cells"]):
+        errors.append("%s has cells %r: a shopfront width must be a whole number from 2 to 4"
+                      % (label, row["cells"]))
+        return None
     style, swap, palette = row.get("style"), row.get("swap"), row.get("palette")
     if not _int(style) or not 0 <= style < _dim(slot, "styles"):
         errors.append("%s has style %r out of range" % (label, style))
@@ -145,6 +153,24 @@ def _check_variation_row(where, row, slots, per_set, shop_ids, palette_size, err
                       % (label, palette, palette_size))
         return None
     return shop, row["slot"], style, swap, palette
+
+
+def _check_frontages(where, rows, per_set, errors):
+    """Every slot of one shop type shares one frontage width, so the layers line up."""
+    widths = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        if not per_set:
+            if "cells" in row:
+                errors.append("%s: variation '%s' sets cells, but only shop templates have a frontage"
+                              % (where, row.get("id")))
+            continue
+        widths.setdefault(row.get("shop"), set()).add(row.get("cells", 4))
+    for shop in sorted(widths, key=str):
+        if len(widths[shop]) > 1:
+            errors.append("%s: shop '%s' mixes frontage widths %s; every slot must share one"
+                          % (where, shop, sorted(widths[shop])))
 
 
 def _check_variations(name, tpl, file_data, palette_size, shop_ids, errors):
@@ -178,6 +204,7 @@ def _check_variations(name, tpl, file_data, palette_size, shop_ids, errors):
         if parsed is not None:
             shop, slot_id, style, swap, palette = parsed
             grouped.setdefault((shop, slot_id), []).append((style, swap, palette))
+    _check_frontages(where, rows, per_set, errors)
     for shop in (sorted(shop_ids) if per_set else [None]):
         for slot_id, slot in slots.items():
             label = slot_id if shop is None else "%s/%s" % (shop, slot_id)
