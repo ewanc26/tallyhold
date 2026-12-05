@@ -45,6 +45,7 @@ func _initialize() -> void:
 	_check_animation_clips()
 	_check_lobby_and_park(main)
 	_check_save_and_load(main)
+	_check_sound_effects()
 
 	_measure_crossing()
 
@@ -392,6 +393,29 @@ func _check_save_and_load(main: Node) -> void:
 	_check(loaded["accepted"] == true and loaded["source"] == "backup", "a damaged save falls back to the backup")
 	_check(String(core.LoadGame("user://no_such_save.json")["reason"]) == "missing", "a missing save is reported as missing")
 	_remove_saves(path)
+
+
+## Every sound the index lists loads and plays, a name the index does not list returns false, and the index's
+## sound count matches what loaded. The check reads the index itself, so a sound that fails to load is caught.
+func _check_sound_effects() -> void:
+	var index: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/sfx/index.json"))
+	_check(typeof(index) == TYPE_DICTIONARY and index.has("sounds"), "the sound index parses")
+	var names: Array = []
+	if typeof(index) == TYPE_DICTIONARY:
+		for entry in index.get("sounds", []):
+			names.append(entry["name"])
+	_check(not names.is_empty(), "the sound index lists sounds")
+
+	var sfx := SfxPlayer.new()
+	root.add_child(sfx)
+	_check(sfx.load_index("res://assets/sfx/index.json") == names.size(), "every sound in the index loads")
+	for sound_name in names:
+		_check(sfx.has_sound(sound_name), "%s is loaded" % sound_name)
+		_check(sfx.play(sound_name) == true, "%s plays" % sound_name)
+	_check(sfx.play(&"no_such_sound") == false, "an unknown sound name returns false")
+	_check(sfx.has_sound(&"no_such_sound") == false, "an unknown sound name is not loaded")
+	root.remove_child(sfx)
+	sfx.free()
 
 
 func _remove_saves(path: String) -> void:
