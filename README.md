@@ -1,28 +1,61 @@
+<p align="center"><img src="docs/logo.svg" alt="Tallyhold" width="420"></p>
+
+<p align="center">
+  <a href="https://github.com/ewanc26/tallyhold/actions/workflows/ci.yml"><img src="https://github.com/ewanc26/tallyhold/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/ewanc26/tallyhold/releases"><img src="https://img.shields.io/github/v/release/ewanc26/tallyhold?sort=semver" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/ewanc26/tallyhold?label=licence" alt="Licence"></a>
+  <a href="https://github.com/sponsors/ewanc26"><img src="https://img.shields.io/github/sponsors/ewanc26" alt="GitHub Sponsors"></a>
+</p>
+
 # Tallyhold
 
-A 2D pixel-art tower-building civilisation game. Godot 4 front-end in GDScript, simulation core in C#. The design is in [docs/brief.md](docs/brief.md).
+A 2D pixel-art tower-building civilisation game. You grow one tall building a floor at a time, and its residents react to what you build. The design is in [docs/brief.md](docs/brief.md).
+
+## What it is and status
+
+Milestone 1 (the spike) is built: one home floor, residents, an elevator, a day step, a data-driven rule engine, and the C#-to-GDScript day signal. Not yet built: save and load, debug mode, the full template library, the other floor types, and any art.
+
+The simulation is C# with no Godot types. The front-end is Godot 4.7 with GDScript, plus one C# facade, `SimCore`, that GDScript calls.
+
+## Requirements
+
+- .NET SDK 11.0 (the projects target `net11.0`)
+- Godot 4.7, the .NET (mono) build
+
+## Quick start
+
+```sh
+dotnet run --project sim/Tallyhold.Sim.Cli -- --data data --seed 42 --days 10 --place home
+```
+
+This prints a seeded tower for ten days as JSON. Open `godot/` in Godot 4.7 and run the main scene to play the spike with a keyboard or gamepad.
 
 ## Layout
 
-- `godot/` — Godot project (scenes, GDScript UI, the `SimCore` C# facade in `scripts/bridge`).
-- `sim/Tallyhold.Sim.Core/` — pure C# simulation. No Godot types.
-- `sim/Tallyhold.Sim.Tests/` — xunit tests for the core, run headless.
-- `sim/Tallyhold.Sim.Cli/` — `tallyhold-cli`, headless diagnostics that print state as JSON.
-- `data/` — balance numbers and rules, as data files. The core reads them; the game never hard-codes them.
-- `tools/ci/` — core guard script.
+- `godot/`: the Godot project (scenes, GDScript UI, the `SimCore` facade in `scripts/bridge`).
+- `sim/Tallyhold.Sim.Core/`: the pure C# simulation. No Godot types.
+- `sim/Tallyhold.Sim.Tests/`: xunit tests for the core, run headless.
+- `sim/Tallyhold.Sim.Cli/`: `tallyhold-cli`, headless diagnostics that print state as JSON.
+- `data/`: balance numbers and rules, as data files.
+- `tools/ci/`: the core guard script.
 
 ## Build and test
 
 ```sh
-dotnet test sim/Tallyhold.Sim.Tests
+dotnet test sim/Tallyhold.Sim.Tests/Tallyhold.Sim.Tests.csproj
 tools/ci/check_core.sh
-dotnet run --project sim/Tallyhold.Sim.Cli -- --data data --seed 42 --days 10 --place home
 
-# Godot: import once, then run the boundary smoke test. Check the exit code.
+dotnet build godot/Tallyhold.csproj
 godot --headless --path godot --import
 godot --headless --path godot -s res://tests/smoke_boundary.gd; echo $?
 ```
 
-## Status
+The smoke test exits 0 on pass and 1 on fail. It also prints how long a day takes to cross the boundary.
 
-Milestone 1 (spike): one home floor, residents, elevator, day step, rule engine, and the C#-to-GDScript day signal. Not yet built: save and load, debug mode, the full template library, and the remaining floor types.
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

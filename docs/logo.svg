@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 294 150" role="img" aria-label="Tallyhold tower logo">
+  <style>
+    .logo { fill: #15803d; }
+    @media (prefers-color-scheme: dark) {
+      .logo { fill: #4ade80; }
+    }
+  </style>
+  <g class="logo" shape-rendering="crispEdges">
+    <rect x="144" y="0" width="6" height="15"/>
+    <rect x="120" y="15" width="54" height="10"/>
+    <rect x="108" y="25" width="78" height="120"/>
+    <rect x="84" y="70" width="24" height="75"/>
+    <rect x="186" y="70" width="24" height="75"/>
+    <rect x="0" y="145" width="294" height="5"/>
+  </g>
+</svg>
