@@ -9,6 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Changed
 
+- Shopfronts have a width per shop type (cafe and electronics 3 cells, bakery and pharmacy 2, clothing and bookshop 4, florist 3), and the lobby lift car is redrawn larger with a floor display, doors and a button panel. ([#14](https://github.com/ewanc26/tallyhold/pull/14))
 - Placeholder art: the home mirror, gym machines, park fountain, round plants and lobby car are redrawn as clear objects. ([#12](https://github.com/ewanc26/tallyhold/pull/12))
 - Placeholder sprites are drawn pixel art now: each citizen, furniture, shop and room variant reads as its object, not a coloured bar, and each shop type has its own sign and goods. ([#11](https://github.com/ewanc26/tallyhold/pull/11))
 
