@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "day": 5,
+  "coins": 9933,
+  "elevatorSpeed": 3,
+  "rng": "1475567608439833694",
+  "nextFloorId": 5,
+  "nextResidentId": 3,
+  "pendingEvents": [],
+  "floors": [
+    {
+      "id": 1,
+      "kind": "home",
+      "capacity": 2,
+      "jobs": 0
+    },
+    {
+      "id": 2,
+      "kind": "home",
+      "capacity": 2,
+      "jobs": 0
+    },
+    {
+      "id": 3,
+      "kind": "office",
+      "capacity": 0,
+      "jobs": 2
+    },
+    {
+      "id": 4,
+      "kind": "cafe",
+      "capacity": 0,
+      "jobs": 0,
+      "stock": 50,
+      "demand": 20
+    }
+  ],
+  "residents": [
+    {
+      "id": 1,
+      "home": 1,
+      "satisfaction": 80,
+      "job": 3
+    },
+    {
+      "id": 2,
+      "home": 1,
+      "satisfaction": 55,
+      "job": null
+    }
+  ],
+  "stateHash": "8e3411d78eb2e195"
+}

@@ -8,14 +8,18 @@ using Tallyhold.Sim.Core.Tower;
 namespace Tallyhold.Sim.Core.Persistence;
 
 /// <summary>
-/// The save file, version 1 (brief 7.3). Every number is a base-ten integer. The RNG state is a base-ten string,
+/// The save file, version 2 (brief 7.3). Every number is a base-ten integer. The RNG state is a base-ten string,
 /// because it is a 64-bit value and JavaScript and jq lose precision above 2^53.
+/// Version 2 adds the hive weights (brief 6.9). Version 1 files still load, with the initial weights.
 /// Writing is deterministic: fixed field order, fixed indentation, lists in their stored order. Saving a loaded
 /// game again gives the same bytes.
 /// </summary>
 public static class SaveFormat
 {
-    public const int Version = 1;
+    public const int Version = 2;
+
+    /// <summary>The version before the hive. It can be read, but it is never written.</summary>
+    public const int LegacyVersion = 1;
 
     /// <summary>Stable reason codes for saving and loading. The front-end shows these, and tests assert them.</summary>
     public static class Reasons
@@ -70,6 +74,15 @@ public static class SaveFormat
                 w.WriteEndObject();
             }
             w.WriteEndArray();
+
+            w.WriteStartObject("hive");
+            w.WriteStartArray("hiddenWeights");
+            foreach (int weight in s.Hive.HiddenWeights) w.WriteNumberValue(weight);
+            w.WriteEndArray();
+            w.WriteStartArray("outputWeights");
+            foreach (int weight in s.Hive.OutputWeights) w.WriteNumberValue(weight);
+            w.WriteEndArray();
+            w.WriteEndObject();
 
             w.WriteString("stateHash", TowerHash.Of(s));
             w.WriteEndObject();
