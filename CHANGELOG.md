@@ -21,6 +21,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Fixed
 
+- Shorts and sandals follow each citizen's skin tone; before, they showed one fixed skin colour. ([#23](https://github.com/ewanc26/tallyhold/pull/23))
 - Citizen layers draw in a data-driven order, so hats sit over hair. ([#10](https://github.com/ewanc26/tallyhold/pull/10))
 
 ### Added
