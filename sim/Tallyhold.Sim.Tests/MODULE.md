@@ -1,6 +1,6 @@
 # sim/Tallyhold.Sim.Tests
 
-**Purpose.** Headless xunit tests for the core: quantisation, the accumulator, placement and upgrade commands, the congestion and upgrade rules, and the seeded determinism check.
+**Purpose.** Headless xunit tests for the core: quantisation, the accumulator, placement and upgrade commands, the congestion and upgrade rules, the seeded determinism check, shop stock, demand and income, restocking, office staffing and income, and the shop and office events firing their rules.
 
 **Public interface.** `dotnet test sim/Tallyhold.Sim.Tests`.
 
