@@ -9,6 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- A hidden hive network decides whether residents below the leave threshold stay, and learns once a day from satisfaction and income. The hive has no interface yet, and saves now carry its weights (save format version 2; version 1 saves still load). ([#29](https://github.com/ewanc26/tallyhold/pull/29))
 - Save game and Load game buttons. Each save keeps the previous one as a backup, and a load from the backup says so. ([#25](https://github.com/ewanc26/tallyhold/pull/25))
 - The lobby car animates: it closes its doors, runs once per elevator trip and opens them. Parks show their fountain, residents with a job walk, and a Build park button is in the action row. ([#18](https://github.com/ewanc26/tallyhold/pull/18))
 - A park amenity floor, placed like any other floor, with a placeholder cost. ([#17](https://github.com/ewanc26/tallyhold/pull/17))
