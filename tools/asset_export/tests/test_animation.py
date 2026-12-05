@@ -214,6 +214,14 @@ class AnimationOutputTest(common.TempCase):
                     self.assertEqual(rest, layer, "%s %s %s" % (clip["id"], slot, vid))
         self.assertGreaterEqual(checked, 4)
 
+    def test_strips_are_listed_back_to_front(self):
+        # Godot draws strips in list order, so each clip's strips must follow the template's draw order.
+        for clip in self.load_index(self.export_index("data_f"))["clips"]:
+            tpl = self.data["templates"][clip["template"]]
+            order = tpl.get("drawOrder") or [slot["id"] for slot in tpl["slots"]]
+            listed = [strip["slot"] for strip in clip["strips"]]
+            self.assertEqual(listed, [sid for sid in order if sid in listed], clip["id"])
+
     def test_index_bytes_are_identical_across_runs(self):
         first = _read(os.path.join(self.export_index("run_1"), INDEX))
         second = _read(os.path.join(self.export_index("run_2"), INDEX))
