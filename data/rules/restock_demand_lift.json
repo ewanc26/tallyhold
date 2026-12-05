@@ -1,0 +1,10 @@
+{
+  "id": "restock_demand_lift",
+  "trigger": "floor_restocked",
+  "when": [
+    { "left": "shops.out_of_stock", "op": "eq", "right": 0 }
+  ],
+  "then": [
+    { "target": "shops.demand", "add": 5 }
+  ]
+}

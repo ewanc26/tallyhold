@@ -1,0 +1,10 @@
+{
+  "id": "office_staffed_morale",
+  "trigger": "office_staffed",
+  "when": [
+    { "left": "jobs.filled", "op": "gt", "right": 0 }
+  ],
+  "then": [
+    { "target": "residents.satisfaction", "add": 5 }
+  ]
+}

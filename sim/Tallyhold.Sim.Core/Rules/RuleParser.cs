@@ -8,16 +8,18 @@ public static class RuleParser
     public static readonly IReadOnlySet<string> Triggers = new HashSet<string>(StringComparer.Ordinal)
     {
         "day_started", "floor_built", "elevator_upgraded",
+        "shop_opened", "floor_restocked", "office_staffed",
     };
 
     public static readonly IReadOnlySet<string> Values = new HashSet<string>(StringComparer.Ordinal)
     {
         "residents.count", "floors.count", "elevator.speed", "coins",
+        "shops.count", "shops.out_of_stock", "jobs.filled",
     };
 
     public static readonly IReadOnlySet<string> Targets = new HashSet<string>(StringComparer.Ordinal)
     {
-        "residents.satisfaction", "coins",
+        "residents.satisfaction", "coins", "shops.demand", "shops.stock",
     };
 
     private static readonly IReadOnlySet<string> Ops = new HashSet<string>(StringComparer.Ordinal)
