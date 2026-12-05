@@ -7,7 +7,12 @@ from shading import GLASS, GREY_DARK, GREY_LIGHT, GREY_MID, WHITE, WOOD, neutral
 STONE = neutral(GREY_LIGHT, GREY_MID, GREY_DARK)
 PORCELAIN = neutral(WHITE, GREY_LIGHT, GREY_MID)
 LAMP = ramp(1).highlight
-
+# Fountain drops per pose. Pose 0 is the static sprite; poses 1 and 2 move each drop along its arc.
+FOUNTAIN_DROPS = (
+    ((31, 30), (29, 32), (38, 30), (40, 32)),
+    ((30, 31), (28, 33), (39, 31), (41, 33)),
+    ((32, 29), (30, 31), (37, 29), (39, 31)),
+)
 
 
 def _line(c, x0, y0, x1, y1, colour):
@@ -93,7 +98,7 @@ def _park(c, style, row):
         c.rect(30, 43, 10, 1, GLASS.highlight)
         c.slab(34, 36, 2, 6, STONE)  # pedestal
         c.rect(34, 31, 2, 5, GLASS.light)  # jet
-        for x, y in ((31, 30), (29, 32), (38, 30), (40, 32)):  # drops arcing out
+        for x, y in FOUNTAIN_DROPS[row.get("pose", 0)]:  # drops arcing out
             c.set(x, y, GLASS.light)
     elif style == 3:  # lamp post with a glowing head
         c.rect(35, 32, 1, 16, GREY_DARK)

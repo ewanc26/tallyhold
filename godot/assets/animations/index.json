@@ -1,6 +1,28 @@
 {
   "clips": [
     {
+      "fps": 4,
+      "frameHeight": 48,
+      "frameWidth": 64,
+      "frames": 3,
+      "id": "amenity.fountain_water",
+      "loop": "loop",
+      "name": "fountain_water",
+      "strips": [
+        {
+          "file": "amenity/fountain_water/park_fixture.png",
+          "slot": "park_fixture",
+          "variations": [
+            "amenity.park_fixture-02-0",
+            "amenity.park_fixture-02-1",
+            "amenity.park_fixture-02-2",
+            "amenity.park_fixture-02-3"
+          ]
+        }
+      ],
+      "template": "amenity"
+    },
+    {
       "fps": 2,
       "frameHeight": 24,
       "frameWidth": 16,
