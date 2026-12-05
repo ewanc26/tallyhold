@@ -79,15 +79,16 @@ All visible art is built from a small set of templates. Each template has a fixe
 
 - Tile grid: one floor cell is 16 by 16 pixels at base resolution, and a floor is 3 cells tall. Rendering uses nearest-neighbour filtering and integer scaling only.
 - Palette: a shared master palette of about 64 colours. Palette swaps use a lookup-table shader, so one art file yields many colour variants.
-- Source format: layered Aseprite files, one layer per slot, exported to spritesheets by a build script.
+- Source format: one PNG per variation under `art/source/<template>/<slot>/`, at the template's canvas size, read by the build script (section 9, item 10). A slot with no source PNGs is drawn in code from the master palette. Aseprite is not used: the owner cannot buy it, and per-slot PNG layers need only a free editor.
 - Runtime: citizens are composed from layers, then cached as a single texture per unique combination.
 
 ### 5.2 Citizen template
 
-One citizen template: a 16 by 24 pixel body with six slots, in the order drawn from back to front.
+One citizen template: a 16 by 24 pixel body, drawn from back to front in this order: body, shoes, trousers, shirt, hair, glasses, hat. The body is the base figure in one of six skin tones. The table lists each slot's variations, not the draw order.
 
 | Slot | Variations (proposed) |
 | --- | --- |
+| Body | 6 skin tones |
 | Hat | 8 styles, including none |
 | Hair | 12 styles |
 | Glasses | 6 styles, including none |
@@ -144,7 +145,7 @@ Animation is data-defined. Each template may have clips in `data/animations/`, a
 - Amenity fountain: a water clip of three frames at 4 fps, where the drops move along their arcs.
 - Frames keep the static sprite's canvas size and palette, so they are drawn from the master palette only. Animation frames are not sprite variations, so they do not count toward the budget in section 5.7.
 
-The exporter writes the frame strips and `godot/assets/animations/index.json`, and the front-end plays them. Animation is presentation only and never changes simulation state (section 6.8). Nothing in `godot/scripts` reads the index yet.
+The exporter writes the frame strips and `godot/assets/animations/index.json`, and the front-end plays them. Citizens idle when they have no job and walk when they have one (a reading of the snapshot, since the sim has no per-resident motion). The lobby car runs once per elevator trip, between closing and opening its doors. The park's fountain plays over its fixture. Animation is presentation only and never changes simulation state (section 6.8).
 
 ## 6. Simulation Design
 
@@ -379,4 +380,5 @@ Recorded by the owner. These close the open points raised during the asset and s
 6. **Template count.** Seven templates. Shop types are variation sets under the shop template (section 5.4).
 7. **Shop balance.** The six shop types added with the asset system copy cafe's numbers. They are placeholders until the balance pass in Milestone 5.
 8. **Variant counts.** Furniture has three palette swaps per style. Office, home, lobby and amenity have four per style. Shops have twelve per type. These are recorded in `data/templates/MODULE.md`.
-9. **Citizen draw order.** Draw order is explicit data, not read from the table in section 5.2. Layers draw bottom to top: shoes, trousers, shirt, hair, glasses, hat. The hat draws last so it sits over the hair. The generator must read this order from data; until it does, it draws in the table's order, which is wrong for hats.
+9. **Citizen draw order.** Draw order is explicit data: `drawOrder` in `data/templates/citizen.json`, drawn from back to front: body, shoes, trousers, shirt, hair, glasses, hat. The body is back-most, and the hat draws last so it sits over the hair. The generator reads this order, and the animation strips follow it too. This replaces the table order in section 5.2, which is wrong for hats.
+10. **Source art format.** One PNG per variation under `art/source/<template>/<slot>/<variation name>.png`, at the template's canvas size. Aseprite is not used: the owner cannot buy it, and the build script reads plain PNGs. Section 5.1 describes this.
