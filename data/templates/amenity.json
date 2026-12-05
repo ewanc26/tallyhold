@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "amenity",
+  "canvas": { "width": 64, "height": 48 },
+  "anchor": { "x": 0, "y": 48 },
+  "cellPx": 16,
+  "slots": [
+    { "id": "gym_equipment", "styles": 6, "swaps": 4, "box": { "x": 4, "y": 24, "w": 20, "h": 24 } },
+    { "id": "park_fixture", "styles": 6, "swaps": 4, "box": { "x": 28, "y": 30, "w": 14, "h": 18 } },
+    { "id": "lounge_fixture", "styles": 6, "swaps": 4, "box": { "x": 46, "y": 30, "w": 14, "h": 18 } }
+  ]
+}

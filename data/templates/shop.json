@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "shop",
+  "canvas": { "width": 64, "height": 48 },
+  "anchor": { "x": 0, "y": 48 },
+  "cellPx": 16,
+  "width": { "minCells": 2, "maxCells": 4 },
+  "heightCells": 3,
+  "perSet": "shopType",
+  "slots": [
+    { "id": "awning", "styles": 1, "swaps": 4, "box": { "x": 0, "y": 0, "w": 64, "h": 12 } },
+    { "id": "sign", "styles": 3, "swaps": 1, "box": { "x": 12, "y": 14, "w": 40, "h": 8 } },
+    { "id": "goods", "styles": 2, "swaps": 1, "box": { "x": 4, "y": 26, "w": 56, "h": 12 } },
+    { "id": "counter", "styles": 1, "swaps": 1, "box": { "x": 0, "y": 38, "w": 64, "h": 10 } },
+    { "id": "lighting", "styles": 2, "swaps": 1, "box": { "x": 0, "y": 12, "w": 64, "h": 2 } }
+  ]
+}

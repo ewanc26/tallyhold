@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "templates": { "min": 7, "max": 12 },
+  "variants": { "min": 400, "max": 600 }
+}
