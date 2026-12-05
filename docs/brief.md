@@ -191,6 +191,31 @@ Rules live in data files, so designers can add reactions without touching C#. Th
 
 The world advances only when the player ends the day. Nothing simulates while the app is closed. Each day resolves in a fixed order: events, rules, elevator trips, resident moves, income and satisfaction. The elevator animation is presentation only and does not change the outcome. Saves store the current day and the full state, so a player resumes exactly where they stopped.
 
+### 6.9 Hive mind
+
+Residents are members of one shared, hidden neural network, the hive. The hive is a small integer network that learns continuously as the player plays. Its behaviour shows in the tower. It has no interface of its own.
+
+**Scope.** The hive makes the choices that the player would otherwise leave to the tower's own rules:
+
+- which shop a resident uses,
+- which job a resident takes, and which office it staffs,
+- whether a resident stays or leaves,
+- which floor a new resident moves into when there is a choice.
+
+The resident core is not learned. Satisfaction, the arrival and departure thresholds, rent, and income stay rule-driven, as in sections 6.4 and 6.5. The hive reads these values and acts within them.
+
+**Structure.** The network is fixed-shape and integer-only. Its size and layer count are set in `data/hive/`. Inputs are per-resident values on the 0 to 100 scale: own satisfaction, commute, congestion, job state, nearby stock and demand, and the hive's mean satisfaction. Outputs are 0 to 100 scores, quantised as in section 6.1 when read. No floats appear anywhere in the network.
+
+**Learning.** The hive learns once per day, after satisfaction is updated. The reward is the day-over-day change in collective satisfaction plus income, clamped to a fixed range. Each weight moves by an integer step scaled by the learning rate in data. Updates run in a fixed order over residents and weights, so a run stays reproducible.
+
+**Day order.** The hive decides after rules and before resident moves. It learns after satisfaction. Section 6.8's order is otherwise unchanged.
+
+**Determinism and saves.** The network weights are part of the canonical state hash and of every save. The same seed and command list still give the same hash on the same day, including after learning. A save written mid-learning must resume to an identical hash.
+
+**Visibility.** The hive is hidden from the player. Its effects show only through behaviour. Its weights and decisions are exposed read-only in the debug overlay (section 7.5), so designers can see why residents act as they do. No release build exposes them.
+
+**Open point.** Whether the hive also controls tower-level levers, such as restock priority or elevator upgrade timing, is not yet decided. The scope above covers resident choices only.
+
 ## 7. Architecture
 
 ### 7.1 Layers
