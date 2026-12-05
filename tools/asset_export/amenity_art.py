@@ -86,11 +86,14 @@ def _park(c, style, row):
     elif style == 1:  # tree: trunk and round canopy
         c.rect(34, 40, 3, 8, WOOD.mid)
         c.sphere(28, 30, 14, 12, tint)
-    elif style == 2:  # fountain: basin, water, spout
-        c.rect(28, 42, 14, 5, STONE.mid)
-        c.rect(30, 43, 10, 2, GLASS.mid)
-        c.rect(35, 36, 2, 6, GLASS.light)
-        c.sphere(33, 34, 6, 3, GLASS)
+    elif style == 2:  # fountain: a basin with water, a pedestal, a jet and falling drops
+        c.slab(28, 42, 14, 5, STONE)  # basin
+        c.rect(30, 43, 10, 2, GLASS.mid)  # water
+        c.rect(30, 43, 10, 1, GLASS.highlight)
+        c.slab(34, 36, 2, 6, STONE)  # pedestal
+        c.rect(34, 31, 2, 5, GLASS.light)  # jet
+        for x, y in ((31, 30), (29, 32), (38, 30), (40, 32)):  # drops arcing out
+            c.set(x, y, GLASS.light)
     elif style == 3:  # lamp post with a glowing head
         c.rect(35, 32, 1, 16, GREY_DARK)
         c.sphere(33, 29, 5, 4, STONE)
