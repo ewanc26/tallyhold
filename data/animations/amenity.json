@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "template": "amenity",
+  "clips": [
+    {
+      "name": "fountain_water",
+      "fps": 4,
+      "loop": "loop",
+      "slots": ["park_fixture"],
+      "styles": [2],
+      "frames": [{"pose": 0}, {"pose": 1}, {"pose": 2}]
+    }
+  ]
+}
