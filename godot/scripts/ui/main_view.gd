@@ -42,9 +42,9 @@ func _build_ui() -> void:
 
 	var buttons := HBoxContainer.new()
 	column.add_child(buttons)
-	buttons.add_child(_make_button("End day  [E / RB]", func(): _core.EndDay()))
-	buttons.add_child(_make_button("Build home  [H / LB]", func(): _show_result("Build home", _core.PlaceFloor("home"))))
-	buttons.add_child(_make_button("Upgrade elevator  [U / Y]", func(): _show_result("Upgrade elevator", _core.UpgradeElevator())))
+	buttons.add_child(_make_button("End day  [%s]" % InputDefaults.hint(&"end_day"), func(): _core.EndDay()))
+	buttons.add_child(_make_button("Build home  [%s]" % InputDefaults.hint(&"place_home"), func(): _show_result("Build home", _core.PlaceFloor("home"))))
+	buttons.add_child(_make_button("Upgrade elevator  [%s]" % InputDefaults.hint(&"upgrade_elevator"), func(): _show_result("Upgrade elevator", _core.UpgradeElevator())))
 
 	_message = Label.new()
 	column.add_child(_message)

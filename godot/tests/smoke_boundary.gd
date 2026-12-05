@@ -19,6 +19,7 @@ func _initialize() -> void:
 
 	InputDefaults.install()
 	_check_controller_bindings()
+	_check_default_bindings_file()
 
 	core.NewGame(1)
 	var floor_result: Dictionary = core.PlaceFloor("home")
@@ -54,6 +55,25 @@ func _check_controller_bindings() -> void:
 	_check(_has_joypad_event(&"ui_left"), "ui_left has a gamepad binding")
 	_check(_has_joypad_event(&"ui_right"), "ui_right has a gamepad binding")
 	_check(_has_joypad_event(&"end_day"), "end_day has a gamepad binding")
+
+
+## Every action the bindings file names must have a gamepad event in the file and in the InputMap,
+## every name must parse, and installing twice must not duplicate events.
+func _check_default_bindings_file() -> void:
+	var actions: Dictionary = InputDefaults.load_bindings().get("actions", {})
+	_check(not actions.is_empty(), "default_bindings.json loads and names actions")
+	for action_name in actions:
+		var entry: Dictionary = actions[action_name]
+		var gamepad: Array = entry.get("gamepad", [])
+		_check(not gamepad.is_empty(), "%s has at least one gamepad event in the file" % action_name)
+		_check(_has_joypad_event(StringName(action_name)), "%s has a gamepad event in the InputMap" % action_name)
+		for event_name in gamepad:
+			_check(InputEventParser.gamepad_event(str(event_name)) != null, "gamepad name '%s' parses" % event_name)
+	_check(InputDefaults.hold_to_confirm_ms() > 0, "holdToConfirmMs is read from data and is positive")
+
+	var before := InputMap.action_get_events(&"end_day").size()
+	InputDefaults.install()
+	_check(InputMap.action_get_events(&"end_day").size() == before, "installing bindings twice adds no duplicate events")
 
 
 func _has_joypad_event(action: StringName) -> bool:
