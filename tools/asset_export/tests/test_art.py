@@ -91,5 +91,36 @@ class DrawnSpriteTest(unittest.TestCase):
                 self.assertNotEqual(fronts[a], fronts[b], "%s and %s look the same" % (a, b))
 
 
+    def _row(self, rows, slot, style):
+        return next(r for r in rows if r["slot"] == slot and r["style"] == style and r["swap"] == 0)
+
+    def _brightness(self, index):
+        r, g, b = (self.data["palette"]["colours"][index] >> s & 0xFF for s in (16, 8, 0))
+        return r + g + b
+
+    def test_mirror_is_a_framed_rectangle_with_a_lighter_glass(self):
+        """Brief 5.6: the home mirror must not read as a balloon: opaque corners, a lit glass."""
+        rows = self.data["variations"]["home"]["variations"]
+        canvas = self.canvas("home", self._row(rows, "decor", 2))
+        for x, y in ((44, 8), (51, 8), (44, 17), (51, 17)):
+            self.assertIsNotNone(canvas.get(x, y), "mirror corner %d,%d is empty" % (x, y))
+        glass, frame = canvas.get(50, 10), canvas.get(44, 12)
+        self.assertEqual(glass, shading.GLASS.highlight)
+        self.assertGreater(self._brightness(glass), self._brightness(frame))
+
+    def test_gym_bike_and_rower_span_their_frames(self):
+        rows = self.data["variations"]["amenity"]["variations"]
+        for style in (3, 4):
+            canvas = self.canvas("amenity", self._row(rows, "gym_equipment", style))
+            xs = [i % canvas.width for i, cell in enumerate(canvas.cells) if cell is not None]
+            self.assertGreaterEqual(max(xs) - min(xs) + 1, 14,
+                                    "gym style %d is narrower than 14 cells" % style)
+
+    def test_fountain_jet_rises_above_the_basin(self):
+        rows = self.data["variations"]["amenity"]["variations"]
+        canvas = self.canvas("amenity", self._row(rows, "park_fixture", 2))
+        jet = [y for y in range(canvas.height) if canvas.get(34, y) == shading.GLASS.light]
+        self.assertTrue(jet and min(jet) < 36, "fountain has no jet above its pedestal")
+
 if __name__ == "__main__":
     unittest.main()
