@@ -34,6 +34,10 @@ public sealed record Balance
     /// <summary>The hive network shape and learning numbers from data/hive. Filled by ContentLoader.</summary>
     public HiveSpec? Hive { get; init; }
 
+    /// <summary>The hive spec, which must have been loaded. Fails loudly rather than running a tower without a hive.</summary>
+    public HiveSpec RequireHive() =>
+        Hive ?? throw new InvalidOperationException("the balance has no hive spec; load it with ContentLoader");
+
     public sealed record FloorSpec(long Cost, int Capacity, int Jobs);
 
     public static Balance FromJson(string json)
