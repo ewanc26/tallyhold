@@ -63,47 +63,46 @@ def _shaft(c, style, row):
 
 
 def _car(c, style, row):
-    """An elevator car: a framed cabin with a floor display, two doors and a button panel.
-
-    The ten styles change the frame (swap colour, wood, brass, stripes, glass rail) and the
-    door detail, so the speed tiers differ at a glance.
+    """An elevator car inside its 16 by 14 box: a framed cabin, a one-row floor display,
+    two doors with a centre seam and a three-button panel. The ten styles change the frame
+    (swap colour, wood, brass, stripes, glass rail) and one detail, so the speed tiers differ.
     """
     frame = ramp_for(row["palette"]) if style % 3 else STONE
     c.slab(62, 30, 16, 14, frame)
-    c.rect(64, 31, 8, 2, GREY_DARK)  # floor display
+    c.rect(64, 31, 10, 1, GREY_DARK)  # floor display
     c.rect(65, 31, 3, 1, LAMP)
-    c.rect(64, 34, 10, 9, STONE.mid)  # doors
-    c.rect(68, 34, 1, 9, GREY_DARK)
-    c.rect(65, 35, 2, 3, GLASS.mid)
-    c.rect(70, 35, 2, 3, GLASS.mid)
-    c.rect(75, 32, 2, 9, GREY_DARK)  # button panel
+    c.rect(63, 33, 10, 10, STONE.mid)  # doors
+    c.rect(67, 33, 1, 10, GREY_DARK)  # centre seam
+    c.rect(64, 35, 2, 4, GLASS.mid)
+    c.rect(69, 35, 2, 4, GLASS.mid)
+    c.rect(74, 32, 3, 9, GREY_DARK)  # button panel
     c.set(75, 33, LAMP)
-    c.set(76, 36, GREY_LIGHT)
-    c.set(76, 38, GREY_LIGHT)
-    if style == 1:  # wood-panelled car
-        c.rect(62, 40, 16, 4, WOOD.mid)
-        c.rect(62, 40, 16, 1, WOOD.light)
+    c.set(75, 35, GREY_LIGHT)
+    c.set(75, 37, GREY_LIGHT)
+    if style == 1:  # wood-panelled car: a wood band along the floor
+        c.rect(62, 42, 16, 2, WOOD.mid)
+        c.rect(62, 42, 16, 1, WOOD.light)
     elif style == 2:  # glass rail
-        c.rect(62, 44, 16, 1, GLASS.mid)
+        c.rect(62, 43, 16, 1, GLASS.mid)
     elif style == 3:  # brass trim round the doors
-        c.rect(63, 33, 12, 1, ramp(1).highlight)
-        c.rect(63, 43, 12, 1, ramp(1).shade)
-    elif style == 4:  # striped frame
-        for y in (38, 40, 42):
-            c.rect(62, y, 16, 1, frame.light)
+        c.rect(62, 32, 12, 1, ramp(1).highlight)
+        c.rect(62, 43, 12, 1, ramp(1).shade)
+    elif style == 4:  # striped frame: stripes on both side posts
+        for y in (33, 36, 39, 42):
+            c.set(62, y, frame.light)
+            c.set(77, y, frame.light)
     elif style == 5:  # lit ribbon on the ceiling
-        c.rect(63, 31, 2, 1, LAMP)
-        c.rect(70, 31, 4, 1, LAMP)
-    elif style == 6:  # mirror panel on the back wall
-        c.rect(72, 34, 3, 9, PORCELAIN.light)
+        c.rect(63, 32, 2, 1, LAMP)
+        c.rect(70, 32, 4, 1, LAMP)
+    elif style == 6:  # mirror strip under the button panel
+        c.rect(74, 41, 3, 2, PORCELAIN.light)
     elif style == 7:  # handrail
-        c.rect(63, 42, 11, 1, GREY_LIGHT)
+        c.rect(63, 42, 10, 1, GREY_LIGHT)
     elif style == 8:  # up arrow above the doors
         c.set(70, 32, LAMP)
         c.rect(69, 32, 1, 1, LAMP)
-    else:  # fast tier: red stripe across the frame
-        c.rect(62, 35, 16, 1, ramp(0).mid)
-    c.rect(68, 44, 4, 1, GREY_DARK)
+    else:  # fast tier: red stripe along the floor
+        c.rect(62, 42, 16, 1, ramp(0).mid)
     c.outline()
 
 
