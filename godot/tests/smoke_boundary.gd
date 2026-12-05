@@ -44,6 +44,7 @@ func _initialize() -> void:
 	_check_hold_to_confirm()
 	_check_animation_clips()
 	_check_lobby_and_park(main)
+	_check_save_and_load(main)
 
 	_measure_crossing()
 
@@ -364,3 +365,36 @@ func _players_in(node: Node) -> Array[ClipPlayer]:
 			found.append(child)
 		found.append_array(_players_in(child))
 	return found
+
+
+## Save writes to user://, a load restores the same hash, a day changes it, a damaged main save falls back to the
+## backup and says so, and a missing save is reported. The files are removed afterwards.
+func _check_save_and_load(main: Node) -> void:
+	var core: Node = main.get_node("SimCore")
+	var path := "user://smoke_save.json"
+	_remove_saves(path)
+	var hash_before: String = core.Snapshot()["state_hash"]
+	var saved: Dictionary = core.SaveGame(path)
+	_check(saved["accepted"] == true, "a save writes to user://")
+
+	core.EndDay()
+	_check(String(core.Snapshot()["state_hash"]) != hash_before, "a day changes the state hash")
+	var loaded: Dictionary = core.LoadGame(path)
+	_check(loaded["accepted"] == true and loaded["source"] == "main", "a load reads the main save")
+	_check(String(core.Snapshot()["state_hash"]) == hash_before, "a loaded game has the hash it was saved with")
+
+	core.EndDay()
+	core.SaveGame(path) # the second save keeps the first as the backup
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string("{ truncated")
+	file.close()
+	loaded = core.LoadGame(path)
+	_check(loaded["accepted"] == true and loaded["source"] == "backup", "a damaged save falls back to the backup")
+	_check(String(core.LoadGame("user://no_such_save.json")["reason"]) == "missing", "a missing save is reported as missing")
+	_remove_saves(path)
+
+
+func _remove_saves(path: String) -> void:
+	for suffix in ["", ".bak", ".tmp", ".corrupt"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))

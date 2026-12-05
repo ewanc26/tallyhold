@@ -4,6 +4,7 @@
 
 **Public interface (called from GDScript as `$SimCore`).**
 - `NewGame(seed)`, `PlaceFloor(kind)`, `UpgradeElevator()`, `RestockShop(floorId)`, `StaffOffice(floorId)`, `EndDay()`, `Snapshot()`.
+- `SaveGame(path)` returns `{accepted, reason}`. `LoadGame(path)` returns `{accepted, reason, source, detail}` and replaces the game when accepted. `source` is `main` or `backup`. A load from the backup says why the main save was rejected in `detail`. Paths may be `user://`.
 - `PlaceFloor`, `UpgradeElevator`, `RestockShop` and `StaffOffice` return `{accepted, reason}`.
 - Each floor in a snapshot has `id`, `kind`, `capacity`, `occupants`, `stock`, `demand`, `jobs` and `filled`. The last four are 0 where they do not apply.
 - - Each resident has `id`, `home_floor_id`, `satisfaction` and `job_floor_id` (-1 while unemployed).
