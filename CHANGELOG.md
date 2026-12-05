@@ -9,6 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Changed
 
+- Placeholder art: the home mirror, gym machines, park fountain, round plants and lobby car are redrawn as clear objects. ([#12](https://github.com/ewanc26/tallyhold/pull/12))
 - Placeholder sprites are drawn pixel art now: each citizen, furniture, shop and room variant reads as its object, not a coloured bar, and each shop type has its own sign and goods. ([#11](https://github.com/ewanc26/tallyhold/pull/11))
 
 ### Fixed
