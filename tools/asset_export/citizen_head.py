@@ -101,31 +101,34 @@ def paint_hair(c, style, row):
 
 
 def paint_glasses(c, style, row):
+    """Glasses sit in the 3-row glasses box (rows 6 to 8): a frame row over two rows of lens."""
     if style == 0:
         return
     frame = GREY_DARK
     lens = GREY_LIGHT
-    if style == 1:  # round: two small lenses on a short bridge
-        c.rect(4, 6, 3, 2, lens)
-        c.rect(9, 6, 3, 2, lens)
+    if style == 1:  # round: two lenses on a short bridge
+        c.rect(4, 6, 3, 3, lens)
+        c.rect(9, 6, 3, 3, lens)
         c.rect(4, 6, 3, 1, frame)
         c.rect(9, 6, 3, 1, frame)
         c.rect(7, 6, 2, 1, frame)
-    elif style == 2:  # square frames
-        c.rect(3, 6, 5, 2, frame)
-        c.rect(9, 6, 5, 2, frame)
-        c.rect(4, 6, 3, 1, lens)
-        c.rect(10, 6, 3, 1, lens)
+    elif style == 2:  # square frames: a frame block with its lens in the upper two rows
+        c.rect(3, 6, 5, 3, frame)
+        c.rect(9, 6, 5, 3, frame)
+        c.rect(4, 6, 3, 2, lens)
+        c.rect(10, 6, 3, 2, lens)
     elif style == 3:  # sunglasses: dark lenses
-        c.rect(3, 6, 5, 2, OUTLINE)
-        c.rect(9, 6, 5, 2, OUTLINE)
+        c.rect(3, 6, 5, 3, OUTLINE)
+        c.rect(9, 6, 5, 3, OUTLINE)
         c.rect(7, 6, 2, 1, OUTLINE)
-    elif style == 4:  # half-moon: lenses only on the lower edge
-        c.rect(4, 7, 3, 1, frame)
-        c.rect(9, 7, 3, 1, frame)
+    elif style == 4:  # half-moon: lit lenses above a frame bar on the lower edge
+        c.rect(4, 7, 3, 1, lens)
+        c.rect(9, 7, 3, 1, lens)
+        c.rect(4, 8, 3, 1, frame)
+        c.rect(9, 8, 3, 1, frame)
         c.rect(7, 6, 2, 1, frame)
     else:  # monocle on the right eye, with a chain
-        c.rect(9, 6, 3, 2, frame)
-        c.rect(10, 6, 1, 1, lens)
+        c.rect(9, 6, 3, 3, frame)
+        c.rect(10, 7, 1, 2, lens)
         c.set(12, 8, GREY_MID)
         c.set(12, 9, GREY_MID)
