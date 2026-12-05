@@ -29,10 +29,10 @@ class VariantCountTest(common.TempCase):
     def test_real_data_has_expected_variant_count(self):
         data = loader.load(common.REAL_DATA)
         summary = validate.check(data)
-        # citizen 94, furniture 69, shop 12 x 7 types, office 48, home 48, lobby 34, amenity 72
+        # citizen 100, furniture 69, shop 12 x 7 types, office 48, home 48, lobby 34, amenity 72
         self.assertEqual(summary["templates"], 7)
-        self.assertEqual(summary["variants"], 449)
-        self.assertEqual(summary["per_template"]["citizen"], 94)
+        self.assertEqual(summary["variants"], 455)
+        self.assertEqual(summary["per_template"]["citizen"], 100)
         self.assertEqual(summary["per_template"]["shop"], 84)
 
     def test_counts_match_the_budget_file(self):

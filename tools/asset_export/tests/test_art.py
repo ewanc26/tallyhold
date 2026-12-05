@@ -36,7 +36,7 @@ class DrawnSpriteTest(unittest.TestCase):
         self.assertGreaterEqual(len(colours), MIN_COLOURS, "too few colours: " + where)
 
     def test_citizen_layers_are_outlined_and_coloured(self):
-        for slot in ("shirt", "trousers", "shoes", "hair", "hat"):
+        for slot in ("body", "shirt", "trousers", "shoes", "hair", "hat"):
             for row in _rows(self.data, "citizen", slot):
                 if NONE_STYLES.get(slot) == row["style"]:
                     continue

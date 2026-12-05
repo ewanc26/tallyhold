@@ -11,6 +11,17 @@
   },
   "slots": [
     {
+      "id": "body",
+      "styles": 1,
+      "swaps": 6,
+      "box": {
+        "x": 3,
+        "y": 3,
+        "w": 10,
+        "h": 15
+      }
+    },
+    {
       "id": "hat",
       "styles": 8,
       "swaps": 1,
@@ -78,6 +89,7 @@
     }
   ],
   "drawOrder": [
+    "body",
     "shoes",
     "trousers",
     "shirt",
