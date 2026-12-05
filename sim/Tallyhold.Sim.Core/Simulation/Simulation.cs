@@ -35,7 +35,7 @@ public sealed class Simulation
         if (!State.Wallet.TrySpend(spec.Cost))
             return CommandResult.Reject(ReasonCodes.InsufficientCoins);
 
-        State.Floors.Add(new Floor(State.NextFloorId++, kind, spec.Capacity));
+        State.Floors.Add(new Floor(State.NextFloorId++, kind, spec.Capacity, spec.Jobs));
         State.Raise("floor_built");
         return CommandResult.Ok();
     }
@@ -45,7 +45,7 @@ public sealed class Simulation
         if (!State.Wallet.TrySpend(shop.Cost))
             return CommandResult.Reject(ReasonCodes.InsufficientCoins);
 
-        State.Floors.Add(new Floor(State.NextFloorId++, shop.Id, 0, new ShopState(shop.StartingStock, shop.StartingDemand)));
+        State.Floors.Add(new Floor(State.NextFloorId++, shop.Id, 0, 0, new ShopState(shop.StartingStock, shop.StartingDemand)));
         State.Raise("floor_built");
         State.Raise("shop_opened");
         return CommandResult.Ok();
@@ -60,6 +60,22 @@ public sealed class Simulation
 
         State.Elevator.Upgrade();
         State.Raise("elevator_upgraded");
+        return CommandResult.Ok();
+    }
+
+    /// <summary>Gives an unemployed resident a post at an office with an open job.</summary>
+    public CommandResult StaffOffice(int floorId)
+    {
+        var floor = State.Floors.FirstOrDefault(f => f.Id == floorId);
+        if (floor is null) return CommandResult.Reject(ReasonCodes.UnknownFloor);
+        if (!floor.IsOffice) return CommandResult.Reject(ReasonCodes.NotAnOffice);
+        if (OfficeDay.Filled(State, floor) >= floor.Jobs) return CommandResult.Reject(ReasonCodes.NoOpenJobs);
+
+        var resident = State.Residents.FirstOrDefault(r => !r.IsEmployed);
+        if (resident is null) return CommandResult.Reject(ReasonCodes.NoUnemployedResidents);
+
+        resident.JobFloorId = floor.Id;
+        State.Raise("office_staffed");
         return CommandResult.Ok();
     }
 

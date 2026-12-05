@@ -23,12 +23,14 @@ public sealed record Balance
     public required int LeaveSatisfactionThreshold { get; init; }
     public required int CommuteGain { get; init; }
     public required int CommuteLoss { get; init; }
+    public required int JobSatisfactionGain { get; init; }
+    public required long OfficeIncomePerJob { get; init; }
     public required IReadOnlyDictionary<string, FloorSpec> Floors { get; init; }
 
     /// <summary>Shop types from data/shops. Filled by ContentLoader, which reads one file per type.</summary>
     public IReadOnlyDictionary<string, ShopSpec> Shops { get; init; } = new Dictionary<string, ShopSpec>(StringComparer.Ordinal);
 
-    public sealed record FloorSpec(long Cost, int Capacity);
+    public sealed record FloorSpec(long Cost, int Capacity, int Jobs);
 
     public static Balance FromJson(string json)
     {
@@ -42,7 +44,10 @@ public sealed record Balance
         var floors = new Dictionary<string, FloorSpec>(StringComparer.Ordinal);
         foreach (var prop in JsonFields.Obj(r, "floors").EnumerateObject())
         {
-            floors[prop.Name] = new FloorSpec(JsonFields.Long(prop.Value, "cost"), JsonFields.Int(prop.Value, "capacity"));
+            floors[prop.Name] = new FloorSpec(
+                JsonFields.Long(prop.Value, "cost"),
+                JsonFields.Int(prop.Value, "capacity"),
+                JsonFields.Int(prop.Value, "jobs"));
         }
 
         return new Balance
@@ -59,6 +64,8 @@ public sealed record Balance
             LeaveSatisfactionThreshold = JsonFields.Int(r, "leaveSatisfactionThreshold"),
             CommuteGain = JsonFields.Int(r, "commuteGain"),
             CommuteLoss = JsonFields.Int(r, "commuteLoss"),
+            JobSatisfactionGain = JsonFields.Int(r, "jobSatisfactionGain"),
+            OfficeIncomePerJob = JsonFields.Long(r, "officeIncomePerJob"),
             Floors = floors,
         };
     }

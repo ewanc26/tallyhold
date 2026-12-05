@@ -35,7 +35,7 @@ public static class DayResolver
         {
             if (r.Satisfaction.Value >= b.RentSatisfactionThreshold) income += b.RentPerResident;
         }
-        income += ShopDay.Income(s, b);
+        income += ShopDay.Income(s, b) + OfficeDay.Income(s, b);
         s.Wallet.Earn(income);
 
         // 6: satisfaction moves with commute time and with empty shops nearby.
@@ -44,6 +44,7 @@ public static class DayResolver
             r.Satisfaction.Add(trips >= s.Residents.Count ? b.CommuteGain : -b.CommuteLoss);
         }
         ShopDay.Satisfaction(s, b);
+        OfficeDay.Satisfaction(s, b);
 
         s.Day++;
         return new DayReport(day, trips, arrivals, departures, income, firings);
