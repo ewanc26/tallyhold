@@ -9,6 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- A park amenity floor, placed like any other floor, with a placeholder cost. ([#17](https://github.com/ewanc26/tallyhold/pull/17))
 - Citizens play an idle animation in their floor panel, from the generated clip index. ([#16](https://github.com/ewanc26/tallyhold/pull/16))
 
 ### Changed
