@@ -36,6 +36,7 @@ The rules below follow the pixel-art references listed at the end. Each is appli
 - `citizen_art.py`, `citizen_body.py`, `citizen_head.py`: the citizen. The body layer (face, neck, arms) is drawn in one of six skin tones (`shading.SKIN_TONES`, swap n is tone n); shirts, trousers and shoes are drawn in `citizen_body.py`, and hats, hair and glasses in `citizen_head.py`.
 - `furniture_art.py`, `furniture_devices.py`: desk, bed, sofa, plant, television, appliance.
 - `shop_art.py`, `shop_goods.py`: shopfront layers. `shop_art.py` holds the per-type look table (`LOOKS`); unknown shop ids fall back to a deterministic hue and crates.
+- `shop_front.py`: frontage geometry. A shop variation's `cells` (2 to 4, default 4) sets the drawn width; the rest of the canvas is transparent.
 - `rooms_interior.py`: office (window, wall decor, desk bay with door) and home (bed, decor, personal items).
 - `rooms_public.py`: lobby (backgrounds, shaft, ten car designs).
 - `amenity_art.py`: amenity (gym equipment, park and lounge fixtures).
@@ -50,6 +51,8 @@ The rules below follow the pixel-art references listed at the end. Each is appli
 - The citizen's body slot is back-most (`drawOrder` starts with `body`). Its face, neck and arms are drawn in the skin tone of its swap, so the shirt layer holds only the shirt. Garments that overlap the arms leave those cells to the body: the trousers clear them, and the shirt and trousers outlines skip them. Where a trouser leg meets an arm, the outline is now the trouser colour, not navy; no other cell changed.
 - The glasses box is three rows (rows 6 to 8), so each lens is a frame row over two rows of glass.
 - Hat style 0 and glasses style 0 are "none" and draw an empty layer, as brief 5.2 allows.
+- A shop variation may set `cells` (2 to 4). Every slot of one shop type must agree, so the layers line up. A narrower front is drawn from the left edge, and each layer stops at its edge (no outline past it).
+- The lobby car box is 20 by 18 pixels at (60, 26). The car has a one-row floor display, two doors with a centre seam, and a button panel.
 - Shop layers draw in slot order: awning, sign, goods, counter, lighting. The counter layer holds the wall, window frame, door and counter, and leaves the window open so the goods show through.
 - The office door sits inside the `desk_bay` slot, and the window in `signage`, so each room element keeps its slot box.
 
