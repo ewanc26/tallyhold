@@ -1,0 +1,193 @@
+using System.Globalization;
+using System.Text.Json;
+using Tallyhold.Sim.Core.Economy;
+using Tallyhold.Sim.Core.Events;
+using Tallyhold.Sim.Core.Floors;
+using Tallyhold.Sim.Core.Quantise;
+using Tallyhold.Sim.Core.Random;
+using Tallyhold.Sim.Core.Residents;
+using Tallyhold.Sim.Core.Rules;
+using Tallyhold.Sim.Core.Tower;
+using CoreSim = Tallyhold.Sim.Core.Simulation.Simulation;
+
+namespace Tallyhold.Sim.Core.Persistence;
+
+/// <summary>The outcome of a load. Game is set only when Accepted. Source names the file that was used.</summary>
+public sealed record LoadResult(bool Accepted, string Reason, string Detail, string Source, CoreSim? Game);
+
+/// <summary>
+/// Reads a save into a simulation. Every field is checked before anything is built, so a hand-edited value fails
+/// with a reason rather than being clamped by Gauge or Elevator. The stored hash is the last check.
+/// </summary>
+public static class SaveReader
+{
+    public static LoadResult Read(string text, Balance balance, RuleEngine rules)
+    {
+        JsonDocument doc;
+        try
+        {
+            doc = JsonDocument.Parse(text);
+        }
+        catch (JsonException e)
+        {
+            return Fail(SaveFormat.Reasons.Unreadable, e.Message);
+        }
+
+        using (doc)
+        {
+            try
+            {
+                return Build(doc.RootElement, balance, rules);
+            }
+            catch (SaveInvalidException e)
+            {
+                return Fail(e.Reason, e.Message);
+            }
+        }
+    }
+
+    private static LoadResult Build(JsonElement root, Balance balance, RuleEngine rules)
+    {
+        if (root.ValueKind != JsonValueKind.Object)
+            throw new SaveInvalidException(SaveFormat.Reasons.Invalid, "the save must be a JSON object");
+        if (Int(root, "schemaVersion", 0, int.MaxValue) != SaveFormat.Version)
+            throw new SaveInvalidException(SaveFormat.Reasons.UnsupportedVersion,
+                "only schemaVersion " + SaveFormat.Version + " can be read");
+
+        var state = new TowerState(
+            DeterministicRng.FromState(ParseRng(root)),
+            new Wallet(Long(root, "coins", 0, long.MaxValue)),
+            new Elevator(Int(root, "elevatorSpeed", 1, balance.MaxElevatorSpeed), balance.MaxElevatorSpeed))
+        {
+            Day = Int(root, "day", 0, int.MaxValue),
+            NextFloorId = Int(root, "nextFloorId", 1, int.MaxValue),
+            NextResidentId = Int(root, "nextResidentId", 1, int.MaxValue),
+        };
+
+        foreach (var e in Array(root, "pendingEvents"))
+            state.PendingEvents.Add(new SimEvent(Str(e, "type"), Int(e, "day", 0, int.MaxValue)));
+
+        var floors = ReadFloors(root, state, balance);
+        ReadResidents(root, state, floors);
+
+        string stored = Str(root, "stateHash");
+        string actual = TowerHash.Of(state);
+        if (stored != actual)
+            throw new SaveInvalidException(SaveFormat.Reasons.HashMismatch,
+                $"stored hash {stored} does not match the state {actual}");
+
+        return new LoadResult(true, SaveFormat.Reasons.Ok, string.Empty, string.Empty, new CoreSim(state, balance, rules));
+    }
+
+    private static Dictionary<int, Floor> ReadFloors(JsonElement root, TowerState state, Balance balance)
+    {
+        var floors = new Dictionary<int, Floor>();
+        foreach (var f in Array(root, "floors"))
+        {
+            int id = Int(f, "id", 1, int.MaxValue);
+            if (floors.ContainsKey(id)) throw Invalid($"floor id {id} appears twice");
+            if (id >= state.NextFloorId) throw Invalid($"floor id {id} is at or above nextFloorId");
+
+            string kind = Str(f, "kind");
+            int capacity = Int(f, "capacity", 0, int.MaxValue);
+            int jobs = Int(f, "jobs", 0, int.MaxValue);
+            Floor floor;
+            if (f.TryGetProperty("stock", out _))
+            {
+                if (!balance.Shops.ContainsKey(kind))
+                    throw Invalid($"floor {id} has shop gauges but '{kind}' is not a shop type");
+                var shop = new ShopState(Int(f, "stock", 0, Scale.Max), Int(f, "demand", 0, Scale.Max));
+                floor = new Floor(id, kind, capacity, jobs, shop);
+            }
+            else
+            {
+                if (!balance.Floors.ContainsKey(kind))
+                    throw Invalid($"floor {id} kind '{kind}' is not a floor kind in the balance file");
+                floor = new Floor(id, kind, capacity, jobs);
+            }
+            floors.Add(id, floor);
+            state.Floors.Add(floor);
+        }
+        return floors;
+    }
+
+    private static void ReadResidents(JsonElement root, TowerState state, Dictionary<int, Floor> floors)
+    {
+        var ids = new HashSet<int>();
+        foreach (var r in Array(root, "residents"))
+        {
+            int id = Int(r, "id", 1, int.MaxValue);
+            if (!ids.Add(id)) throw Invalid($"resident id {id} appears twice");
+            if (id >= state.NextResidentId) throw Invalid($"resident id {id} is at or above nextResidentId");
+
+            int home = Int(r, "home", 1, int.MaxValue);
+            if (!floors.TryGetValue(home, out var homeFloor) || homeFloor.IsShop)
+                throw Invalid($"resident {id} lives on floor {home}, which is not a home-capable floor");
+
+            var resident = new Resident(id, home, Int(r, "satisfaction", Scale.Min, Scale.Max));
+            if (r.TryGetProperty("job", out var job) && job.ValueKind != JsonValueKind.Null)
+            {
+                int jobFloor = Int(r, "job", 1, int.MaxValue);
+                if (!floors.TryGetValue(jobFloor, out var office) || !office.IsOffice)
+                    throw Invalid($"resident {id} works at floor {jobFloor}, which is not an office");
+                resident.JobFloorId = jobFloor;
+            }
+            state.Residents.Add(resident);
+        }
+
+        foreach (var office in floors.Values.Where(f => f.IsOffice))
+        {
+            int filled = state.Residents.Count(r => r.JobFloorId == office.Id);
+            if (filled > office.Jobs)
+                throw Invalid($"office {office.Id} has {filled} staff for {office.Jobs} posts");
+        }
+    }
+
+    private static ulong ParseRng(JsonElement root)
+    {
+        string text = Str(root, "rng");
+        bool digits = text.Length is > 0 and <= 20 && text.All(char.IsAsciiDigit);
+        if (!digits || !ulong.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out ulong value) || value == 0)
+            throw Invalid("'rng' must be a non-zero base-ten 64-bit integer, as a string");
+        return value;
+    }
+
+    private static int Int(JsonElement obj, string name, int min, int max)
+    {
+        if (!obj.TryGetProperty(name, out var v) || !v.TryGetInt32(out int i) || i < min || i > max)
+            throw Invalid($"'{name}' must be an integer from {min} to {max}");
+        return i;
+    }
+
+    private static long Long(JsonElement obj, string name, long min, long max)
+    {
+        if (!obj.TryGetProperty(name, out var v) || !v.TryGetInt64(out long i) || i < min || i > max)
+            throw Invalid($"'{name}' must be an integer from {min} to {max}");
+        return i;
+    }
+
+    private static string Str(JsonElement obj, string name)
+    {
+        if (!obj.TryGetProperty(name, out var v) || v.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(v.GetString()))
+            throw Invalid($"'{name}' must be a non-empty string");
+        return v.GetString()!;
+    }
+
+    private static IEnumerable<JsonElement> Array(JsonElement obj, string name)
+    {
+        if (!obj.TryGetProperty(name, out var v) || v.ValueKind != JsonValueKind.Array)
+            throw Invalid($"'{name}' must be a list");
+        return v.EnumerateArray();
+    }
+
+    private static SaveInvalidException Invalid(string message) =>
+        new(SaveFormat.Reasons.Invalid, message);
+
+    private static LoadResult Fail(string reason, string detail) =>
+        new(false, reason, detail, string.Empty, null);
+
+    private sealed class SaveInvalidException(string reason, string message) : Exception(message)
+    {
+        public string Reason { get; } = reason;
+    }
+}
