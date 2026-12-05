@@ -1,4 +1,4 @@
-# Canonical in ewanc26/wolfram; drift-checked in every repo (tools/repo_sync.py forms check).
+# Canonical in ewanc26/tallyhold; drift-checked in every repo (tools/repo_sync.py forms check).
 name: Refactor
 description: Restructuring with no change in behaviour.
 labels:
@@ -28,10 +28,6 @@ body:
       - network
       - media
       - update
-      - core
-      - godot
-      - data
-      - tooling
       # areas:end
   validations:
     required: true
