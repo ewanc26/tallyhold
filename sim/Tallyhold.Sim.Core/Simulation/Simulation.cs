@@ -17,10 +17,16 @@ public sealed class Simulation
     private readonly RuleEngine _rules;
 
     public Simulation(ulong seed, Balance balance, RuleEngine rules)
+        : this(new TowerState(seed, balance), balance, rules)
+    {
+    }
+
+    /// <summary>Continues a tower restored from a save. The state is used as it is.</summary>
+    public Simulation(TowerState state, Balance balance, RuleEngine rules)
     {
         _balance = balance;
         _rules = rules;
-        State = new TowerState(seed, balance);
+        State = state;
     }
 
     public TowerState State { get; }

@@ -10,10 +10,17 @@ namespace Tallyhold.Sim.Core.Tower;
 public sealed class TowerState
 {
     public TowerState(ulong seed, Balance balance)
+        : this(new DeterministicRng(seed), new Wallet(balance.StartingCoins),
+            new Elevator(balance.StartingElevatorSpeed, balance.MaxElevatorSpeed))
     {
-        Rng = new DeterministicRng(seed);
-        Wallet = new Wallet(balance.StartingCoins);
-        Elevator = new Elevator(balance.StartingElevatorSpeed, balance.MaxElevatorSpeed);
+    }
+
+    /// <summary>Builds a tower from saved parts. Floors, residents and events are added by the caller.</summary>
+    public TowerState(DeterministicRng rng, Wallet wallet, Elevator elevator)
+    {
+        Rng = rng;
+        Wallet = wallet;
+        Elevator = elevator;
     }
 
     public int Day { get; set; }
