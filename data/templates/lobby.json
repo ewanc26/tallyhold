@@ -7,6 +7,6 @@
   "slots": [
     { "id": "background", "styles": 4, "swaps": 4, "box": { "x": 0, "y": 0, "w": 96, "h": 48 } },
     { "id": "shaft", "styles": 2, "swaps": 4, "box": { "x": 60, "y": 0, "w": 20, "h": 48 } },
-    { "id": "car", "styles": 10, "swaps": 1, "box": { "x": 62, "y": 30, "w": 16, "h": 14 } }
+    { "id": "car", "styles": 10, "swaps": 1, "box": { "x": 60, "y": 26, "w": 20, "h": 18 } }
   ]
 }
