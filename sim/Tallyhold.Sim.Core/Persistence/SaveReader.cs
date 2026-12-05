@@ -51,15 +51,20 @@ public static class SaveReader
     {
         if (root.ValueKind != JsonValueKind.Object)
             throw new SaveInvalidException(SaveFormat.Reasons.Invalid, "the save must be a JSON object");
-        if (Int(root, "schemaVersion", 0, int.MaxValue) != SaveFormat.Version)
+        int version = Int(root, "schemaVersion", 0, int.MaxValue);
+        if (version != SaveFormat.Version && version != SaveFormat.LegacyVersion)
             throw new SaveInvalidException(SaveFormat.Reasons.UnsupportedVersion,
-                "only schemaVersion " + SaveFormat.Version + " can be read");
+                "only schemaVersion " + SaveFormat.LegacyVersion + " or " + SaveFormat.Version + " can be read");
+
+        // A version 1 save has no hive. It gets the initial weights, which are the same for every load.
+        bool legacy = version == SaveFormat.LegacyVersion;
+        var hive = legacy ? HiveNetwork.Initial(balance.RequireHive()) : ReadHive(root, balance.RequireHive());
 
         var state = new TowerState(
             DeterministicRng.FromState(ParseRng(root)),
             new Wallet(Long(root, "coins", 0, long.MaxValue)),
             new Elevator(Int(root, "elevatorSpeed", 1, balance.MaxElevatorSpeed), balance.MaxElevatorSpeed),
-            HiveNetwork.Initial(balance.RequireHive()))
+            hive)
         {
             Day = Int(root, "day", 0, int.MaxValue),
             NextFloorId = Int(root, "nextFloorId", 1, int.MaxValue),
@@ -73,7 +78,7 @@ public static class SaveReader
         ReadResidents(root, state, floors);
 
         string stored = Str(root, "stateHash");
-        string actual = TowerHash.Of(state);
+        string actual = legacy ? TowerHash.OfLegacy(state) : TowerHash.Of(state);
         if (stored != actual)
             throw new SaveInvalidException(SaveFormat.Reasons.HashMismatch,
                 $"stored hash {stored} does not match the state {actual}");
@@ -143,6 +148,33 @@ public static class SaveReader
             if (filled > office.Jobs)
                 throw Invalid($"office {office.Id} has {filled} staff for {office.Jobs} posts");
         }
+    }
+
+    /// <summary>Reads the hive weights of a version 2 save. Each list must match the data's shape, and each weight must be in range.</summary>
+    private static HiveNetwork ReadHive(JsonElement root, HiveSpec spec)
+    {
+        if (!root.TryGetProperty("hive", out var hive) || hive.ValueKind != JsonValueKind.Object)
+            throw Invalid("'hive' must be an object");
+
+        int[] hidden = Weights(hive, "hiddenWeights", spec.HiddenSize * HiveNetwork.InputCount, spec.WeightLimit);
+        int[] output = Weights(hive, "outputWeights", spec.HiddenSize + 1, spec.WeightLimit);
+        return new HiveNetwork(spec, hidden, output);
+    }
+
+    private static int[] Weights(JsonElement hive, string name, int count, int limit)
+    {
+        if (!hive.TryGetProperty(name, out var list) || list.ValueKind != JsonValueKind.Array || list.GetArrayLength() != count)
+            throw Invalid($"'{name}' must be a list of {count} integers");
+
+        var weights = new int[count];
+        int at = 0;
+        foreach (var w in list.EnumerateArray())
+        {
+            if (!w.TryGetInt32(out int value) || value < -limit || value > limit)
+                throw Invalid($"'{name}' must hold integers from {-limit} to {limit}");
+            weights[at++] = value;
+        }
+        return weights;
     }
 
     private static ulong ParseRng(JsonElement root)
