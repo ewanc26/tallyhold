@@ -1,0 +1,55 @@
+using Tallyhold.Sim.Core.Economy;
+using Tallyhold.Sim.Core.Events;
+using Tallyhold.Sim.Core.Floors;
+using Tallyhold.Sim.Core.Rules;
+using Tallyhold.Sim.Core.Time;
+using Tallyhold.Sim.Core.Tower;
+
+namespace Tallyhold.Sim.Core.Simulation;
+
+/// <summary>
+/// The simulation entry point. Commands mutate state and queue events. EndDay resolves them.
+/// Nothing advances while no command or EndDay is called.
+/// </summary>
+public sealed class Simulation
+{
+    private readonly Balance _balance;
+    private readonly RuleEngine _rules;
+
+    public Simulation(ulong seed, Balance balance, RuleEngine rules)
+    {
+        _balance = balance;
+        _rules = rules;
+        State = new TowerState(seed, balance);
+    }
+
+    public TowerState State { get; }
+
+    public CommandResult PlaceFloor(string kind)
+    {
+        if (!_balance.Floors.TryGetValue(kind, out var spec))
+            return CommandResult.Reject(ReasonCodes.UnknownFloorKind);
+        if (!State.Wallet.TrySpend(spec.Cost))
+            return CommandResult.Reject(ReasonCodes.InsufficientCoins);
+
+        State.Floors.Add(new Floor(State.NextFloorId++, kind, spec.Capacity));
+        State.Raise("floor_built");
+        return CommandResult.Ok();
+    }
+
+    public CommandResult UpgradeElevator()
+    {
+        if (!State.Elevator.CanUpgrade)
+            return CommandResult.Reject(ReasonCodes.ElevatorAtMaxSpeed);
+        if (!State.Wallet.TrySpend(_balance.ElevatorUpgradeCost))
+            return CommandResult.Reject(ReasonCodes.InsufficientCoins);
+
+        State.Elevator.Upgrade();
+        State.Raise("elevator_upgraded");
+        return CommandResult.Ok();
+    }
+
+    public DayReport EndDay() => DayResolver.Resolve(State, _rules, _balance);
+
+    public TowerSnapshot Snapshot() => TowerSnapshot.Of(State);
+}
