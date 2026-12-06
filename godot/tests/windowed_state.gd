@@ -101,8 +101,9 @@ func _mode_ok(fullscreen: bool) -> bool:
 
 
 ## The in-game Settings toggles switch the real window to fullscreen and back and between fractional and
-## integer scaling, keeping focus. Size restoration is covered by the save and load phases; the OS can restore
-## this bare test window's frame asynchronously.
+## integer scaling, keeping focus, and Reset display returns to a windowed, fractional-scale window at the base
+## size. Size restoration is covered by the save and load phases; the OS can restore this bare test window's
+## frame asynchronously.
 func _panel_phase() -> void:
 	var window := root
 	window.mode = Window.MODE_WINDOWED
@@ -165,6 +166,32 @@ func _panel_phase() -> void:
 		"fractional scaling restores the small window minimum")
 	saved = WindowState.load_state(PANEL_SETTINGS_PATH)
 	_check(not bool(saved["integer_scaling"]), "turning integer scaling off saves without closing")
+
+	var display_reset := panel.find_child("reset_display_button", true, false) as Button
+	_check(display_reset != null, "Settings has a Reset display action")
+	if display_reset != null:
+		integer.pressed.emit()
+		await create_timer(0.2).timeout
+		toggle.pressed.emit()
+		await create_timer(1.2).timeout
+		_check(_mode_ok(true) and window.content_scale_stretch == Window.CONTENT_SCALE_STRETCH_INTEGER,
+			"the reset starts from fullscreen with integer scaling")
+		display_reset.grab_focus()
+		display_reset.pressed.emit()
+		await create_timer(1.6).timeout
+		_check(window.mode == Window.MODE_WINDOWED, "Reset display leaves fullscreen")
+		_check(window.content_scale_stretch == Window.CONTENT_SCALE_STRETCH_FRACTIONAL,
+			"Reset display returns to fractional scaling")
+		_check(window.min_size == WindowState.MIN_WINDOW_SIZE,
+			"Reset display restores the small window minimum")
+		_check(_near(window.size, WindowState.base_size(window)),
+			"Reset display sizes the window to the base viewport (got %s)" % window.size)
+		_check(display_reset.has_focus(), "Reset display keeps focus")
+		saved = WindowState.load_state(PANEL_SETTINGS_PATH)
+		_check(not bool(saved["fullscreen"]) and not bool(saved["maximized"])
+			and not bool(saved["integer_scaling"]) and _near(saved["size"], WindowState.base_size(window)),
+			"Reset display saves windowed fractional mode at the base size (got %s, maximized %s, fullscreen %s, integer %s)" % [
+				saved["size"], saved["maximized"], saved["fullscreen"], saved["integer_scaling"]])
 	panel.queue_free()
 	keeper.queue_free()
 	opener.queue_free()

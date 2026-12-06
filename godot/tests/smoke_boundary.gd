@@ -606,13 +606,15 @@ func _check_settings_panel(main: Node) -> void:
 	var reset := main.find_child("settings_reset_button", true, false) as Button
 	var fullscreen := main.find_child("fullscreen_toggle", true, false) as Button
 	var integer := main.find_child("integer_scaling_toggle", true, false) as Button
+	var display_reset := main.find_child("reset_display_button", true, false) as Button
 	var label := main.find_child("volume_label", true, false) as Label
 	_check(not players.is_empty(), "the view has a sound player")
 	_check(settings != null and layer != null and close != null and mute != null and down != null and up != null
-		and reset != null and fullscreen != null and integer != null and label != null,
+		and reset != null and fullscreen != null and integer != null and display_reset != null and label != null,
 		"the header and settings panel expose their controls")
 	if players.is_empty() or settings == null or layer == null or close == null or mute == null \
-			or down == null or up == null or reset == null or fullscreen == null or integer == null or label == null:
+			or down == null or up == null or reset == null or fullscreen == null or integer == null \
+			or display_reset == null or label == null:
 		return
 
 	_check(players[0].is_muted() and players[0].volume_percent() == 40,
@@ -662,7 +664,8 @@ func _check_settings_panel(main: Node) -> void:
 	_check(mute.focus_mode != Control.FOCUS_NONE and down.focus_mode != Control.FOCUS_NONE
 		and up.focus_mode != Control.FOCUS_NONE and reset.focus_mode != Control.FOCUS_NONE
 		and fullscreen.focus_mode != Control.FOCUS_NONE and integer.focus_mode != Control.FOCUS_NONE
-		and close.focus_mode != Control.FOCUS_NONE, "the settings controls are focusable")
+		and display_reset.focus_mode != Control.FOCUS_NONE and close.focus_mode != Control.FOCUS_NONE,
+		"the settings controls are focusable")
 	_check(FileAccess.file_exists(String(main.get("settings_path"))),
 		"changing sound settings writes the settings file")
 
@@ -673,6 +676,20 @@ func _check_settings_panel(main: Node) -> void:
 	_check(not sfx.is_muted() and sfx.volume_percent() == 100 and label.text == "100%"
 		and mute.text == "Mute", "Reset restores the default mute and volume")
 	_check(reset.has_focus(), "Reset keeps focus on its button")
+
+	_check(display_reset.text == "Reset display", "the Reset display button names its action")
+	display_reset.grab_focus()
+	display_reset.pressed.emit()
+	_check(display_reset.has_focus(), "Reset display keeps focus on its button")
+	_check(main.get_window().content_scale_stretch == Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+		and main.get_window().min_size == WindowState.MIN_WINDOW_SIZE,
+		"Reset display returns to fractional scaling")
+	var display_settings := ConfigFile.new()
+	display_settings.load(String(main.get("settings_path")))
+	_check(not bool(display_settings.get_value("window", "fullscreen", true))
+		and not bool(display_settings.get_value("window", "maximized", true))
+		and not bool(display_settings.get_value("window", "integer_scaling", true)),
+		"Reset display saves windowed fractional mode")
 
 	close.pressed.emit()
 	_check(not layer.visible and settings.has_focus(),
