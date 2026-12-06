@@ -9,8 +9,8 @@
 - `InputDefaults.hint(action)`: a label such as `E / RB`, built from the file, for button text.
 - `InputEventParser`: turns names in the file into events. Gamepad names are button names (`a`, `right_shoulder`, `dpad_left`) or stick directions (`left_x-`, `left_y+`). Keyboard names are Godot key names (`E`, `Enter`, `Left`).
 
-**Action IDs.** `ui_accept`, `ui_cancel`, `ui_left`, `ui_right`, `ui_up`, `ui_down`, `end_day`, `place_home`, `upgrade_elevator`. These IDs are stable and are what remapping will target.
+**Action IDs.** `ui_accept`, `ui_cancel`, `ui_left`, `ui_right`, `ui_up`, `ui_down`, `end_day`, `place_home`, `upgrade_elevator`, `open_settings`. These IDs are stable and are what remapping will target.
 
 **File rules.** Each action lists `gamepad` and `keyboard` names. An unknown name logs a warning and is skipped; it never crashes. Remapping UI is not built yet.
 
-**Dependencies.** `data/input/default_bindings.json`. The smoke test in `godot/tests/smoke_boundary.gd` checks that every action in the file has a gamepad event.
+**Dependencies.** `data/input/default_bindings.json`. The smoke test in `godot/tests/smoke_boundary.gd` checks that every action in the file has gamepad and keyboard events.
