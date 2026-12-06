@@ -8,12 +8,14 @@ extends Node
 const SECTION := "window"
 const MIN_WINDOW_SIZE := Vector2i(64, 64)
 const SAVE_DELAY := 0.75
+const MODE_SAVE_DELAY := 0.5
 
 var _path := ""
 var _last_windowed := Vector2i.ZERO
-var _last_maximized := false
+var _last_mode := Window.MODE_WINDOWED
 var _settle: Timer
 var _save_settle: Timer
+var _mode_settle: Timer
 
 
 func _init(path: String) -> void:
@@ -29,6 +31,11 @@ func _init(path: String) -> void:
 	_save_settle.wait_time = SAVE_DELAY
 	_save_settle.timeout.connect(save)
 	add_child(_save_settle)
+	_mode_settle = Timer.new()
+	_mode_settle.one_shot = true
+	_mode_settle.wait_time = MODE_SAVE_DELAY
+	_mode_settle.timeout.connect(_save_settled_mode)
+	add_child(_mode_settle)
 
 
 func _ready() -> void:
@@ -44,7 +51,7 @@ func _ready() -> void:
 		window.mode = Window.MODE_MAXIMIZED
 	window.size_changed.connect(_start_size_settle)
 	window.close_requested.connect(save)
-	_last_maximized = window.mode == Window.MODE_MAXIMIZED
+	_last_mode = window.mode
 
 
 ## Writes the state once a Display change has had time to finish, without waiting for the window to close.
@@ -54,16 +61,30 @@ func request_save() -> void:
 
 ## Maximizing through the OS window controls has no signal of its own, so save on the mode transition.
 func _process(_delta: float) -> void:
-	var maximized := get_window().mode == Window.MODE_MAXIMIZED
-	if maximized and not _last_maximized:
+	var mode := get_window().mode
+	if mode == _last_mode:
+		return
+	var previous := _last_mode
+	_last_mode = mode
+	if mode == Window.MODE_MINIMIZED or previous == Window.MODE_MINIMIZED:
+		return
+	if mode == Window.MODE_MAXIMIZED:
 		save()
-	_last_maximized = maximized
+	elif _is_fullscreen_mode(mode) or _is_fullscreen_mode(previous):
+		_mode_settle.start()
+
+
+## Fullscreen leaves the window size in flux during the transition, so save after it settles.
+func _save_settled_mode() -> void:
+	if get_window().mode != Window.MODE_MINIMIZED:
+		save()
 
 
 ## Writes the last windowed size, whether the window is maximized, whether it is fullscreen, and whether
 ## integer scaling is on.
 func save() -> void:
 	_save_settle.stop()
+	_mode_settle.stop()
 	var window := get_window()
 	var maximized := window.mode == Window.MODE_MAXIMIZED
 	var fullscreen := _is_fullscreen(window)
@@ -91,7 +112,11 @@ func _is_immersive(window: Window) -> bool:
 
 
 func _is_fullscreen(window: Window) -> bool:
-	return window.mode == Window.MODE_FULLSCREEN or window.mode == Window.MODE_EXCLUSIVE_FULLSCREEN
+	return _is_fullscreen_mode(window.mode)
+
+
+func _is_fullscreen_mode(mode: int) -> bool:
+	return mode == Window.MODE_FULLSCREEN or mode == Window.MODE_EXCLUSIVE_FULLSCREEN
 
 
 ## The saved size, maximized state, fullscreen mode and integer scaling. A missing or unusable size is
