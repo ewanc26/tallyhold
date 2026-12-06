@@ -425,11 +425,15 @@ func _check_credits(main: Node) -> void:
 	var github := main.find_child("credits_link_github_button", true, false) as Button
 	var liberapay := main.find_child("credits_link_liberapay_button", true, false) as Button
 	var kofi := main.find_child("credits_link_kofi_button", true, false) as Button
+	var version_label := main.find_child("credits_version_label", true, false) as Label
+	var engine_label := main.find_child("credits_engine_label", true, false) as Label
 	_check(main_menu != null and main_credits != null and credits != null and close != null
-		and support_page != null and github != null and liberapay != null and kofi != null,
+		and support_page != null and github != null and liberapay != null and kofi != null
+		and version_label != null and engine_label != null,
 		"the main menu exposes the credits screen and its support links")
 	if main_menu == null or main_credits == null or credits == null or close == null \
-			or support_page == null or github == null or liberapay == null or kofi == null:
+			or support_page == null or github == null or liberapay == null or kofi == null \
+			or version_label == null or engine_label == null:
 		return
 
 	_check(CreditsLayer.SUPPORT_LINKS.size() == 4, "the credits screen names four support links")
@@ -440,6 +444,15 @@ func _check_credits(main: Node) -> void:
 	for link_button in links:
 		_check(link_button.focus_mode == Control.FOCUS_ALL,
 			"%s is reachable with a controller" % link_button.name)
+
+	var configured := String(ProjectSettings.get_setting("application/config/version", ""))
+	_check(configured != "", "project.godot sets the game version")
+	_check(version_label.text.contains("Version %s" % configured) and version_label.text.contains("build"),
+		"the credits screen shows the game version and its build type")
+	var info := Engine.get_version_info()
+	_check(engine_label.text.contains("Godot %d.%d.%d" % [info["major"], info["minor"], info["patch"]])
+		and engine_label.text.contains(OS.get_name()),
+		"the credits screen shows the engine and platform")
 
 	main_credits.pressed.emit()
 	var panel := main_menu.find_child("menu_panel", true, false) as Control
