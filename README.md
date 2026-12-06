@@ -32,9 +32,9 @@ This prints a seeded tower for ten days as JSON. Open `godot/` in Godot 4.7 and 
 
 ## Controls
 
-Every control works with a gamepad alone. The left stick or d-pad moves focus between buttons, and A presses the focused one. The default actions are: RB ends the day, LB builds a home, and Y upgrades the elevator. On the keyboard, the arrow keys move focus, Enter or Space presses, and E, H and U match the three actions.
+Every control works with a gamepad alone. The left stick or d-pad moves focus between buttons, and A presses the focused one. The default actions are: RB ends the day, LB builds a home, Y upgrades the elevator, and Start opens and closes Settings. On the keyboard, the arrow keys move focus, Enter or Space presses, E, H and U match the three actions, and O opens and closes Settings. The header's Settings button opens a panel with Mute and Vol - / Vol + controls for sound effects, with the current level between them, plus a Reset to defaults button, a Fullscreen toggle, and an Integer scaling toggle. Close, cancel, or the shortcut dismisses it. Mute and volume are saved in `user://settings.cfg` and restored on the next launch. The window size, maximized state, fullscreen mode, and integer-scaling choice are saved in the same file and restored on launch. Display toggles save as soon as the mode settles, resizes save once they settle, and maximizing saves immediately. The interface scales with the window, so it stays readable on large displays and in fullscreen. Integer scaling keeps pixel art crisp at whole-number scales, and while it is on the window cannot shrink below the 1280×720 base size. At sizes that are not whole multiples, it may leave unused space instead of stretching.
 
-The tower runs vertically: floors stack upward above the lobby, with one continuous elevator shaft down the left side. The action controls sit in a sidebar, and the tower pane scrolls when the building is taller than the window.
+The tower runs vertically: floors stack upward above the lobby, with one continuous elevator shaft down the left side. When a day resolves, the car leaves the lobby, visits up to four of the day's floors with a ding and its doors opening at each stop, and returns. The action controls sit in a sidebar, and the tower pane scrolls when the building is taller than the window.
 
 The HUD also includes a data-driven kind picker so any floor or shop type from `data/` can be built from the menu, plus Restock shop and Staff office actions.
 
@@ -65,6 +65,8 @@ godot --headless --path godot -s res://tests/smoke_boundary.gd; echo $?
 On macOS, prefix the Godot commands with `DOTNET_ROOT=/usr/local/share/dotnet` (or wherever the official .NET SDK is installed) so the mono editor can find the .NET hostfxr and load `SimCore`. The project-scoped MCP server sets this variable in `.mcp.json`.
 
 The smoke test exits 0 on pass and 1 on fail. It also prints how long a day takes to cross the boundary.
+
+For the windowed window-state check, which needs a display, run `godot/tests/windowed_state.sh` (set `GODOT` to the Godot executable if it is not on `PATH`). It saves maximized and fullscreen windows in separate processes, verifies each restored state in a fresh process, and exercises the in-game Fullscreen and Integer scaling toggles, including their immediate saves, checks a settled resize saves without closing, and checks maximizing saves immediately.
 
 For a visual review, run the project windowed with `TALLYHOLD_CAPTURE_STATES=1` (and `TALLYHOLD_SHOT_DIR` to choose the folder; `/tmp` is the default). It writes screenshots of several game states. It needs a rendering window, so it cannot run under `--headless`.
 

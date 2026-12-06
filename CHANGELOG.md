@@ -9,6 +9,15 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- A Settings panel groups the sound-effect mute and volume controls. The header's Settings button or Start / O opens and closes it, and both settings persist between launches in `user://settings.cfg`. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
+- A Reset to defaults button in Settings restores full volume and unmutes effects. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
+- The game window's size, maximized state and fullscreen mode are saved in `user://settings.cfg` when it closes and restored on the next launch. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
+- A Fullscreen toggle in Settings switches the window mode without the OS and keeps focus on the toggle. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
+- The interface scales with the window, so fullscreen stays readable instead of rendering at the base window size. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
+- An Integer scaling setting keeps pixel art crisp at whole-number scales, is saved with the window state, and prevents the window shrinking below the base size while it is on. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
+- Display toggles save as soon as the window mode settles instead of waiting for the window to close. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
+- Window resizes save once they settle, so a resized window is kept even without closing the game. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
+- Maximizing the window saves its state immediately, without waiting for the window to close. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - An env-gated screenshot harness captures twelve game states for visual review. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - A hidden hive network decides whether residents below the leave threshold stay, and learns once a day from satisfaction and income. The hive has no interface yet, and saves now carry its weights (save format version 2; version 1 saves still load). ([#29](https://github.com/ewanc26/tallyhold/pull/29))
 - Sound effects for the buttons, a rejected command, a built floor, the day's income and elevator trips, and save and load. They are generated from `data/audio/sfx.json` the same way as the art. ([#30](https://github.com/ewanc26/tallyhold/pull/31))
@@ -20,6 +29,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Changed
 
+- The elevator car now rides the shaft after a day resolves, visiting up to four floors with a ding and its doors opening at each stop before returning to the lobby. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - The tower view stacks floors vertically above the lobby, with one continuous elevator shaft on the left and the car at lobby level; the controls move to a sidebar and the tower scrolls as it grows. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - Bakery, bookshop, clothing, electronics, florist and pharmacy have their own demand, restock and price numbers instead of the cafe's. Each earns within half to twice the cafe over 30 days, so none is a trap or dominates. ([#26](https://github.com/ewanc26/tallyhold/pull/26))
 - Shopfronts have a width per shop type (cafe and electronics 3 cells, bakery and pharmacy 2, clothing and bookshop 4, florist 3), and the lobby lift car is redrawn larger with a floor display, doors and a button panel. ([#14](https://github.com/ewanc26/tallyhold/pull/14))
