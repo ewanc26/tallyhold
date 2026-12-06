@@ -93,10 +93,10 @@ func _build_ui() -> void:
 	column.add_child(persistence)
 	var save := _make_button("Save game", "save_game_button",
 		func(): _show_result("Save game", _core.SaveGame(SAVE_PATH), &"save"))
-	var load := _make_button("Load game", "load_game_button", _on_load_pressed)
+	var load_button := _make_button("Load game", "load_game_button", _on_load_pressed)
 	persistence.add_child(save)
-	persistence.add_child(load)
-	FocusGrid.link_rows([[end_day, build, park, office, cafe, upgrade], [prev_kind, _build_selected_button, next_kind], [restock, staff], [save, load]])
+	persistence.add_child(load_button)
+	FocusGrid.link_rows([[end_day, build, park, office, cafe, upgrade], [prev_kind, _build_selected_button, next_kind], [restock, staff], [save, load_button]])
 
 	_message = Label.new()
 	column.add_child(_message)
