@@ -27,6 +27,9 @@ public sealed class TowerState
     }
 
     public int Day { get; set; }
+
+    /// <summary>True when a debug save editor wrote this state. The tag is kept in every later save (brief 7.5).</summary>
+    public bool Edited { get; set; }
     public Wallet Wallet { get; }
     public Elevator Elevator { get; }
     public DeterministicRng Rng { get; }

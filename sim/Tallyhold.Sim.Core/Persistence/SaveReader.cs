@@ -22,7 +22,12 @@ public sealed record LoadResult(bool Accepted, string Reason, string Detail, str
 /// </summary>
 public static class SaveReader
 {
-    public static LoadResult Read(string text, Balance balance, RuleEngine rules)
+    public static LoadResult Read(string text, Balance balance, RuleEngine rules) =>
+        Read(text, balance, rules, checkHash: true);
+
+    /// <summary>Reads a save, optionally without checking the stored hash. The debug save editor uses the
+    /// unchecked path to validate an edited document and then writes a fresh hash.</summary>
+    internal static LoadResult Read(string text, Balance balance, RuleEngine rules, bool checkHash)
     {
         JsonDocument doc;
         try
@@ -38,7 +43,7 @@ public static class SaveReader
         {
             try
             {
-                return Build(doc.RootElement, balance, rules);
+                return Build(doc.RootElement, balance, rules, checkHash);
             }
             catch (SaveInvalidException e)
             {
@@ -47,14 +52,14 @@ public static class SaveReader
         }
     }
 
-    private static LoadResult Build(JsonElement root, Balance balance, RuleEngine rules)
+    private static LoadResult Build(JsonElement root, Balance balance, RuleEngine rules, bool checkHash)
     {
         if (root.ValueKind != JsonValueKind.Object)
             throw new SaveInvalidException(SaveFormat.Reasons.Invalid, "the save must be a JSON object");
         int version = Int(root, "schemaVersion", 0, int.MaxValue);
-        if (version != SaveFormat.Version && version != SaveFormat.LegacyVersion)
+        if (version < SaveFormat.LegacyVersion || version > SaveFormat.Version)
             throw new SaveInvalidException(SaveFormat.Reasons.UnsupportedVersion,
-                "only schemaVersion " + SaveFormat.LegacyVersion + " or " + SaveFormat.Version + " can be read");
+                "only schemaVersion " + SaveFormat.LegacyVersion + " to " + SaveFormat.Version + " can be read");
 
         // A version 1 save has no hive. It gets the initial weights, which are the same for every load.
         bool legacy = version == SaveFormat.LegacyVersion;
@@ -67,6 +72,7 @@ public static class SaveReader
             hive)
         {
             Day = Int(root, "day", 0, int.MaxValue),
+            Edited = ReadEdited(root),
             NextFloorId = Int(root, "nextFloorId", 1, int.MaxValue),
             NextResidentId = Int(root, "nextResidentId", 1, int.MaxValue),
         };
@@ -78,10 +84,13 @@ public static class SaveReader
         ReadResidents(root, state, floors);
 
         string stored = Str(root, "stateHash");
-        string actual = legacy ? TowerHash.OfLegacy(state) : TowerHash.Of(state);
-        if (stored != actual)
-            throw new SaveInvalidException(SaveFormat.Reasons.HashMismatch,
-                $"stored hash {stored} does not match the state {actual}");
+        if (checkHash)
+        {
+            string actual = legacy ? TowerHash.OfLegacy(state) : TowerHash.Of(state);
+            if (stored != actual)
+                throw new SaveInvalidException(SaveFormat.Reasons.HashMismatch,
+                    $"stored hash {stored} does not match the state {actual}");
+        }
 
         return new LoadResult(true, SaveFormat.Reasons.Ok, string.Empty, string.Empty, new CoreSim(state, balance, rules));
     }
@@ -150,7 +159,7 @@ public static class SaveReader
         }
     }
 
-    /// <summary>Reads the hive weights of a version 2 save. Each list must match the data's shape, and each weight must be in range.</summary>
+    /// <summary>Reads the hive weights of a version 2 or 3 save. Each list must match the data's shape, and each weight must be in range.</summary>
     private static HiveNetwork ReadHive(JsonElement root, HiveSpec spec)
     {
         if (!root.TryGetProperty("hive", out var hive) || hive.ValueKind != JsonValueKind.Object)
@@ -175,6 +184,16 @@ public static class SaveReader
             weights[at++] = value;
         }
         return weights;
+    }
+
+    /// <summary>The edited tag is optional so version 1 and 2 saves load. A present tag must be a boolean.</summary>
+    private static bool ReadEdited(JsonElement root)
+    {
+        if (!root.TryGetProperty("edited", out var value))
+            return false;
+        if (value.ValueKind != JsonValueKind.True && value.ValueKind != JsonValueKind.False)
+            throw Invalid("'edited' must be a boolean");
+        return value.GetBoolean();
     }
 
     private static ulong ParseRng(JsonElement root)

@@ -8,15 +8,16 @@ using Tallyhold.Sim.Core.Tower;
 namespace Tallyhold.Sim.Core.Persistence;
 
 /// <summary>
-/// The save file, version 2 (brief 7.3). Every number is a base-ten integer. The RNG state is a base-ten string,
+/// The save file, version 3 (brief 7.3). Every number is a base-ten integer. The RNG state is a base-ten string,
 /// because it is a 64-bit value and JavaScript and jq lose precision above 2^53.
-/// Version 2 adds the hive weights (brief 6.9). Version 1 files still load, with the initial weights.
+/// Version 2 adds the hive weights (brief 6.9). Version 3 adds the edited tag a debug save editor writes
+/// (brief 7.5). Version 1 and 2 files still load, with the initial weights and the tag off.
 /// Writing is deterministic: fixed field order, fixed indentation, lists in their stored order. Saving a loaded
 /// game again gives the same bytes.
 /// </summary>
 public static class SaveFormat
 {
-    public const int Version = 2;
+    public const int Version = 3;
 
     /// <summary>The version before the hive. It can be read, but it is never written.</summary>
     public const int LegacyVersion = 1;
@@ -41,6 +42,7 @@ public static class SaveFormat
         {
             w.WriteStartObject();
             w.WriteNumber("schemaVersion", Version);
+            w.WriteBoolean("edited", s.Edited);
             w.WriteNumber("day", s.Day);
             w.WriteNumber("coins", s.Wallet.Coins);
             w.WriteNumber("elevatorSpeed", s.Elevator.Speed);

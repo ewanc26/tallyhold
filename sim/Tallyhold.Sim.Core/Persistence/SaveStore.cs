@@ -17,12 +17,14 @@ public static class SaveStore
     public const string TempSuffix = ".tmp";
     public const string CorruptSuffix = ".corrupt";
 
-    public static CommandResult Write(string path, CoreSim sim)
+    public static CommandResult Write(string path, CoreSim sim) => WriteText(path, SaveFormat.Write(sim));
+
+    /// <summary>Writes save JSON with the same atomic replace and backup rules as a normal save.</summary>
+    public static CommandResult WriteText(string path, string json)
     {
         string temp = path + TempSuffix;
         try
         {
-            string json = SaveFormat.Write(sim);
             var full = Path.GetFullPath(path);
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
