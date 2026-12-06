@@ -31,7 +31,8 @@ func _ready() -> void:
 		if _shot_dir == "":
 			_shot_dir = "/tmp"
 		_steps = [
-			{"name": "01_day0", "action": Callable(self, "_act_none"), "delay": 45},
+			{"name": "00_main_menu", "action": Callable(self, "_act_none"), "delay": 45},
+			{"name": "01_day0", "action": Callable(self, "_act_start"), "delay": 45},
 			{"name": "02_after_build", "action": Callable(self, "_act_home"), "delay": 45},
 			{"name": "03_after_park", "action": Callable(self, "_act_park"), "delay": 45},
 			{"name": "04_after_shop", "action": Callable(self, "_act_shop"), "delay": 45},
@@ -95,6 +96,9 @@ func _capture(path: String) -> void:
 
 func _act_none() -> void:
 	pass
+
+func _act_start() -> void:
+	_press("main_menu_new_tower_button")
 
 func _act_home() -> void:
 	_press("place_home_button")

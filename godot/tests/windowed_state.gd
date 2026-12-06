@@ -274,8 +274,10 @@ func _shortcut_phase() -> void:
 
 	var main: Node = (load(MAIN_SCENE) as PackedScene).instantiate()
 	main.set("settings_path", path)
+	main.set("save_path", "user://windowed_shortcut_save.json")
 	root.add_child(main)
 	await create_timer(0.4).timeout
+	(main.find_child("main_menu_new_tower_button", true, false) as Button).pressed.emit()
 
 	_press_action(main, &"toggle_fullscreen")
 	await create_timer(1.2).timeout
