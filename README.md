@@ -13,7 +13,7 @@ A 2D pixel-art tower-building civilisation game. You grow one tall building a fl
 
 ## What it is and status
 
-Milestone 1 (the spike) is built: one home floor, residents, an elevator, a day step, a data-driven rule engine, and the C#-to-GDScript day signal. Milestone 2 slice A adds shop floors (a cafe and the other shop types, with stock and demand, and restocking) and office floors (jobs, staffing and daily office income). Save and load is built, with a main menu and a pause menu, debug save editing and a headless replay harness, and the interface uses a generated pixel-art theme. Not yet built: the full template library beyond the current placeholders, and any final art.
+Milestone 1 (the spike) is built: one home floor, residents, an elevator, a day step, a data-driven rule engine, and the C#-to-GDScript day signal. Milestone 2 slice A adds shop floors (a cafe and the other shop types, with stock and demand, and restocking) and office floors (jobs, staffing and daily office income). The hidden hive now chooses which nearby shop each resident uses and which unemployed resident takes an office post, and learns both preferences from each day's reward. Save and load is built, with a main menu and a pause menu, debug save editing and a headless replay harness, and the interface uses a generated pixel-art theme. Not yet built: the full template library beyond the current placeholders, and any final art.
 
 The simulation is C# with no Godot types. The front-end is Godot 4.7 with GDScript, plus one C# facade, `SimCore`, that GDScript calls.
 

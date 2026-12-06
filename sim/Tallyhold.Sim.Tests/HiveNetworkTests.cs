@@ -22,6 +22,8 @@ public class HiveNetworkTests
         var net = HiveNetwork.Initial(spec);
         Assert.Equal(spec.HiddenSize * HiveNetwork.InputCount, net.HiddenWeights.Count);
         Assert.Equal(spec.HiddenSize + 1, net.OutputWeights.Count);
+        Assert.Equal(spec.HiddenSize + 1, net.ShopWeights.Count);
+        Assert.Equal(spec.HiddenSize + 1, net.JobWeights.Count);
     }
 
     [Fact]
@@ -35,6 +37,9 @@ public class HiveNetworkTests
         Assert.Equal(first.Hidden, second.Hidden);
         Assert.Equal(first.Score, second.Score);
         Assert.Equal(first.Leave, second.Leave);
+        Assert.Equal(first.Choice, second.Choice);
+        Assert.Equal(net.DecideShop(Inputs(35)).Score, net.DecideShop(Inputs(35)).Score);
+        Assert.Equal(net.DecideJob(Inputs(35)).Score, net.DecideJob(Inputs(35)).Score);
     }
 
     [Fact]
@@ -48,6 +53,8 @@ public class HiveNetworkTests
             Assert.All(d.Hidden, h => Assert.InRange(h, Scale.Min, Scale.Max));
             Assert.InRange(d.Score, Scale.Min, Scale.Max);
             Assert.Equal(Scale.Quantise(d.Score), d.Score);
+            Assert.InRange(net.DecideShop(d.Inputs).Score, Scale.Min, Scale.Max);
+            Assert.InRange(net.DecideJob(d.Inputs).Score, Scale.Min, Scale.Max);
         }
     }
 
@@ -79,6 +86,17 @@ public class HiveNetworkTests
             Assert.Equal(Scale.Max, d.Score);
             Assert.True(d.Leave);
         }
+    }
+
+    [Fact]
+    public void The_choice_heads_start_at_zero_and_are_named_by_their_choice()
+    {
+        var net = HiveNetwork.Initial(Spec());
+
+        Assert.All(net.ShopWeights, w => Assert.Equal(0, w));
+        Assert.All(net.JobWeights, w => Assert.Equal(0, w));
+        Assert.Equal(HiveChoice.Shop, net.DecideShop(Inputs(50)).Choice);
+        Assert.Equal(HiveChoice.Job, net.DecideJob(Inputs(50)).Choice);
     }
 
     [Fact]

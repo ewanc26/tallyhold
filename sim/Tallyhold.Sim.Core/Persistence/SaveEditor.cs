@@ -18,7 +18,7 @@ public sealed record EditResult(bool Accepted, string Reason, string Detail, boo
 ///   coins, day, elevatorSpeed,
 ///   residents: [{id, satisfaction?, home?, job?}]   (job null clears it)
 ///   floors: [{id, stock?, demand?}]                  (shops only)
-///   hive: {hiddenWeights?, outputWeights?}
+///   hive: {hiddenWeights?, outputWeights?, shopWeights?, jobWeights?}
 /// </summary>
 public static class SaveEditor
 {
@@ -31,7 +31,7 @@ public static class SaveEditor
     private static readonly HashSet<string> FloorFields = new(StringComparer.Ordinal)
         { "id", "stock", "demand" };
     private static readonly HashSet<string> HiveFields = new(StringComparer.Ordinal)
-        { "hiddenWeights", "outputWeights" };
+        { "hiddenWeights", "outputWeights", "shopWeights", "jobWeights" };
 
     public static EditResult Apply(string saveText, string patchText, Balance balance, RuleEngine rules,
         bool validate)
@@ -145,9 +145,11 @@ public static class SaveEditor
             if (hive.ValueKind != JsonValueKind.Object) return "'hive' must be an object";
             foreach (var field in hive.EnumerateObject())
                 if (!HiveFields.Contains(field.Name)) return $"unknown hive field '{field.Name}'";
-            var error = ApplyWeights(root, hive, "hiddenWeights");
-            if (error is null) error = ApplyWeights(root, hive, "outputWeights");
-            if (error is not null) return error;
+            foreach (var name in new[] { "hiddenWeights", "outputWeights", "shopWeights", "jobWeights" })
+            {
+                var error = ApplyWeights(root, hive, name);
+                if (error is not null) return error;
+            }
         }
 
         return null;

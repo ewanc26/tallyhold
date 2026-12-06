@@ -8,16 +8,17 @@ using Tallyhold.Sim.Core.Tower;
 namespace Tallyhold.Sim.Core.Persistence;
 
 /// <summary>
-/// The save file, version 3 (brief 7.3). Every number is a base-ten integer. The RNG state is a base-ten string,
+/// The save file, version 4 (brief 7.3). Every number is a base-ten integer. The RNG state is a base-ten string,
 /// because it is a 64-bit value and JavaScript and jq lose precision above 2^53.
 /// Version 2 adds the hive weights (brief 6.9). Version 3 adds the edited tag a debug save editor writes
-/// (brief 7.5). Version 1 and 2 files still load, with the initial weights and the tag off.
+/// (brief 7.5). Version 4 adds the shop and job output heads. Versions 1 to 3 still load; older versions get zero
+/// choice weights, and versions 1 and 2 also lack the tag, which defaults to off.
 /// Writing is deterministic: fixed field order, fixed indentation, lists in their stored order. Saving a loaded
 /// game again gives the same bytes.
 /// </summary>
 public static class SaveFormat
 {
-    public const int Version = 3;
+    public const int Version = 4;
 
     /// <summary>The version before the hive. It can be read, but it is never written.</summary>
     public const int LegacyVersion = 1;
@@ -83,6 +84,12 @@ public static class SaveFormat
             w.WriteEndArray();
             w.WriteStartArray("outputWeights");
             foreach (int weight in s.Hive.OutputWeights) w.WriteNumberValue(weight);
+            w.WriteEndArray();
+            w.WriteStartArray("shopWeights");
+            foreach (int weight in s.Hive.ShopWeights) w.WriteNumberValue(weight);
+            w.WriteEndArray();
+            w.WriteStartArray("jobWeights");
+            foreach (int weight in s.Hive.JobWeights) w.WriteNumberValue(weight);
             w.WriteEndArray();
             w.WriteEndObject();
 

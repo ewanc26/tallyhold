@@ -11,7 +11,7 @@ namespace Tallyhold.Sim.Core.Tower;
 /// </summary>
 public static class TowerHash
 {
-    /// <summary>The hash of a version 2 state, which includes the hive weights.</summary>
+    /// <summary>The hash of a current state, which includes all three hive output heads.</summary>
     public static string Of(TowerState s) => Hash(Canonical(s));
 
     /// <summary>
@@ -20,7 +20,15 @@ public static class TowerHash
     /// </summary>
     public static string OfLegacy(TowerState s) => Hash(LegacyCanonical(s));
 
+    /// <summary>
+    /// The hash that version 2 and 3 saves carry. They knew only the leave head, so the shop and job weights do not
+    /// take part. Only the save reader uses it, to check those versions.
+    /// </summary>
+    public static string OfV3(TowerState s) => Hash(CanonicalV3(s));
+
     public static string Canonical(TowerState s) => LegacyCanonical(s) + ";hive=" + HivePart(s);
+
+    public static string CanonicalV3(TowerState s) => LegacyCanonical(s) + ";hive=" + HivePartV3(s);
 
     private static string LegacyCanonical(TowerState s)
     {
@@ -41,8 +49,12 @@ public static class TowerHash
         return h.ToString("x16", CultureInfo.InvariantCulture);
     }
 
-    /// <summary>Every hive weight, the hidden layer first, then the output layer. Integers only.</summary>
+    /// <summary>Every hive weight: hidden, leave, shop, then job. Integers only.</summary>
     private static string HivePart(TowerState s) =>
+        HivePartV3(s) + "|" + string.Join(",", s.Hive.ShopWeights) + "|" + string.Join(",", s.Hive.JobWeights);
+
+    /// <summary>The hive part version 3 knew: the hidden layer and the leave output. Integers only.</summary>
+    private static string HivePartV3(TowerState s) =>
         string.Join(",", s.Hive.HiddenWeights) + "|" + string.Join(",", s.Hive.OutputWeights);
 
     /// <summary>The office a resident works at. Empty when unemployed.</summary>

@@ -28,10 +28,14 @@ public static class DayResolver
         // 3: elevator trips for the day come from the speed tier.
         int trips = s.Elevator.Speed;
 
-        // 4: resident moves. Arrivals use the seeded RNG; departures use the satisfaction threshold.
+        // 4: resident moves. Arrivals use the seeded RNG; departures use the satisfaction threshold. The hive
+        // chooses each resident's shop, and records the jobs residents hold for the day's learning.
         int arrivals = TryArrive(s, b);
         var decisions = new List<HiveDecision>();
         int departures = Depart(s, b, decisions);
+        var shopChoices = HiveChoices.Shops(s, b);
+        decisions.AddRange(shopChoices);
+        decisions.AddRange(HiveChoices.HeldJobs(s, b));
 
         // 5: income from residents who are content enough to pay rent, and from stocked shops.
         long income = 0;
@@ -39,15 +43,15 @@ public static class DayResolver
         {
             if (r.Satisfaction.Value >= b.RentSatisfactionThreshold) income += b.RentPerResident;
         }
-        income += ShopDay.Income(s, b) + OfficeDay.Income(s, b);
+        income += ShopDay.Income(s, b, shopChoices) + OfficeDay.Income(s, b);
         s.Wallet.Earn(income);
 
-        // 6: satisfaction moves with commute time and with empty shops nearby.
+        // 6: satisfaction moves with commute time and with the empty shops residents chose.
         foreach (var r in s.Residents)
         {
             r.Satisfaction.Add(trips >= s.Residents.Count ? b.CommuteGain : -b.CommuteLoss);
         }
-        ShopDay.Satisfaction(s, b);
+        ShopDay.Satisfaction(s, b, shopChoices);
         OfficeDay.Satisfaction(s, b);
 
         // 7: the hive learns once the day's satisfaction and income are known (brief 6.9).
