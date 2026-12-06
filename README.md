@@ -13,7 +13,7 @@ A 2D pixel-art tower-building civilisation game. You grow one tall building a fl
 
 ## What it is and status
 
-Milestone 1 (the spike) is built: one home floor, residents, an elevator, a day step, a data-driven rule engine, and the C#-to-GDScript day signal. Milestone 2 slice A adds shop floors (a cafe, with stock and demand, and restocking) and office floors (jobs, staffing and daily office income). Not yet built: save and load, debug mode, the full template library, the other shop types and floor types, and any art.
+Milestone 1 (the spike) is built: one home floor, residents, an elevator, a day step, a data-driven rule engine, and the C#-to-GDScript day signal. Milestone 2 slice A adds shop floors (a cafe and the other shop types, with stock and demand, and restocking) and office floors (jobs, staffing and daily office income). Save and load is built. Not yet built: debug mode, the full template library beyond the current placeholders, and any final art.
 
 The simulation is C# with no Godot types. The front-end is Godot 4.7 with GDScript, plus one C# facade, `SimCore`, that GDScript calls.
 
@@ -33,6 +33,8 @@ This prints a seeded tower for ten days as JSON. Open `godot/` in Godot 4.7 and 
 ## Controls
 
 Every control works with a gamepad alone. The left stick or d-pad moves focus between buttons, and A presses the focused one. The default actions are: RB ends the day, LB builds a home, and Y upgrades the elevator. On the keyboard, the arrow keys move focus, Enter or Space presses, and E, H and U match the three actions.
+
+The HUD also includes a data-driven kind picker so any floor or shop type from `data/` can be built from the menu, plus Restock shop and Staff office actions.
 
 The defaults live in `data/input/default_bindings.json`, so changing them needs no code. Remapping is not built yet.
 
