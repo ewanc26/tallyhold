@@ -131,5 +131,24 @@ public class SimulationTests
         Assert.NotEqual(TowerHashOf(a), TowerHashOf(b));
     }
 
+    [Fact]
+    public void Snapshot_reports_shop_and_office_flags()
+    {
+        var (b, rules) = TestData.Load();
+        var sim = new CoreSim(1, b with { StartingCoins = 1_000, ArrivalChancePercent = 0 }, rules);
+        sim.PlaceFloor("home");
+        sim.PlaceFloor("cafe");
+        sim.PlaceFloor("office");
+
+        var snap = sim.Snapshot();
+
+        Assert.False(snap.Floors[0].IsShop);
+        Assert.False(snap.Floors[0].IsOffice);
+        Assert.True(snap.Floors[1].IsShop);
+        Assert.False(snap.Floors[1].IsOffice);
+        Assert.False(snap.Floors[2].IsShop);
+        Assert.True(snap.Floors[2].IsOffice);
+    }
+
     private static string TowerHashOf(CoreSim sim) => sim.Snapshot().StateHash;
 }

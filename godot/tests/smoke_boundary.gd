@@ -352,11 +352,34 @@ func _check_lobby_and_park(main: Node) -> void:
 		"a resident with a job walks and one without stands idle")
 	panel.free()
 
+	var shop_panel := FloorPanel.build({"id": 5, "kind": "cafe", "capacity": 0, "occupants": 0, "stock": 30, "demand": 40, "jobs": 0, "filled": 0}, [])
+	_check(_label_texts(shop_panel).any(func(t: String) -> bool: return t.contains("Stock: 30") and t.contains("Demand: 40")),
+		"a shop panel shows stock and demand")
+	shop_panel.free()
+	var office_panel := FloorPanel.build({"id": 6, "kind": "office", "capacity": 0, "occupants": 0, "stock": 0, "demand": 0, "jobs": 2, "filled": 1}, [])
+	_check(_label_texts(office_panel).any(func(t: String) -> bool: return t.contains("Jobs: 1 / 2 filled")),
+		"an office panel shows staffing")
+	office_panel.free()
+
 	_check(SpriteSheet.static_slot("lobby", "background") != null, "the lobby background comes from the atlas")
 	_check(SpriteSheet.static_cell("lobby", "lobby.background-00-0") != null, "a static variation is found by id")
 
 	var build_park := main.find_child("place_park_button", true, false) as Button
 	_check(build_park != null and build_park.focus_mode != Control.FOCUS_NONE, "the view has a focusable park button")
+	var build_office := main.find_child("place_office_button", true, false) as Button
+	var build_cafe := main.find_child("place_cafe_button", true, false) as Button
+	var restock := main.find_child("restock_shop_button", true, false) as Button
+	var staff := main.find_child("staff_office_button", true, false) as Button
+	_check(build_office != null and build_office.focus_mode != Control.FOCUS_NONE, "the view has a focusable office button")
+	_check(build_cafe != null and build_cafe.focus_mode != Control.FOCUS_NONE, "the view has a focusable cafe button")
+	_check(restock != null and restock.focus_mode != Control.FOCUS_NONE, "the view has a focusable restock button")
+	_check(staff != null and staff.focus_mode != Control.FOCUS_NONE, "the view has a focusable staff button")
+	var prev_kind := main.find_child("prev_build_kind_button", true, false) as Button
+	var build_selected := main.find_child("build_selected_button", true, false) as Button
+	var next_kind := main.find_child("next_build_kind_button", true, false) as Button
+	_check(prev_kind != null and prev_kind.focus_mode != Control.FOCUS_NONE, "the view has a focusable previous-kind button")
+	_check(build_selected != null and build_selected.focus_mode != Control.FOCUS_NONE, "the view has a focusable build-selected button")
+	_check(next_kind != null and next_kind.focus_mode != Control.FOCUS_NONE, "the view has a focusable next-kind button")
 
 
 func _players_in(node: Node) -> Array[ClipPlayer]:

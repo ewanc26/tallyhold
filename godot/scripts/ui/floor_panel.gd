@@ -24,8 +24,23 @@ static func build(floor_data: Dictionary, residents: Array) -> PanelContainer:
 	box.add_child(title)
 
 	var kind_line := Label.new()
-	kind_line.text = "Kind: %s  (generic panel)" % kind
+	kind_line.text = "Kind: %s" % kind
 	box.add_child(kind_line)
+
+	var jobs := int(floor_data.get("jobs", 0))
+	var filled := int(floor_data.get("filled", 0))
+	var stock := int(floor_data.get("stock", 0))
+	var demand := int(floor_data.get("demand", 0))
+	var is_office := bool(floor_data.get("is_office", jobs > 0))
+	var is_shop := bool(floor_data.get("is_shop", kind not in ["home", "office", "park", "unknown"]))
+	if is_office:
+		var office_line := Label.new()
+		office_line.text = "Jobs: %d / %d filled" % [filled, jobs]
+		box.add_child(office_line)
+	if is_shop:
+		var shop_line := Label.new()
+		shop_line.text = "Stock: %d   Demand: %d" % [stock, demand]
+		box.add_child(shop_line)
 
 	if kind == "park":
 		box.add_child(_fountain())
@@ -38,7 +53,9 @@ static func build(floor_data: Dictionary, residents: Array) -> PanelContainer:
 		row.add_child(_figure(r, resident_id))
 		var line := Label.new()
 		var satisfaction := int(r.get("satisfaction", 0))
-		line.text = "Resident %d  satisfaction %d  %s" % [resident_id, satisfaction, status_icon(satisfaction)]
+		var job_floor_id := int(r.get("job_floor_id", -1))
+		var job_text := "job: floor %d" % job_floor_id if job_floor_id >= 0 else "job: none"
+		line.text = "Resident %d  satisfaction %d  %s  %s" % [resident_id, satisfaction, status_icon(satisfaction), job_text]
 		row.add_child(line)
 		box.add_child(row)
 	return panel

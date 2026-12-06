@@ -116,6 +116,8 @@ public partial class SimCore : Node
                 ["demand"] = f.Demand,
                 ["jobs"] = f.Jobs,
                 ["filled"] = f.Filled,
+                ["is_shop"] = f.IsShop,
+                ["is_office"] = f.IsOffice,
             });
         }
 
