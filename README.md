@@ -13,7 +13,7 @@ A 2D pixel-art tower-building civilisation game. You grow one tall building a fl
 
 ## What it is and status
 
-Milestone 1 (the spike) is built: one home floor, residents, an elevator, a day step, a data-driven rule engine, and the C#-to-GDScript day signal. Milestone 2 slice A adds shop floors (a cafe and the other shop types, with stock and demand, and restocking) and office floors (jobs, staffing and daily office income). The hidden hive now chooses which nearby shop each resident uses and which unemployed resident takes an office post, and learns both preferences from each day's reward. Save and load is built, with a main menu and a pause menu, debug save editing and a headless replay harness, and the interface uses a generated pixel-art theme. Not yet built: the full template library beyond the current placeholders, and any final art.
+Milestone 1 (the spike) is built: one home floor, residents, an elevator, a day step, a data-driven rule engine, and the C#-to-GDScript day signal. Milestone 2 slice A adds shop floors (a cafe and the other shop types, with stock and demand, and restocking) and office floors (jobs, staffing and daily office income). The hidden hive now chooses which nearby shop each resident uses and, when the Staff office action is used, both the office and the unemployed resident to fill its open post. It learns both preferences from each day's reward. Save and load is built, with a main menu and a pause menu, debug save editing and a headless replay harness, and the interface uses a generated pixel-art theme. Not yet built: the full template library beyond the current placeholders, and any final art.
 
 The simulation is C# with no Godot types. The front-end is Godot 4.7 with GDScript, plus one C# facade, `SimCore`, that GDScript calls.
 
@@ -58,7 +58,7 @@ Debug builds show a persistent DEBUG BUILD banner, and F3 or the right-stick cli
 
 The tower runs vertically: floors stack upward above the lobby, with one continuous elevator shaft down the left side. When a day resolves, the car leaves the lobby, visits up to four of the day's floors with a ding and its doors opening at each stop, and returns. The action controls sit in a sidebar, and the tower pane scrolls when the building is taller than the window.
 
-The HUD also includes a data-driven kind picker so any floor or shop type from `data/` can be built from the menu, plus Restock shop and Staff office actions. When a day resolves, the status line under the tower reports its elevator trips, arrivals, departures and coins earned, so the day-end and income sounds always have a visual equivalent.
+The HUD also includes a data-driven kind picker so any floor or shop type from `data/` can be built from the menu, plus a Restock shop action and a Staff office action that lets the hive choose both an open office and its new resident. When a day resolves, the status line under the tower reports its elevator trips, arrivals, departures and coins earned, so the day-end and income sounds always have a visual equivalent.
 
 The defaults live in `data/input/default_bindings.json`, so changing them needs no code. Settings → Remap controls opens a Controls screen that lists every action's keyboard and gamepad bindings. Select a binding and press a key or button; a duplicate is refused, the new binding is installed and saved at once in `user://settings.cfg`, and the header hints update. Reset controls restores the defaults. Escape or cancel stops listening.
 

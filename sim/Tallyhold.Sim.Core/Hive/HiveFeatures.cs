@@ -23,16 +23,19 @@ public static class HiveFeatures
     /// <summary>
     /// Builds the inputs for one resident. Commute is the share of residents the elevator can serve today.
     /// Congestion is how full the tower is. Nearby stock and demand average the shops within each shop's range,
-    /// or describe one candidate shop when one is passed. Job state can be overridden so a held job is scored as
-    /// the resident saw it when unemployed.
+    /// or describe one candidate shop when one is passed. A candidate shop overrides the amenity context; otherwise
+    /// an amenity centre, such as an office, can be used instead of the resident's home. Job state can be overridden
+    /// so a held job is scored as the resident saw it when unemployed.
     /// </summary>
-    public static int[] For(TowerState s, Balance b, Resident r, int hiveMean, Floor? candidateShop = null, int? jobState = null)
+    public static int[] For(TowerState s, Balance b, Resident r, int hiveMean, Floor? candidateShop = null,
+        int? jobState = null, Floor? amenityCenter = null)
     {
         int residents = s.Residents.Count;
         int commute = residents == 0 ? Scale.Max : Scale.Clamp(s.Elevator.Speed * 100 / residents);
         int congestion = s.TotalCapacity == 0 ? 0 : Scale.Clamp(residents * 100 / s.TotalCapacity);
 
         int home = s.Floors.FindIndex(f => f.Id == r.HomeFloorId);
+        int center = amenityCenter is null ? home : s.Floors.IndexOf(amenityCenter);
         int stockSum = 0, demandSum = 0, shops = 0;
         if (candidateShop is not null)
         {
@@ -46,7 +49,7 @@ public static class HiveFeatures
             {
                 var floor = s.Floors[i];
                 if (!floor.IsShop) continue;
-                if (Math.Abs(i - home) > b.Shops[floor.Kind].NearbyFloorRange) continue;
+                if (Math.Abs(i - center) > b.Shops[floor.Kind].NearbyFloorRange) continue;
                 stockSum += floor.Shop!.Stock.Value;
                 demandSum += floor.Shop.Demand.Value;
                 shops++;

@@ -70,7 +70,22 @@ public sealed class Simulation
         return CommandResult.Ok();
     }
 
-    /// <summary>Gives an office post to the unemployed resident the hive scores highest for the job.</summary>
+    /// <summary>Lets the hive choose both an office with an open post and the resident to fill it.</summary>
+    public CommandResult StaffOffice()
+    {
+        var hire = HiveChoices.BestHire(State, _balance);
+        if (hire is null)
+        {
+            bool open = State.Floors.Any(f => f.IsOffice && OfficeDay.Filled(State, f) < f.Jobs);
+            return CommandResult.Reject(open ? ReasonCodes.NoUnemployedResidents : ReasonCodes.NoOpenJobs);
+        }
+
+        hire.Resident.JobFloorId = hire.Office.Id;
+        State.Raise("office_staffed");
+        return CommandResult.Ok();
+    }
+
+    /// <summary>Gives a chosen office post to the unemployed resident the hive scores highest for that office.</summary>
     public CommandResult StaffOffice(int floorId)
     {
         var floor = State.Floors.FirstOrDefault(f => f.Id == floorId);
@@ -78,7 +93,7 @@ public sealed class Simulation
         if (!floor.IsOffice) return CommandResult.Reject(ReasonCodes.NotAnOffice);
         if (OfficeDay.Filled(State, floor) >= floor.Jobs) return CommandResult.Reject(ReasonCodes.NoOpenJobs);
 
-        var resident = HiveChoices.BestUnemployed(State, _balance);
+        var resident = HiveChoices.BestUnemployed(State, _balance, floor);
         if (resident is null) return CommandResult.Reject(ReasonCodes.NoUnemployedResidents);
 
         resident.JobFloorId = floor.Id;

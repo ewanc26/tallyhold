@@ -43,7 +43,9 @@ public partial class SimCore : Node
 
     public GDict RestockShop(long floorId) => ToDict(Sim().RestockShop((int)floorId));
 
-    public GDict StaffOffice(long floorId) => ToDict(Sim().StaffOffice((int)floorId));
+    public GDict StaffOffice() => ToDict(Sim().StaffOffice());
+
+    public GDict StaffOfficeAt(long floorId) => ToDict(Sim().StaffOffice((int)floorId));
 
     public void EndDay()
     {

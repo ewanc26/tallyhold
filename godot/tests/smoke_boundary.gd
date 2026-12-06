@@ -35,6 +35,7 @@ func _initialize() -> void:
 	_check_controller_bindings()
 	_check_default_bindings_file()
 	_check_input_bindings()
+	_check_staffing_boundary()
 	await _check_menus(main)
 
 	core.NewGame(1)
@@ -818,6 +819,18 @@ func _measure_crossing() -> void:
 func _check(condition: bool, message: String) -> void:
 	if not condition:
 		_failures.append(message)
+
+
+## The hive-wide staffing command crosses the bridge without a floor argument.
+func _check_staffing_boundary() -> void:
+	var core: Node = (load("res://scripts/bridge/SimCore.cs") as Script).new()
+	root.add_child(core)
+	core.NewGame(1)
+	var result: Dictionary = core.StaffOffice()
+	_check(result.get("accepted") == false and String(result.get("reason")) == "no_open_jobs",
+		"the boundary exposes hive-wide staffing")
+	root.remove_child(core)
+	core.free()
 
 
 ## The index names the clips the view needs, frame timing follows the clip's loop mode, and a player stacks one layer

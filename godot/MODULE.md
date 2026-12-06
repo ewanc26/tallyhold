@@ -32,7 +32,7 @@
 
 **Window.** `main_view.gd` adds a `WindowState` node before building the UI. It restores the saved size, maximized state, fullscreen mode and integer-scaling choice from the same settings file, remembers the last windowed size while maximized or fullscreen, and writes the state when the window closes, after a resize settles, immediately on maximize, shortly after a Display change, or after a native fullscreen transition. The Settings panel's Display toggles change the mode and scaling directly, and Reset display returns to a windowed fractional window at the base size and saves at once. `WindowState` also toggles fullscreen for the F11 / Back shortcut and reports each successful write with its `saved` signal. `WindowState` touches only the `[window]` section, so sound and window saves keep each other's data.
 
-**Public interface.** `SimCore` exposes commands (`PlaceFloor`, `UpgradeElevator`, `RestockShop`, `StaffOffice`, `SaveGame`, `LoadGame`, `EndDay`, `Snapshot`, `NewGame`), the debug-only `Diagnostics` and `DebugSaveEdit`, and the `DayResolved` signal. GDScript reads snapshots as dictionaries.
+**Public interface.** `SimCore` exposes commands (`PlaceFloor`, `UpgradeElevator`, `RestockShop`, `StaffOffice`, `StaffOfficeAt`, `SaveGame`, `LoadGame`, `EndDay`, `Snapshot`, `NewGame`), the debug-only `Diagnostics` and `DebugSaveEdit`, and the `DayResolved` signal. GDScript reads snapshots as dictionaries.
 
 **Dependencies.** `sim/Tallyhold.Sim.Core` (via the csproj reference) and the data files under `../data`. The front-end never reaches into `sim/` directly.
 

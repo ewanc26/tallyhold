@@ -107,6 +107,33 @@ public class HiveChoiceTests
     }
 
     [Fact]
+    public void Hive_staffing_chooses_the_office_as_well_as_the_resident()
+    {
+        var (b, r) = TestData.Load();
+        var sim = new CoreSim(1, b with { StartingCoins = 1_000, ArrivalChancePercent = 0 }, r);
+        sim.PlaceFloor("home");
+        sim.PlaceFloor("office");
+        sim.PlaceFloor("office");
+        AddResident(sim, 50);
+        AddResident(sim, 50);
+        sim.State.Residents[0].JobFloorId = 2;
+
+        // The job head sees only the office's open-post share: office 2 is half full, office 3 is empty.
+        var spec = b.Hive!;
+        var hidden = new int[spec.HiddenSize * HiveNetwork.InputCount];
+        hidden[3] = HiveNetwork.WeightOne;
+        var leave = new int[spec.HiddenSize + 1];
+        var shop = new int[spec.HiddenSize + 1];
+        var job = new int[spec.HiddenSize + 1];
+        job[0] = HiveNetwork.WeightOne;
+        sim.State.Hive = new HiveNetwork(spec, hidden, leave, shop, job);
+
+        Assert.True(sim.StaffOffice().Accepted);
+
+        Assert.Equal(3, sim.State.Residents[1].JobFloorId);
+    }
+
+    [Fact]
     public void Staffing_an_office_gives_the_post_to_the_highest_job_score()
     {
         var (b, r) = TestData.Load();
@@ -130,6 +157,21 @@ public class HiveChoiceTests
 
         Assert.Null(sim.State.Residents[0].JobFloorId);
         Assert.Equal(2, sim.State.Residents[1].JobFloorId);
+    }
+
+    [Fact]
+    public void Hive_staffing_reports_the_missing_side()
+    {
+        var (b, r) = TestData.Load();
+        var noOffice = new CoreSim(1, b with { ArrivalChancePercent = 0 }, r);
+        noOffice.PlaceFloor("home");
+        AddResident(noOffice, 50);
+        Assert.Equal(Tallyhold.Sim.Core.Simulation.ReasonCodes.NoOpenJobs, noOffice.StaffOffice().Reason);
+
+        var noResident = new CoreSim(1, b with { ArrivalChancePercent = 0 }, r);
+        noResident.PlaceFloor("office");
+        Assert.Equal(Tallyhold.Sim.Core.Simulation.ReasonCodes.NoUnemployedResidents,
+            noResident.StaffOffice().Reason);
     }
 
     [Fact]

@@ -38,7 +38,8 @@ public sealed record ReplayResult(
 ///   seed: "42",
 ///   commands: [{type: "place_floor", kind: "home"}, {type: "end_day"}, ...],
 ///   expectedHashes: [{day: 0, hash: "..."}]   (optional)
-/// Command types are place_floor, upgrade_elevator, restock_shop, staff_office and end_day.
+/// Command types are place_floor, upgrade_elevator, restock_shop, staff_office and end_day. A staff_office command
+/// may omit floorId to let the hive choose the office and resident; with floorId it uses that office.
 /// </summary>
 public static class Replay
 {
@@ -142,7 +143,10 @@ public static class Replay
             case "restock_shop":
                 return WithFloorId(command, type, id => sim.RestockShop(id), log);
             case "staff_office":
-                return WithFloorId(command, type, id => sim.StaffOffice(id), log);
+                if (command.TryGetProperty("floorId", out _))
+                    return WithFloorId(command, type, id => sim.StaffOffice(id), log);
+                Record(log, type, sim.StaffOffice());
+                return null;
             case "end_day":
                 var report = sim.EndDay();
                 var snapshot = sim.Snapshot();
