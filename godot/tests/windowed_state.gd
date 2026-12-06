@@ -6,11 +6,13 @@ extends SceneTree
 ##   godot --path godot -s res://tests/windowed_state.gd -- --phase=load_fullscreen
 ##   godot --path godot -s res://tests/windowed_state.gd -- --phase=panel_fullscreen
 ##   godot --path godot -s res://tests/windowed_state.gd -- --phase=resize
+##   godot --path godot -s res://tests/windowed_state.gd -- --phase=native_fullscreen
 ## Needs a display. It is not part of the headless smoke test.
 
 const SETTINGS_PATH := "user://windowed_state_test.cfg"
 const PANEL_SETTINGS_PATH := "user://panel_state_test.cfg"
 const RESIZE_SETTINGS_PATH := "user://resize_state_test.cfg"
+const NATIVE_SETTINGS_PATH := "user://native_state_test.cfg"
 const TEST_SIZE := Vector2i(1000, 700)
 const OTHER_SIZE := Vector2i(800, 600)
 
@@ -31,6 +33,8 @@ func _initialize() -> void:
 			await _panel_phase()
 		"resize":
 			await _resize_phase()
+		"native_fullscreen":
+			await _native_fullscreen_phase()
 		_:
 			_fail("expected --phase=save or --phase=load")
 	_finish()
@@ -195,6 +199,31 @@ func _resize_phase() -> void:
 	keeper.queue_free()
 	await process_frame
 	_remove_file(RESIZE_SETTINGS_PATH)
+
+
+## A fullscreen change made outside Settings saves after the mode settles, in both directions.
+func _native_fullscreen_phase() -> void:
+	_remove_file(NATIVE_SETTINGS_PATH)
+	var window := root
+	window.mode = Window.MODE_WINDOWED
+	window.size = Vector2i(1000, 700)
+	await create_timer(0.3).timeout
+
+	var keeper := WindowState.new(NATIVE_SETTINGS_PATH)
+	root.add_child(keeper)
+	window.mode = Window.MODE_FULLSCREEN
+	await create_timer(1.0).timeout
+	var state := WindowState.load_state(NATIVE_SETTINGS_PATH)
+	_check(bool(state["fullscreen"]) and not bool(state["maximized"]),
+		"native fullscreen entry saves without Settings")
+
+	window.mode = Window.MODE_WINDOWED
+	await create_timer(1.0).timeout
+	state = WindowState.load_state(NATIVE_SETTINGS_PATH)
+	_check(not bool(state["fullscreen"]), "native fullscreen exit saves without Settings")
+	keeper.queue_free()
+	await process_frame
+	_remove_file(NATIVE_SETTINGS_PATH)
 
 
 func _near(a: Vector2i, b: Vector2i) -> bool:
