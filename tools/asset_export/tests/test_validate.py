@@ -56,7 +56,7 @@ class BrokenDataTest(common.TempCase):
         data_dir = self.copy_data()
         _edit_json(os.path.join(data_dir, "asset_budget.json"),
                    lambda v: v["variants"].__setitem__("max", 100))
-        self._expect_rejected(data_dir, "variant count 455 is outside the budget")
+        self._expect_rejected(data_dir, "variant count 471 is outside the budget")
 
     def test_cli_exits_nonzero_for_broken_data(self):
         data_dir = self.copy_data()

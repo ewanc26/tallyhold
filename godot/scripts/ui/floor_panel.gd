@@ -6,6 +6,12 @@ extends RefCounted
 
 ## The fountain is the park fixture's style 2, as set in data/animations/amenity.json. Art, not timing.
 const FOUNTAIN_STYLE := 2
+## Floor backgrounds come from the lobby template's floor slot: one style per kind of room, and a swap per floor.
+## Shops share style 2, and kinds without a style get no background.
+const ROOM_STYLE := {"home": 0, "office": 1, "park": 3}
+const SHOP_ROOM_STYLE := 2
+const ROOM_SCALE := 3
+const ROOM_DIM := Color(0.5, 0.5, 0.5, 1)
 
 const FLOOR_CARD := preload("res://scenes/ui/floor_card.tscn")
 
@@ -44,6 +50,8 @@ static func build(floor_data: Dictionary, residents: Array) -> PanelContainer:
 		shop_line.text = "Stock: %d   Demand: %d" % [stock, demand]
 		box.add_child(shop_line)
 
+	_add_room_background(panel, floor_id, kind, is_shop)
+
 	if kind == "park":
 		box.add_child(_fountain())
 
@@ -71,6 +79,36 @@ static func status_icon(satisfaction: int) -> String:
 	if satisfaction >= 40:
 		return "[=] settled"
 	return "[!] unhappy"
+
+
+## A full-width room spread behind the floor's text, tiled across the card and dimmed so the text reads.
+static func _add_room_background(panel: PanelContainer, floor_id: int, kind: String, is_shop: bool) -> void:
+	var style := int(ROOM_STYLE.get(kind, SHOP_ROOM_STYLE if is_shop else -1))
+	if style < 0:
+		return
+	var room := TextureRect.new()
+	room.name = "room_background"
+	room.texture = _scaled_room(style, floor_id % 4)
+	room.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	room.stretch_mode = TextureRect.STRETCH_TILE
+	room.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	room.modulate = ROOM_DIM
+	room.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.add_child(room)
+	panel.move_child(room, 0)
+
+
+static func _scaled_room(style: int, swap: int) -> Texture2D:
+	var frame := SpriteSheet.static_cell("lobby", "lobby.floor-%02d-%d" % [style, swap]) as AtlasTexture
+	if frame == null or frame.atlas == null:
+		return null
+	var img := frame.atlas.get_image()
+	if img == null:
+		return null
+	img = img.get_region(Rect2i(Vector2i(frame.region.position), Vector2i(frame.region.size)))
+	img.resize(img.get_width() * ROOM_SCALE, img.get_height() * ROOM_SCALE, Image.INTERPOLATE_NEAREST)
+	return ImageTexture.create_from_image(img)
 
 
 static func _fountain() -> ClipPlayer:

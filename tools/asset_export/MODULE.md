@@ -40,7 +40,8 @@ The rules below follow the pixel-art references listed at the end. Each is appli
 - `shop_art.py`, `shop_goods.py`: shopfront layers. `shop_art.py` holds the per-type look table (`LOOKS`); unknown shop ids fall back to a deterministic hue and crates.
 - `shop_front.py`: frontage geometry. A shop variation's `cells` (2 to 4, default 4) sets the drawn width; the rest of the canvas is transparent.
 - `rooms_interior.py`: office (window, wall decor, desk bay with door) and home (bed, decor, personal items).
-- `rooms_public.py`: lobby (backgrounds, shaft, ten car designs).
+- `rooms_public.py`: lobby (backgrounds, shaft, ten car designs, and the floor slot, which it hands to `rooms_floor.py`).
+- `rooms_floor.py`: the floor spreads, one 96 by 48 tile per kind of room (home wallpaper and wood, office windows and carpet, shop awning and chequered floor, park sky, bushes and grass). Every pixel is painted and every pattern divides 96, so the tile repeats across a floor with no gap.
 - `amenity_art.py`: amenity (gym equipment, park and lounge fixtures).
 - `ui_art.py`: draws the interface: 32×32 panel and 24×24 button frames with their slice margins, a transparent-centre focus ring, and a 320×180 rooftop menu backdrop, plus `ui/index.json`.
 - `render.py`: packs frames into strips and grids.

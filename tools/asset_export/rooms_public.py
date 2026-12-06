@@ -1,9 +1,10 @@
 """Lobby and amenity painters.
 
-Lobby (96 by 48): a background with no outline (an environment tile), an elevator shaft
+Lobby (96 by 48): a background with no outline (an environment tile), a floor spread for each kind of room (see rooms_floor.py), an elevator shaft
 (an open or closed structure, not outlined) and a car (outlined, ten designs by style).
 Amenity (64 by 48): gym, park and lounge fixtures, each one readable object, outlined.
 """
+import rooms_floor
 from shading import GLASS, GREY_DARK, GREY_LIGHT, GREY_MID, WHITE, WOOD, neutral, ramp, ramp_for
 
 STONE = neutral(GREY_LIGHT, GREY_MID, GREY_DARK)
@@ -137,6 +138,8 @@ def lobby(c, slot, row):
         _shaft(c, style, row)
     elif slot == "car":
         _car(c, style, row)
+    elif slot == "floor":
+        rooms_floor.paint(c, slot, row)
     else:
         raise ValueError("lobby has no slot %r" % slot)
     return c
