@@ -440,6 +440,18 @@ func _check_debug_diagnostics(main: Node, core: Node) -> void:
 	_press_action(overlay, &"toggle_debug")
 	_check(panel.visible, "the debug toggle opens the diagnostics panel")
 
+	_check(DebugOverlay.diagnostics_font_size(Vector2i(1024, 576), Vector2i(1280, 720)) == 15,
+		"diagnostics text grows in a smaller window")
+	_check(DebugOverlay.diagnostics_font_size(Vector2i(800, 450), Vector2i(1280, 720)) == 19,
+		"diagnostics text grows further as the window shrinks")
+	_check(DebugOverlay.diagnostics_font_size(Vector2i(1280, 720), Vector2i(1280, 720)) == 12,
+		"diagnostics text keeps its base size at the base window")
+	var font_window := main.get_window()
+	var font_expected := DebugOverlay.diagnostics_font_size(font_window.size, font_window.content_scale_size)
+	_check(text.get_theme_font_size("font_size") == font_expected,
+		"the diagnostics label matches the window scale (window %s, font %d, expected %d)" % [
+			font_window.size, text.get_theme_font_size("font_size"), font_expected])
+
 	var data: Dictionary = core.Diagnostics()
 	_check(int(data["schema_version"]) == 1, "diagnostics carry a schema version")
 	_check(data.has("day") and data.has("state_hash") and data.has("residents") and data.has("shops")

@@ -46,6 +46,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Changed
 
+- Debug diagnostics text grows when the window is smaller than the 1280×720 base size, so it stays readable, and long lines wrap instead of clipping. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - Save game and Load game open the slot picker instead of reading or writing one save file, and the sidebar's direct Save game and Load game buttons are removed. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - The elevator car now rides the shaft after a day resolves, visiting up to four floors with a ding and its doors opening at each stop before returning to the lobby. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - The tower view stacks floors vertically above the lobby, with one continuous elevator shaft on the left and the car at lobby level; the controls move to a sidebar and the tower scrolls as it grows. ([#42](https://github.com/ewanc26/tallyhold/pull/42))

@@ -7,6 +7,8 @@ extends Control
 
 const TOGGLE_ACTION := &"toggle_debug"
 const EDIT_SAVE := "user://debug_edited_save.json"
+const DIAGNOSTICS_BASE_FONT := 12
+const DIAGNOSTICS_MAX_FACTOR := 2.0
 
 var _core: Node
 var _banner: Label
@@ -15,6 +17,7 @@ var _text: Label
 var _edit_status: Label
 var _edit_coins: Button
 var _previous_focus: Control
+var _diagnostics_font := 0
 
 
 ## Editor runs and debug exports. A release export has neither marker.
@@ -94,14 +97,37 @@ func _init(core: Node) -> void:
 
 	_text = Label.new()
 	_text.name = "debug_text_label"
-	_text.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_text.add_theme_font_size_override("font_size", 12)
+	# Wrapping keeps longer lines readable once the font grows in a small window.
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text.add_theme_font_size_override("font_size", DIAGNOSTICS_BASE_FONT)
 	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_text)
 
 
 func _ready() -> void:
 	_core.DayResolved.connect(_on_day_resolved)
+	get_window().size_changed.connect(_update_diagnostics_font)
+	_update_diagnostics_font()
+
+
+## The whole interface scales with the window, so text below the base size shrinks with it. Grow the
+## diagnostics font by the inverse of that scale, up to twice its base size, to keep it readable.
+static func diagnostics_font_size(window_size: Vector2i, base_size: Vector2i) -> int:
+	if base_size.x <= 0 or base_size.y <= 0:
+		return DIAGNOSTICS_BASE_FONT
+	var scale := minf(float(window_size.x) / float(base_size.x), float(window_size.y) / float(base_size.y))
+	if scale <= 0.0:
+		return DIAGNOSTICS_BASE_FONT
+	return int(round(DIAGNOSTICS_BASE_FONT * clampf(1.0 / scale, 1.0, DIAGNOSTICS_MAX_FACTOR)))
+
+
+func _update_diagnostics_font() -> void:
+	var window := get_window()
+	var size := diagnostics_font_size(window.size, window.content_scale_size)
+	if size == _diagnostics_font:
+		return
+	_diagnostics_font = size
+	_text.add_theme_font_size_override("font_size", size)
 
 
 func _unhandled_input(event: InputEvent) -> void:
