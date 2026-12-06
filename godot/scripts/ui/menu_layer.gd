@@ -62,14 +62,14 @@ func _init(sfx: SfxPlayer, node_id: String, title: String, subtitle: String, ent
 	var title_label := Label.new()
 	title_label.text = title
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.add_theme_font_size_override("font_size", 30)
+	UiText.track(title_label, 30)
 	box.add_child(title_label)
 
 	var subtitle_label := Label.new()
 	subtitle_label.text = subtitle
 	subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle_label.add_theme_color_override("font_color", Color(0.64, 0.663, 0.71, 1))
-	subtitle_label.add_theme_font_size_override("font_size", 13)
+	UiText.track(subtitle_label, 13)
 	box.add_child(subtitle_label)
 
 	var spacer := Control.new()
@@ -96,7 +96,7 @@ func _init(sfx: SfxPlayer, node_id: String, title: String, subtitle: String, ent
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.custom_minimum_size = Vector2(0, 20)
 	_status.add_theme_color_override("font_color", Color(0.64, 0.663, 0.71, 1))
-	_status.add_theme_font_size_override("font_size", 13)
+	UiText.track(_status, 13)
 	box.add_child(_status)
 
 

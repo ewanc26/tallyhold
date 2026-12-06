@@ -21,7 +21,7 @@ func _init() -> void:
 
 	var label := Label.new()
 	label.text = "LOBBY"
-	label.add_theme_font_size_override("font_size", 20)
+	UiText.track(label, 20)
 	label.add_theme_color_override("font_color", Color(0.24, 0.18, 0.12, 1))
 	label.position = Vector2(16, 10)
 	add_child(label)

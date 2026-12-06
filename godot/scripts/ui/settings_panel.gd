@@ -17,6 +17,7 @@ var _display_reset: Button
 var _remap_controls: Button
 var _slow: Button
 var _hold: Button
+var _text_size: Button
 var _animation: AnimationSpeed
 var _options: UiOptions
 var _close: Button
@@ -53,7 +54,7 @@ func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings, a
 
 	var title := Label.new()
 	title.text = "Settings"
-	title.add_theme_font_size_override("font_size", 22)
+	UiText.track(title, 22)
 	box.add_child(title)
 
 	var section := Label.new()
@@ -145,6 +146,15 @@ func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings, a
 	_hold.focus_entered.connect(_sfx.play.bind(&"ui_move"))
 	box.add_child(_hold)
 
+	_text_size = Button.new()
+	_text_size.name = "text_size_toggle"
+	_text_size.custom_minimum_size = Vector2(0, 36)
+	_text_size.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_text_size.pressed.connect(_sfx.play.bind(&"ui_accept"))
+	_text_size.pressed.connect(_cycle_text_size)
+	_text_size.focus_entered.connect(_sfx.play.bind(&"ui_move"))
+	box.add_child(_text_size)
+
 	var controls := Label.new()
 	controls.text = "Controls"
 	controls.add_theme_color_override("font_color", Color(0.64, 0.663, 0.71, 1))
@@ -172,7 +182,7 @@ func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings, a
 
 	var sound_controls := _sound.controls()
 	FocusGrid.link_rows([sound_controls, [_reset], [_fullscreen], [_integer], [_display_reset],
-		[_slow], [_hold], [_remap_controls], [_close]])
+		[_slow], [_hold], [_text_size], [_remap_controls], [_close]])
 	# The action rows each have one control, so every sound control leads down to Reset.
 	for button in sound_controls:
 		button.focus_neighbor_bottom = button.get_path_to(_reset)
@@ -186,6 +196,7 @@ func open(return_focus: Control) -> void:
 	sync_display()
 	_set_slow_text(_animation.is_slow())
 	_set_hold_text(_options.holds_to_confirm())
+	_set_text_size_text(_options.text_scale_percent())
 	_sound.controls()[0].grab_focus()
 
 
@@ -246,6 +257,16 @@ func _toggle_hold() -> void:
 	_options.set_hold_to_confirm(not _options.holds_to_confirm())
 	_set_hold_text(_options.holds_to_confirm())
 	_hold.grab_focus()
+
+
+func _cycle_text_size() -> void:
+	_options.set_text_scale_percent(_options.next_text_scale_percent())
+	_set_text_size_text(_options.text_scale_percent())
+	_text_size.grab_focus()
+
+
+func _set_text_size_text(percent: int) -> void:
+	_text_size.text = "Text size: %d%%" % percent
 
 
 func _set_hold_text(hold: bool) -> void:

@@ -47,6 +47,7 @@ func _ready() -> void:
 	_sfx.load_settings(settings_path)
 	_ui_options = UiOptions.new()
 	_ui_options.load_settings(settings_path)
+	UiText.bind(self, _ui_options)
 	_sfx.changed.connect(_sfx.save_settings)
 	_picker = BuildPicker.new()
 	_build_ui()
@@ -111,7 +112,7 @@ func _build_ui() -> void:
 	column.add_child(top_bar)
 
 	_header = Label.new()
-	_header.add_theme_font_size_override("font_size", 28)
+	UiText.track(_header, 28)
 	_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_bar.add_child(_header)
 
