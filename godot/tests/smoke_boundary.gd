@@ -31,6 +31,7 @@ func _initialize() -> void:
 	InputDefaults.install()
 	_check_controller_bindings()
 	_check_default_bindings_file()
+	_check_input_bindings()
 
 	core.NewGame(1)
 	var floor_result: Dictionary = core.PlaceFloor("home")
@@ -61,6 +62,7 @@ func _initialize() -> void:
 	_check_sound_effects()
 	_check_sound_settings()
 	_check_settings_panel(main)
+	_check_remap_panel(main)
 	_check_window_settings(main)
 	_remove_saves(TEST_SETTINGS)
 
@@ -85,6 +87,50 @@ func _check_controller_bindings() -> void:
 	var fullscreen_hint := InputDefaults.hint(&"toggle_fullscreen")
 	_check(fullscreen_hint.contains("F11") and fullscreen_hint.contains("Back"),
 		"the fullscreen shortcut names F11 and Back")
+
+
+## Overrides round-trip through the shared settings file, a duplicate input is rejected, and reset removes them.
+func _check_input_bindings() -> void:
+	var path := "user://smoke_bindings.cfg"
+	_remove_saves(path)
+	var seeded := ConfigFile.new()
+	seeded.set_value("sound", "volume", 55)
+	seeded.save(path)
+
+	var bindings := InputBindings.new(path)
+	bindings.install()
+	_check(bindings.hint(&"end_day") == "E / RB", "bindings hints come from the defaults")
+	var q_key := InputEventParser.keyboard_event("Q")
+	var result: Dictionary = bindings.rebind("end_day", "keyboard", 0, q_key)
+	_check(result["accepted"] == true and bindings.hint(&"end_day") == "Q / RB",
+		"a keyboard rebind updates its hint")
+	_check(InputMap.action_has_event(&"end_day", q_key), "a keyboard rebind updates the InputMap")
+	var stored := ConfigFile.new()
+	stored.load(path)
+	var saved_names: PackedStringArray = stored.get_value("input", "end_day_keyboard", PackedStringArray())
+	_check(saved_names.size() == 1 and saved_names[0] == "Q", "a keyboard rebind is saved")
+	_check(int(stored.get_value("sound", "volume", 0)) == 55, "saving bindings keeps the sound section")
+
+	var pad_result: Dictionary = bindings.rebind("end_day", "gamepad", 0, InputEventParser.gamepad_event("x"))
+	_check(pad_result["accepted"] == true and bindings.hint(&"end_day") == "Q / X",
+		"a gamepad rebind updates its hint")
+	var conflict: Dictionary = bindings.rebind("end_day", "gamepad", 0, InputEventParser.gamepad_event("back"))
+	_check(conflict["accepted"] == false and String(conflict["action"]) == "toggle_fullscreen",
+		"an input already bound to another action is rejected")
+	var duplicate: Dictionary = bindings.rebind("ui_accept", "keyboard", 0, InputEventParser.keyboard_event("Space"))
+	_check(duplicate["accepted"] == false, "a duplicate binding in the same action is rejected")
+
+	var reloaded := InputBindings.new(path)
+	reloaded.install()
+	_check(reloaded.hint(&"end_day") == "Q / X", "saved overrides load on launch")
+	reloaded.reset()
+	_check(reloaded.hint(&"end_day") == "E / RB" and not InputMap.action_has_event(&"end_day", q_key),
+		"reset restores the default bindings")
+	var after_reset := ConfigFile.new()
+	after_reset.load(path)
+	_check(not after_reset.has_section("input") and int(after_reset.get_value("sound", "volume", 0)) == 55,
+		"reset removes the overrides and keeps other settings")
+	_remove_saves(path)
 
 
 ## Every action the bindings file names must have gamepad and keyboard events in the file and in the InputMap,
@@ -737,6 +783,64 @@ func _check_settings_panel(main: Node) -> void:
 	sfx.set_volume_percent(100)
 
 
+## The Controls screen opens from Settings, rebinds a keyboard and gamepad slot, rejects a duplicate, resets,
+## and returns focus to Settings.
+func _check_remap_panel(main: Node) -> void:
+	var settings := main.find_child("settings_button", true, false) as Button
+	var settings_layer := main.find_child("settings_layer", true, false) as Control
+	var remap_layer := main.find_child("remap_layer", true, false) as Control
+	var remap_button := main.find_child("remap_controls_button", true, false) as Button
+	var close := main.find_child("controls_close_button", true, false) as Button
+	var reset := main.find_child("reset_controls_button", true, false) as Button
+	var status := main.find_child("controls_status_label", true, false) as Label
+	var panel := main.find_child("remap_panel", true, false)
+	_check(settings != null and settings_layer != null and remap_layer != null and remap_button != null
+		and close != null and reset != null and status != null and panel != null,
+		"the Settings and Controls screens expose their controls")
+	if settings == null or settings_layer == null or remap_layer == null or remap_button == null \
+			or close == null or reset == null or status == null or panel == null:
+		return
+
+	_check(not remap_layer.visible, "the Controls screen starts closed")
+	settings.pressed.emit()
+	remap_button.pressed.emit()
+	_check(not settings_layer.visible and remap_layer.visible,
+		"Remap controls replaces Settings with the Controls screen")
+	var first := main.find_child("remap_ui_accept_keyboard_0", true, false) as Button
+	var end_key := main.find_child("remap_end_day_keyboard_0", true, false) as Button
+	var end_pad := main.find_child("remap_end_day_gamepad_0", true, false) as Button
+	_check(first != null and end_key != null and end_pad != null and first.has_focus(),
+		"the Controls screen lists bindings and focuses the first one")
+	if first == null or end_key == null or end_pad == null:
+		return
+
+	end_key.pressed.emit()
+	_check(end_key.text.begins_with("Press a key"), "pressing a binding asks for the next key")
+	panel.call("_input", _pressed_key("Q"))
+	_check(end_key.text == "Q" and status.text.contains("Q"),
+		"a key rebind updates its button and says so (got '%s', '%s')" % [end_key.text, status.text])
+	var end_day := main.find_child("end_day_button", true, false) as Button
+	_check(end_day.text.contains("[Q / RB]"), "the header hint follows a rebind")
+
+	end_pad.pressed.emit()
+	panel.call("_input", _pressed_gamepad("back"))
+	_check(end_pad.text == "RB" and status.text.contains("Toggle fullscreen"),
+		"a duplicate gamepad binding is rejected with its owner (got '%s', '%s')" % [end_pad.text, status.text])
+	end_pad.pressed.emit()
+	panel.call("_input", _pressed_gamepad("x"))
+	_check(end_pad.text == "X" and end_day.text.contains("[Q / X]"),
+		"a gamepad rebind updates its button and the header hint")
+
+	reset.pressed.emit()
+	end_key = main.find_child("remap_end_day_keyboard_0", true, false) as Button
+	end_pad = main.find_child("remap_end_day_gamepad_0", true, false) as Button
+	_check(end_key != null and end_key.text == "E" and end_pad != null and end_pad.text == "RB"
+		and end_day.text.contains("[E / RB]"), "Reset controls restores the defaults")
+	close.pressed.emit()
+	_check(not remap_layer.visible and settings.has_focus(),
+		"Close hides the Controls screen and focuses Settings")
+
+
 ## The window size and maximized state share the settings file with sound. Each writer keeps the other section,
 ## the view saves its state, and closing maximized keeps the last windowed size.
 func _check_window_settings(main: Node) -> void:
@@ -808,6 +912,21 @@ func _check_window_settings(main: Node) -> void:
 		"the view saves its window size, modes and scaling")
 	_check(view_settings.has_section_key("sound", "volume"),
 		"saving the window state keeps the sound settings")
+
+
+func _pressed_key(name: String) -> InputEventKey:
+	var event := InputEventParser.keyboard_event(name) as InputEventKey
+	event.pressed = true
+	return event
+
+
+func _pressed_gamepad(name: String) -> InputEvent:
+	var event := InputEventParser.gamepad_event(name)
+	if event is InputEventJoypadButton:
+		(event as InputEventJoypadButton).pressed = true
+	elif event is InputEventJoypadMotion:
+		(event as InputEventJoypadMotion).axis_value = 1.0
+	return event
 
 
 func _press_action(main: Node, action: StringName) -> void:

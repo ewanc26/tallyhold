@@ -120,7 +120,9 @@ func _panel_phase() -> void:
 	root.add_child(opener)
 	var keeper := WindowState.new(PANEL_SETTINGS_PATH)
 	root.add_child(keeper)
-	var panel := SettingsPanel.new(sfx, keeper)
+	var bindings := InputBindings.new(PANEL_SETTINGS_PATH)
+	bindings.install()
+	var panel := SettingsPanel.new(sfx, keeper, bindings)
 	root.add_child(panel)
 	panel.open(opener)
 	await create_timer(0.4).timeout
