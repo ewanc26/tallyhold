@@ -28,3 +28,7 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .venv/
+
+# godot-mcp (built from source for the patched/security-fixed version)
+tools/godot-mcp/node_modules/
+tools/godot-mcp/build/
