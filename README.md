@@ -34,6 +34,8 @@ This prints a seeded tower for ten days as JSON. Open `godot/` in Godot 4.7 and 
 
 Every control works with a gamepad alone. The left stick or d-pad moves focus between buttons, and A presses the focused one. The default actions are: RB ends the day, LB builds a home, and Y upgrades the elevator. On the keyboard, the arrow keys move focus, Enter or Space presses, and E, H and U match the three actions.
 
+The tower runs vertically: floors stack upward above the lobby, with one continuous elevator shaft down the left side. The action controls sit in a sidebar, and the tower pane scrolls when the building is taller than the window.
+
 The HUD also includes a data-driven kind picker so any floor or shop type from `data/` can be built from the menu, plus Restock shop and Staff office actions.
 
 The defaults live in `data/input/default_bindings.json`, so changing them needs no code. Remapping is not built yet.
@@ -63,6 +65,8 @@ godot --headless --path godot -s res://tests/smoke_boundary.gd; echo $?
 On macOS, prefix the Godot commands with `DOTNET_ROOT=/usr/local/share/dotnet` (or wherever the official .NET SDK is installed) so the mono editor can find the .NET hostfxr and load `SimCore`. The project-scoped MCP server sets this variable in `.mcp.json`.
 
 The smoke test exits 0 on pass and 1 on fail. It also prints how long a day takes to cross the boundary.
+
+For a visual review, run the project windowed with `TALLYHOLD_CAPTURE_STATES=1` (and `TALLYHOLD_SHOT_DIR` to choose the folder; `/tmp` is the default). It writes screenshots of several game states. It needs a rendering window, so it cannot run under `--headless`.
 
 The repo ships a project-scoped Godot MCP server under `.mcp.json` (source in `tools/godot-mcp`, built from the patched upstream). Build it once with `cd tools/godot-mcp && npm install && npm run build`; it lets an MCP client launch Godot and capture debug output. It is developer tooling and is not used by CI.
 

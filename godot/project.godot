@@ -10,10 +10,20 @@ config/name="Tallyhold"
 run/main_scene="res://scenes/main/main.tscn"
 config/features=PackedStringArray("4.7", "C#")
 
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
 [dotnet]
 
 project/assembly_name="Tallyhold"
 
+[autoload]
+
+Screenshotter="*res://scripts/tools/screenshotter.gd"
+
 [rendering]
 
+environment/defaults/default_clear_color=Color(0.0862745, 0.0941176, 0.117647, 1)
 textures/canvas_textures/default_texture_filter=0
