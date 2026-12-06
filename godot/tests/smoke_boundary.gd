@@ -79,6 +79,7 @@ func _initialize() -> void:
 	_check_sound_effects()
 	_check_sound_settings()
 	_check_slow_animations()
+	_check_hold_to_confirm_option()
 	_check_settings_panel(main)
 	_check_remap_panel(main)
 	_check_window_settings(main)
@@ -1111,6 +1112,39 @@ func _check_slow_animations() -> void:
 		scaled = scaled and is_equal_approx(player.time_scale, AnimationSpeed.SLOW_SCALE)
 	_check(scaled, "the elevator car's clips follow the slow scale")
 	shaft.free()
+	_remove_saves(path)
+
+
+func _check_hold_to_confirm_option() -> void:
+	var path := "user://smoke_ui_options.cfg"
+	_remove_saves(path)
+	var keep := ConfigFile.new()
+	keep.set_value("animation", "slow", true)
+	keep.save(path)
+
+	var first := UiOptions.new()
+	first.load_settings(path)
+	_check(not first.holds_to_confirm(), "hold to confirm is off by default")
+	first.set_hold_to_confirm(true)
+	var second := UiOptions.new()
+	second.load_settings(path)
+	_check(second.holds_to_confirm(), "hold to confirm survives a relaunch")
+	var saved := ConfigFile.new()
+	saved.load(path)
+	_check(bool(saved.get_value("animation", "slow", false)), "saving hold to confirm keeps the animation section")
+
+	var slots := SaveSlots.new("user://smoke_ui_options_slot.json")
+	var layer := SaveSlotsLayer.new(SfxPlayer.new(), slots, second)
+	root.add_child(layer)
+	layer._choose_confirm_button()
+	_check(layer._hold_confirm.visible and not layer._confirm_button.visible,
+		"a destructive prompt uses the held confirm when hold to confirm is on")
+	second.set_hold_to_confirm(false)
+	layer._choose_confirm_button()
+	_check(layer._confirm_button.visible and not layer._hold_confirm.visible,
+		"a destructive prompt uses the plain confirm when hold to confirm is off")
+	root.remove_child(layer)
+	layer.free()
 	_remove_saves(path)
 
 

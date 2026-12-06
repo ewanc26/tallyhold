@@ -25,7 +25,7 @@ var _suspended: MenuLayer
 
 
 func _init(core: Node, sfx: SfxPlayer, open_settings: Callable, open_remap: Callable,
-		save_path: String) -> void:
+		save_path: String, options: UiOptions) -> void:
 	_core = core
 	_sfx = sfx
 	_open_settings = open_settings
@@ -63,7 +63,7 @@ func _init(core: Node, sfx: SfxPlayer, open_settings: Callable, open_remap: Call
 	_pause_menu.action_requested.connect(_on_pause_action)
 
 	# Added last, so it covers whichever menu opened it.
-	_slot_screen = SaveSlotsLayer.new(sfx, _slots)
+	_slot_screen = SaveSlotsLayer.new(sfx, _slots, options)
 	add_child(_slot_screen)
 	_slot_screen.slot_chosen.connect(_on_slot_chosen)
 	_slot_screen.closed.connect(_on_slots_closed)

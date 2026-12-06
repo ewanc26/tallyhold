@@ -24,15 +24,19 @@ var _list: VBoxContainer
 var _confirm: VBoxContainer
 var _confirm_text: Label
 var _confirm_button: Button
+var _hold_confirm: HoldToConfirm
+var _active_confirm: Button
+var _options: UiOptions
 var _cancel_button: Button
 var _buttons: Array[Button] = []
 var _back: Button
 var _delete_button: Button
 
 
-func _init(sfx: SfxPlayer, slots: SaveSlots) -> void:
+func _init(sfx: SfxPlayer, slots: SaveSlots, options: UiOptions) -> void:
 	_sfx = sfx
 	_slots = slots
+	_options = options
 	name = "save_slots_layer"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -110,6 +114,18 @@ func _init(sfx: SfxPlayer, slots: SaveSlots) -> void:
 	_confirm_button = _make_action("save_slots_confirm_button", "Overwrite")
 	_confirm_button.pressed.connect(_on_confirmed)
 	_confirm.add_child(_confirm_button)
+
+	# The held version of the same confirmation, used only when hold to confirm is on.
+	_hold_confirm = HoldToConfirm.new()
+	_hold_confirm.name = "save_slots_hold_confirm_button"
+	_hold_confirm.custom_minimum_size = Vector2(0, 44)
+	_hold_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hold_confirm.visible = false
+	_hold_confirm.focus_entered.connect(_sfx.play.bind(&"ui_move"))
+	_hold_confirm.confirmed.connect(_sfx.play.bind(&"ui_accept"))
+	_hold_confirm.confirmed.connect(_on_confirmed)
+	_confirm.add_child(_hold_confirm)
+	_active_confirm = _confirm_button
 
 	_cancel_button = _make_action("save_slots_cancel_button", "Cancel")
 	_cancel_button.pressed.connect(_on_cancelled)
@@ -258,14 +274,25 @@ func _show_confirmation(index: int, deleting: bool) -> void:
 		_title.text = "Delete slot %d?" % index
 		_subtitle.text = "This cannot be undone."
 		_confirm_button.text = "Delete"
+		_hold_confirm.prompt = "Delete"
 	else:
 		_title.text = "Overwrite slot %d?" % index
 		_subtitle.text = "The current save becomes its backup."
 		_confirm_button.text = "Overwrite"
+		_hold_confirm.prompt = "Overwrite"
 	_confirm_text.text = _slot_text(_slots.summary(index))
+	_choose_confirm_button()
 	_relink_confirm()
 	# Cancel has focus, so a stray press cannot replace or delete a save.
 	_cancel_button.grab_focus()
+
+
+## Shows the held confirm when hold to confirm is on, and the plain confirm otherwise. Only one is ever visible.
+func _choose_confirm_button() -> void:
+	var held := _options.holds_to_confirm()
+	_hold_confirm.visible = held
+	_confirm_button.visible = not held
+	_active_confirm = _hold_confirm if held else _confirm_button
 
 
 func _on_confirmed() -> void:
@@ -327,4 +354,4 @@ func _relink_list() -> void:
 
 
 func _relink_confirm() -> void:
-	FocusGrid.link_rows([[_confirm_button], [_cancel_button]])
+	FocusGrid.link_rows([[_active_confirm], [_cancel_button]])

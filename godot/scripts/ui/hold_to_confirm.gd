@@ -8,7 +8,10 @@ extends Button
 signal confirmed
 
 @export var hold_action: StringName = &"ui_accept"
-@export var prompt := "Hold to confirm"
+@export var prompt := "Hold to confirm":
+	set(value):
+		prompt = value
+		_update_text()
 
 var hold_ms := 0
 var _held_ms := 0
