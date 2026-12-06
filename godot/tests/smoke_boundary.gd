@@ -452,6 +452,8 @@ func _check_debug_diagnostics(main: Node, core: Node) -> void:
 		"the overlay lists residents and shops")
 	_check(shown.contains("Rule firings and events") and shown.contains("day_started"),
 		"the overlay shows rule firings and the event log")
+	_check(shown.contains("Hive hidden weights") and shown.contains("Hive output weights"),
+		"the overlay shows the hive weights")
 	_check((data["day_hashes"] as Array).size() == 1, "each resolved day keeps its state hash")
 	_press_action(overlay, &"toggle_debug")
 	_check(not panel.visible, "the debug toggle closes the diagnostics panel")
