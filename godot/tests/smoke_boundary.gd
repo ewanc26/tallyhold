@@ -897,10 +897,7 @@ func _check_lobby_and_park(main: Node) -> void:
 	car.free()
 
 	var park := FloorPanel.build({"id": 3, "kind": "park", "capacity": 0, "occupants": 0}, [])
-	var fountains := _players_in(park)
-	_check(fountains.size() == 1 and fountains[0].clip_id() == "amenity.fountain_water",
-		"a park shows its fountain")
-	_check(fountains.size() == 1 and fountains[0].layer_count() == 1, "the fountain is one animated layer")
+	_check(_players_in(park).is_empty(), "a park draws no floating fountain over its floor")
 	park.free()
 
 	var panel := FloorPanel.build({"id": 1, "kind": "home", "capacity": 2, "occupants": 2},
