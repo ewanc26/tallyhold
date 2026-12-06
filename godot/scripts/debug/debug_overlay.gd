@@ -47,7 +47,7 @@ func _init(core: Node) -> void:
 	_panel.anchor_bottom = 1.0
 	_panel.offset_left = -520.0
 	_panel.offset_right = -12.0
-	_panel.offset_top = 56.0
+	_panel.offset_top = 68.0
 	_panel.offset_bottom = -12.0
 	_panel.visible = false
 	add_child(_panel)
