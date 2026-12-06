@@ -34,6 +34,18 @@ godot --headless --path godot --import
 godot --headless --path godot -s res://tests/smoke_boundary.gd   # exit 0 = pass
 ```
 
+## Godot MCP server
+
+The project ships a project-scoped `.mcp.json` that registers the vendored
+`Coding-Solo/godot-mcp` server from `tools/godot-mcp`. It lets an MCP client
+launch the Godot editor, run the project, and capture debug output.
+
+- Source: `tools/godot-mcp` (vendored, patched build). `node_modules/` and
+  `build/` are gitignored.
+- After cloning, build once: `cd tools/godot-mcp && npm install && npm run build`.
+- `GODOT_PATH` in `.mcp.json` points at the macOS Godot binary; adjust for
+  other platforms. The server is developer tooling and is not used by CI.
+
 <!-- flow:begin -->
 ## Unified flow (canonical: ewanc26/wolfram, docs/flow.md)
 
