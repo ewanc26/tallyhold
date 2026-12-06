@@ -401,6 +401,134 @@
       "slot": "floor",
       "style": 3,
       "swap": 3
+    },
+    {
+      "id": "lobby.furniture-00-0",
+      "name": "furniture-00-0",
+      "palette": 0,
+      "slot": "furniture",
+      "style": 0,
+      "swap": 0
+    },
+    {
+      "id": "lobby.furniture-00-1",
+      "name": "furniture-00-1",
+      "palette": 17,
+      "slot": "furniture",
+      "style": 0,
+      "swap": 1
+    },
+    {
+      "id": "lobby.furniture-00-2",
+      "name": "furniture-00-2",
+      "palette": 34,
+      "slot": "furniture",
+      "style": 0,
+      "swap": 2
+    },
+    {
+      "id": "lobby.furniture-00-3",
+      "name": "furniture-00-3",
+      "palette": 51,
+      "slot": "furniture",
+      "style": 0,
+      "swap": 3
+    },
+    {
+      "id": "lobby.furniture-01-0",
+      "name": "furniture-01-0",
+      "palette": 12,
+      "slot": "furniture",
+      "style": 1,
+      "swap": 0
+    },
+    {
+      "id": "lobby.furniture-01-1",
+      "name": "furniture-01-1",
+      "palette": 29,
+      "slot": "furniture",
+      "style": 1,
+      "swap": 1
+    },
+    {
+      "id": "lobby.furniture-01-2",
+      "name": "furniture-01-2",
+      "palette": 46,
+      "slot": "furniture",
+      "style": 1,
+      "swap": 2
+    },
+    {
+      "id": "lobby.furniture-01-3",
+      "name": "furniture-01-3",
+      "palette": 63,
+      "slot": "furniture",
+      "style": 1,
+      "swap": 3
+    },
+    {
+      "id": "lobby.furniture-02-0",
+      "name": "furniture-02-0",
+      "palette": 24,
+      "slot": "furniture",
+      "style": 2,
+      "swap": 0
+    },
+    {
+      "id": "lobby.furniture-02-1",
+      "name": "furniture-02-1",
+      "palette": 41,
+      "slot": "furniture",
+      "style": 2,
+      "swap": 1
+    },
+    {
+      "id": "lobby.furniture-02-2",
+      "name": "furniture-02-2",
+      "palette": 58,
+      "slot": "furniture",
+      "style": 2,
+      "swap": 2
+    },
+    {
+      "id": "lobby.furniture-02-3",
+      "name": "furniture-02-3",
+      "palette": 11,
+      "slot": "furniture",
+      "style": 2,
+      "swap": 3
+    },
+    {
+      "id": "lobby.furniture-03-0",
+      "name": "furniture-03-0",
+      "palette": 36,
+      "slot": "furniture",
+      "style": 3,
+      "swap": 0
+    },
+    {
+      "id": "lobby.furniture-03-1",
+      "name": "furniture-03-1",
+      "palette": 53,
+      "slot": "furniture",
+      "style": 3,
+      "swap": 1
+    },
+    {
+      "id": "lobby.furniture-03-2",
+      "name": "furniture-03-2",
+      "palette": 6,
+      "slot": "furniture",
+      "style": 3,
+      "swap": 2
+    },
+    {
+      "id": "lobby.furniture-03-3",
+      "name": "furniture-03-3",
+      "palette": 23,
+      "slot": "furniture",
+      "style": 3,
+      "swap": 3
     }
   ]
 }

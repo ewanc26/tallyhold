@@ -3,7 +3,7 @@
   "columns": 8,
   "frameHeight": 48,
   "frameWidth": 96,
-  "layers": [{"file": "layers/lobby/background.png", "frames": 16, "slot": "background"}, {"file": "layers/lobby/floor.png", "frames": 16, "slot": "floor"}, {"file": "layers/lobby/shaft.png", "frames": 8, "slot": "shaft"}, {"file": "layers/lobby/car.png", "frames": 10, "slot": "car"}],
+  "layers": [{"file": "layers/lobby/background.png", "frames": 16, "slot": "background"}, {"file": "layers/lobby/floor.png", "frames": 16, "slot": "floor"}, {"file": "layers/lobby/furniture.png", "frames": 16, "slot": "furniture"}, {"file": "layers/lobby/shaft.png", "frames": 8, "slot": "shaft"}, {"file": "layers/lobby/car.png", "frames": 10, "slot": "car"}],
   "schemaVersion": 1,
   "template": "lobby",
   "frames": [
@@ -56,6 +56,22 @@
     {"id": "lobby.floor-03-0", "name": "floor-03-0", "palette": 36, "slot": "floor", "style": 3, "swap": 0, "x": 576, "y": 240},
     {"id": "lobby.floor-03-1", "name": "floor-03-1", "palette": 53, "slot": "floor", "style": 3, "swap": 1, "x": 672, "y": 240},
     {"id": "lobby.floor-03-2", "name": "floor-03-2", "palette": 6, "slot": "floor", "style": 3, "swap": 2, "x": 0, "y": 288},
-    {"id": "lobby.floor-03-3", "name": "floor-03-3", "palette": 23, "slot": "floor", "style": 3, "swap": 3, "x": 96, "y": 288}
+    {"id": "lobby.floor-03-3", "name": "floor-03-3", "palette": 23, "slot": "floor", "style": 3, "swap": 3, "x": 96, "y": 288},
+    {"id": "lobby.furniture-00-0", "name": "furniture-00-0", "palette": 0, "slot": "furniture", "style": 0, "swap": 0, "x": 192, "y": 288},
+    {"id": "lobby.furniture-00-1", "name": "furniture-00-1", "palette": 17, "slot": "furniture", "style": 0, "swap": 1, "x": 288, "y": 288},
+    {"id": "lobby.furniture-00-2", "name": "furniture-00-2", "palette": 34, "slot": "furniture", "style": 0, "swap": 2, "x": 384, "y": 288},
+    {"id": "lobby.furniture-00-3", "name": "furniture-00-3", "palette": 51, "slot": "furniture", "style": 0, "swap": 3, "x": 480, "y": 288},
+    {"id": "lobby.furniture-01-0", "name": "furniture-01-0", "palette": 12, "slot": "furniture", "style": 1, "swap": 0, "x": 576, "y": 288},
+    {"id": "lobby.furniture-01-1", "name": "furniture-01-1", "palette": 29, "slot": "furniture", "style": 1, "swap": 1, "x": 672, "y": 288},
+    {"id": "lobby.furniture-01-2", "name": "furniture-01-2", "palette": 46, "slot": "furniture", "style": 1, "swap": 2, "x": 0, "y": 336},
+    {"id": "lobby.furniture-01-3", "name": "furniture-01-3", "palette": 63, "slot": "furniture", "style": 1, "swap": 3, "x": 96, "y": 336},
+    {"id": "lobby.furniture-02-0", "name": "furniture-02-0", "palette": 24, "slot": "furniture", "style": 2, "swap": 0, "x": 192, "y": 336},
+    {"id": "lobby.furniture-02-1", "name": "furniture-02-1", "palette": 41, "slot": "furniture", "style": 2, "swap": 1, "x": 288, "y": 336},
+    {"id": "lobby.furniture-02-2", "name": "furniture-02-2", "palette": 58, "slot": "furniture", "style": 2, "swap": 2, "x": 384, "y": 336},
+    {"id": "lobby.furniture-02-3", "name": "furniture-02-3", "palette": 11, "slot": "furniture", "style": 2, "swap": 3, "x": 480, "y": 336},
+    {"id": "lobby.furniture-03-0", "name": "furniture-03-0", "palette": 36, "slot": "furniture", "style": 3, "swap": 0, "x": 576, "y": 336},
+    {"id": "lobby.furniture-03-1", "name": "furniture-03-1", "palette": 53, "slot": "furniture", "style": 3, "swap": 1, "x": 672, "y": 336},
+    {"id": "lobby.furniture-03-2", "name": "furniture-03-2", "palette": 6, "slot": "furniture", "style": 3, "swap": 2, "x": 0, "y": 384},
+    {"id": "lobby.furniture-03-3", "name": "furniture-03-3", "palette": 23, "slot": "furniture", "style": 3, "swap": 3, "x": 96, "y": 384}
   ]
 }
