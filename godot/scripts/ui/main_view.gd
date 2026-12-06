@@ -360,14 +360,9 @@ func _on_restock_pressed() -> void:
 	_show_result("Restock shop (floor %d)" % int(target["id"]), _core.RestockShop(int(target["id"])))
 
 
-## Staffs the first office with an open post. The command checks the rest.
+## Lets the hive choose an office with an open post and the resident to fill it. The command checks the rest.
 func _on_staff_pressed() -> void:
-	var snapshot: Dictionary = _core.Snapshot()
-	var target := FloorActions.pick(snapshot, "office", false)
-	if target.is_empty():
-		_message.text = "Staff office: no office with an open post"
-		return
-	_show_result("Staff office (floor %d)" % int(target["id"]), _core.StaffOffice(int(target["id"])))
+	_show_result("Staff office", _core.StaffOffice())
 
 
 func _select_prev_build_kind() -> void:

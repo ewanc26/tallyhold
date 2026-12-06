@@ -3,6 +3,7 @@ using Tallyhold.Sim.Core.Debugging;
 using Tallyhold.Sim.Core.Economy;
 using Tallyhold.Sim.Core.Persistence;
 using Tallyhold.Sim.Core.Rules;
+using Tallyhold.Sim.Core.Simulation;
 using Xunit;
 using CoreSim = Tallyhold.Sim.Core.Simulation.Simulation;
 
@@ -99,6 +100,23 @@ public class ReplayTests
         var mismatch = Replay.Run(ReplayJson(expected), null, b, r);
         Assert.False(mismatch.Match);
         Assert.Equal(0, mismatch.FirstDivergenceDay);
+    }
+
+    [Fact]
+    public void A_staff_office_command_can_omit_the_floor_for_the_hive_choice()
+    {
+        var (b, r) = Data();
+        string replay = "{\"schemaVersion\":1,\"seed\":\"42\",\"commands\":[" +
+            "{\"type\":\"place_floor\",\"kind\":\"home\"}," +
+            "{\"type\":\"place_floor\",\"kind\":\"office\"}," +
+            "{\"type\":\"staff_office\"}]}";
+
+        var result = Replay.Run(replay, null, b, r);
+
+        Assert.True(result.Accepted, result.Detail);
+        Assert.Equal(3, result.Commands.Count);
+        Assert.False(result.Commands[2].Accepted);
+        Assert.Equal(ReasonCodes.NoUnemployedResidents, result.Commands[2].Reason);
     }
 
     [Fact]
