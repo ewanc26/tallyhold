@@ -44,6 +44,12 @@ func _initialize() -> void:
 	await _settle()
 	await _capture(out_dir, "main_menu")
 
+	_press("main_menu_credits_button")
+	await _settle()
+	await _capture(out_dir, "credits")
+	_press("credits_close_button")
+	await _settle()
+
 	_press("main_menu_load_button")
 	await _settle()
 	await _capture(out_dir, "save_slots")

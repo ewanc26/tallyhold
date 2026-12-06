@@ -69,6 +69,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_cancel"):
 			_menus.close_slots()
 		return
+	if _menus != null and _menus.credits_open():
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("open_settings"):
+			_menus.close_credits()
+		return
 	if _menus != null and _menus.main_menu_open():
 		if event.is_action_pressed("open_settings"):
 			_open_settings(_menus.main_menu_button(&"settings"))
