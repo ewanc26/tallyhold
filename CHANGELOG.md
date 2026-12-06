@@ -9,6 +9,8 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- A main menu opens on launch with Continue (enabled when a save exists), New tower, Settings, Controls and Quit. Escape or the sidebar Pause button opens a pause menu with Resume, Save game, Load game, Settings, Controls and Main menu. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
+- The interface uses generated nine-slice pixel-art panels, buttons and focus rings, plus a 320×180 rooftop backdrop, exported from `tools/asset_export/ui_art.py`. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - A Settings panel groups the sound-effect mute and volume controls. The header's Settings button or Start / O opens and closes it, and both settings persist between launches in `user://settings.cfg`. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - A Reset to defaults button in Settings restores full volume and unmutes effects. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - The game window's size, maximized state and fullscreen mode are saved in `user://settings.cfg` when it closes and restored on the next launch. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
