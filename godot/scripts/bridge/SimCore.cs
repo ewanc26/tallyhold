@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Godot;
 using GArray = Godot.Collections.Array;
 using GDict = Godot.Collections.Dictionary;
@@ -63,8 +64,17 @@ public partial class SimCore : Node
 
     public GDict Snapshot() => SnapshotToDict(Sim().Snapshot());
 
-    /// <summary>Writes the current game to path (a res:// or user:// path, or a plain file path). Returns {accepted, reason}.</summary>
-    public GDict SaveGame(string path) => ToDict(SaveStore.Write(GlobalPath(path), Sim()));
+    /// <summary>
+    /// Writes the current game to path (a res:// or user:// path, or a plain file path). Returns {accepted, reason}.
+    /// A debug build tags every save it writes as edited, and the tag stays through later saves (brief 7.5).
+    /// </summary>
+    public GDict SaveGame(string path)
+    {
+#if TALLYHOLD_DEBUG
+        Sim().State.Edited = true;
+#endif
+        return ToDict(SaveStore.Write(GlobalPath(path), Sim()));
+    }
 
     /// <summary>
     /// Replaces the current game with the save at path, falling back to its backup. Returns {accepted, reason,
@@ -141,6 +151,8 @@ public partial class SimCore : Node
         {
             ["schema_version"] = 1,
             ["day"] = snapshot.Day,
+            ["coins"] = snapshot.Coins,
+            ["edited"] = sim.State.Edited,
             ["state_hash"] = snapshot.StateHash,
             ["elevator"] = new GDict
             {
@@ -156,6 +168,42 @@ public partial class SimCore : Node
             ["days"] = days,
             ["hive"] = new GDict { ["hidden_weights"] = hidden, ["output_weights"] = output },
         };
+    }
+
+    /// <summary>
+    /// Applies a typed edit patch to the save at path, writes it with a fresh hash and the edited tag, and
+    /// replaces the current game with it. The save must already exist; the overlay saves the live game first.
+    /// Returns {accepted, reason, detail, edited}. Compiled out of release builds.
+    /// </summary>
+    public GDict DebugSaveEdit(string patchJson, string path)
+    {
+        string full = GlobalPath(path);
+        string saveText;
+        try
+        {
+            saveText = File.ReadAllText(full);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return new GDict { ["accepted"] = false, ["reason"] = "io_error", ["detail"] = e.Message, ["edited"] = false };
+        }
+
+        var (balance, rules) = ContentLoader.Load(DataDirectory());
+        var edit = SaveEditor.Apply(saveText, patchJson, balance, rules, validate: true);
+        if (!edit.Accepted)
+            return new GDict { ["accepted"] = false, ["reason"] = edit.Reason, ["detail"] = edit.Detail, ["edited"] = false };
+
+        var write = SaveStore.WriteText(full, edit.Json!);
+        if (!write.Accepted)
+            return new GDict { ["accepted"] = false, ["reason"] = write.Reason, ["detail"] = string.Empty, ["edited"] = false };
+
+        var loaded = SaveReader.Read(edit.Json!, balance, rules);
+        if (!loaded.Accepted)
+            return new GDict { ["accepted"] = false, ["reason"] = loaded.Reason, ["detail"] = loaded.Detail, ["edited"] = false };
+
+        _sim = loaded.Game;
+        _debugDays.Clear();
+        return new GDict { ["accepted"] = true, ["reason"] = "ok", ["detail"] = string.Empty, ["edited"] = true };
     }
 
     private static GDict DebugDay(DayReport r, TowerSnapshot s)
