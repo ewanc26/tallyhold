@@ -47,7 +47,7 @@ func _init(core: Node) -> void:
 	_panel.anchor_bottom = 1.0
 	_panel.offset_left = -520.0
 	_panel.offset_right = -12.0
-	_panel.offset_top = 28.0
+	_panel.offset_top = 56.0
 	_panel.offset_bottom = -12.0
 	_panel.visible = false
 	add_child(_panel)
@@ -66,6 +66,7 @@ func _init(core: Node) -> void:
 	var edits := GridContainer.new()
 	edits.name = "debug_edit_buttons"
 	edits.columns = 2
+	edits.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	edits.add_theme_constant_override("h_separation", 6)
 	edits.add_theme_constant_override("v_separation", 4)
 	column.add_child(edits)
@@ -79,6 +80,7 @@ func _init(core: Node) -> void:
 	_edit_status.name = "debug_edit_status_label"
 	_edit_status.text = "Edits write %s and tag it edited." % EDIT_SAVE
 	_edit_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_edit_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_edit_status.custom_minimum_size.y = 28
 	_edit_status.add_theme_font_size_override("font_size", 11)
 	column.add_child(_edit_status)
@@ -199,6 +201,7 @@ func _add_edit_button(parent: Control, node_name: String, label: String, action:
 	button.name = node_name
 	button.text = label
 	button.add_theme_font_size_override("font_size", 11)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.focus_mode = Control.FOCUS_ALL
 	button.pressed.connect(action)
 	parent.add_child(button)
@@ -244,12 +247,18 @@ func _format(data: Dictionary) -> String:
 			int(office.get("filled", 0)), int(office.get("jobs", 0))])
 
 	lines.append("Day hashes")
-	for entry in data.get("day_hashes", []):
+	var day_hashes: Array = data.get("day_hashes", [])
+	if day_hashes.is_empty():
+		lines.append("  none")
+	for entry in day_hashes:
 		var day_hash: Dictionary = entry
 		lines.append("  day %d  %s" % [int(day_hash.get("day", 0)), String(day_hash.get("hash", ""))])
 
 	lines.append("Rule firings and events")
-	for entry in data.get("days", []):
+	var days: Array = data.get("days", [])
+	if days.is_empty():
+		lines.append("  none")
+	for entry in days:
 		var day: Dictionary = entry
 		for firing in day.get("rule_firings", []):
 			lines.append("  %s" % String(firing))
