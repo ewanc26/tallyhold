@@ -60,7 +60,7 @@ func _init(sfx: SfxPlayer) -> void:
 	title.name = "credits_title"
 	title.text = "Credits and support"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 30)
+	UiText.track(title, 30)
 	box.add_child(title)
 
 	var version_line := _line("Version %s  -  %s" % [_version(), _build_type()], 13, MUTED)
@@ -99,7 +99,7 @@ func _init(sfx: SfxPlayer) -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size = Vector2(0, 20)
 	_status.add_theme_color_override("font_color", MUTED)
-	_status.add_theme_font_size_override("font_size", 13)
+	UiText.track(_status, 13)
 	box.add_child(_status)
 
 	var rows: Array = []
@@ -156,7 +156,7 @@ func _line(text: String, font_size: int, color: Color = Color(1, 1, 1, 1)) -> La
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", font_size)
+	UiText.track(label, font_size)
 	if color != Color(1, 1, 1, 1):
 		label.add_theme_color_override("font_color", color)
 	return label

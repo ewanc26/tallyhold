@@ -61,7 +61,7 @@ func _init(sfx: SfxPlayer, bindings: InputBindings) -> void:
 
 	var title := Label.new()
 	title.text = "Controls"
-	title.add_theme_font_size_override("font_size", 22)
+	UiText.track(title, 22)
 	box.add_child(title)
 
 	var hint := Label.new()

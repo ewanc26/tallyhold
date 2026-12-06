@@ -21,7 +21,7 @@ static func build(floor_data: Dictionary, residents: Array) -> PanelContainer:
 	var box := panel.get_node("Margin/Box") as VBoxContainer
 
 	var title := box.get_node("Title") as Label
-	title.add_theme_font_size_override("font_size", 18)
+	UiText.track(title, 18)
 	title.text = "Floor %d: %s  (%d / %d)" % [
 		floor_id, _display_name(kind), int(floor_data.get("occupants", 0)), int(floor_data.get("capacity", 0))]
 

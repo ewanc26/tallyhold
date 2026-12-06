@@ -66,13 +66,13 @@ func _init(sfx: SfxPlayer, slots: SaveSlots, options: UiOptions) -> void:
 	_title = Label.new()
 	_title.name = "save_slots_title"
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.add_theme_font_size_override("font_size", 30)
+	UiText.track(_title, 30)
 	box.add_child(_title)
 
 	_subtitle = Label.new()
 	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_subtitle.add_theme_color_override("font_color", Color(0.64, 0.663, 0.71, 1))
-	_subtitle.add_theme_font_size_override("font_size", 13)
+	UiText.track(_subtitle, 13)
 	box.add_child(_subtitle)
 
 	var spacer := Control.new()
@@ -108,7 +108,7 @@ func _init(sfx: SfxPlayer, slots: SaveSlots, options: UiOptions) -> void:
 	_confirm_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_confirm_text.add_theme_color_override("font_color", Color(0.64, 0.663, 0.71, 1))
-	_confirm_text.add_theme_font_size_override("font_size", 13)
+	UiText.track(_confirm_text, 13)
 	_confirm.add_child(_confirm_text)
 
 	_confirm_button = _make_action("save_slots_confirm_button", "Overwrite")
@@ -136,7 +136,7 @@ func _init(sfx: SfxPlayer, slots: SaveSlots, options: UiOptions) -> void:
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.custom_minimum_size = Vector2(0, 20)
 	_status.add_theme_color_override("font_color", Color(0.64, 0.663, 0.71, 1))
-	_status.add_theme_font_size_override("font_size", 13)
+	UiText.track(_status, 13)
 	box.add_child(_status)
 
 
