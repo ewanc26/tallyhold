@@ -62,8 +62,12 @@ public static class SaveReader
                 "only schemaVersion " + SaveFormat.LegacyVersion + " to " + SaveFormat.Version + " can be read");
 
         // A version 1 save has no hive. It gets the initial weights, which are the same for every load.
+        // Versions 2 and 3 have only the leave head; their shop and job heads start at zero.
         bool legacy = version == SaveFormat.LegacyVersion;
-        var hive = legacy ? HiveNetwork.Initial(balance.RequireHive()) : ReadHive(root, balance.RequireHive());
+        bool choiceless = version < 4;
+        var hive = legacy
+            ? HiveNetwork.Initial(balance.RequireHive())
+            : ReadHive(root, balance.RequireHive(), choiceless);
 
         var state = new TowerState(
             DeterministicRng.FromState(ParseRng(root)),
@@ -86,7 +90,9 @@ public static class SaveReader
         string stored = Str(root, "stateHash");
         if (checkHash)
         {
-            string actual = legacy ? TowerHash.OfLegacy(state) : TowerHash.Of(state);
+            string actual = legacy
+                ? TowerHash.OfLegacy(state)
+                : choiceless ? TowerHash.OfV3(state) : TowerHash.Of(state);
             if (stored != actual)
                 throw new SaveInvalidException(SaveFormat.Reasons.HashMismatch,
                     $"stored hash {stored} does not match the state {actual}");
@@ -159,15 +165,22 @@ public static class SaveReader
         }
     }
 
-    /// <summary>Reads the hive weights of a version 2 or 3 save. Each list must match the data's shape, and each weight must be in range.</summary>
-    private static HiveNetwork ReadHive(JsonElement root, HiveSpec spec)
+    /// <summary>
+    /// Reads the hive weights of a version 2 or later save. Each list must match the data's shape, and each weight
+    /// must be in range. A version 2 or 3 save has only the leave output; the choice heads start at zero.
+    /// </summary>
+    private static HiveNetwork ReadHive(JsonElement root, HiveSpec spec, bool choiceless)
     {
         if (!root.TryGetProperty("hive", out var hive) || hive.ValueKind != JsonValueKind.Object)
             throw Invalid("'hive' must be an object");
 
         int[] hidden = Weights(hive, "hiddenWeights", spec.HiddenSize * HiveNetwork.InputCount, spec.WeightLimit);
         int[] output = Weights(hive, "outputWeights", spec.HiddenSize + 1, spec.WeightLimit);
-        return new HiveNetwork(spec, hidden, output);
+        if (choiceless) return new HiveNetwork(spec, hidden, output);
+
+        int[] shop = Weights(hive, "shopWeights", spec.HiddenSize + 1, spec.WeightLimit);
+        int[] job = Weights(hive, "jobWeights", spec.HiddenSize + 1, spec.WeightLimit);
+        return new HiveNetwork(spec, hidden, output, shop, job);
     }
 
     private static int[] Weights(JsonElement hive, string name, int count, int limit)

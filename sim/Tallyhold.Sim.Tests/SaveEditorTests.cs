@@ -103,6 +103,20 @@ public class SaveEditorTests
     }
 
     [Fact]
+    public void The_shop_and_job_heads_can_be_edited()
+    {
+        var (b, r) = Data();
+        var edit = SaveEditor.Apply(Save(b, r),
+            "{\"schemaVersion\":1,\"hive\":{\"shopWeights\":[1,2,3,4,5]," +
+            "\"jobWeights\":[6,7,8,9,10]}}", b, r, validate: true);
+
+        Assert.True(edit.Accepted, edit.Detail);
+        var loaded = Load(edit.Json!, b, r);
+        Assert.Equal(new[] { 1, 2, 3, 4, 5 }, loaded.State.Hive.ShopWeights);
+        Assert.Equal(new[] { 6, 7, 8, 9, 10 }, loaded.State.Hive.JobWeights);
+    }
+
+    [Fact]
     public void An_unsafe_edit_skips_the_state_checks_and_is_not_loadable()
     {
         var (b, r) = Data();

@@ -297,6 +297,10 @@ func _format(data: Dictionary) -> String:
 	lines.append_array(_weight_lines(hive.get("hidden_weights", [])))
 	lines.append("Hive output weights (%d)" % (hive.get("output_weights", []) as Array).size())
 	lines.append_array(_weight_lines(hive.get("output_weights", [])))
+	lines.append("Hive shop weights (%d)" % (hive.get("shop_weights", []) as Array).size())
+	lines.append_array(_weight_lines(hive.get("shop_weights", [])))
+	lines.append("Hive job weights (%d)" % (hive.get("job_weights", []) as Array).size())
+	lines.append_array(_weight_lines(hive.get("job_weights", [])))
 	return "\n".join(lines)
 
 

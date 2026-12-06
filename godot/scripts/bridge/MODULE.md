@@ -9,7 +9,7 @@
 - Each floor in a snapshot has `id`, `kind`, `capacity`, `occupants`, `stock`, `demand`, `jobs` and `filled`. The last four are 0 where they do not apply.
 - - Each resident has `id`, `home_floor_id`, `satisfaction` and `job_floor_id` (-1 while unemployed).
 - Signal `DayResolved(payload)`, emitted once per `EndDay`. C# signal names stay PascalCase when read from GDScript. `payload` has `day`, `report` and `snapshot`; `report` also carries the day's `events`.
-- `Diagnostics()` returns the debug overlay's dictionary: the day, coins, `edited` tag and state hash, every resolved day's hash and report, residents with slot indices, shops, offices, elevator, and hive weights. It exists only in builds that define `TALLYHOLD_DEBUG` (Debug and ExportDebug), so a release export has no diagnostics code.
+- `Diagnostics()` returns the debug overlay's dictionary: the day, coins, `edited` tag and state hash, every resolved day's hash and report, residents with slot indices, shops, offices, elevator, and the hive's hidden, leave, shop and job weights. It exists only in builds that define `TALLYHOLD_DEBUG` (Debug and ExportDebug), so a release export has no diagnostics code.
 - `DebugSaveEdit(patchJson, path)` applies a typed `SaveEditor` patch to an existing save, writes it with a fresh hash and the `edited` tag, and replaces the current game. Returns `{accepted, reason, detail, edited}`. It is inside the `TALLYHOLD_DEBUG` block.
 
 **Dependencies.** `Tallyhold.Sim.Core` and Godot. No game logic belongs here.

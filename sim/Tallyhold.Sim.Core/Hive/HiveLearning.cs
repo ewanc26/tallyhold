@@ -5,7 +5,8 @@ namespace Tallyhold.Sim.Core.Hive;
 /// <summary>
 /// Learning for the hive (brief 6.9), run once a day after satisfaction is updated. The reward says whether the day
 /// went well. Each decision is nudged toward that outcome: a positive reward reinforces the choice that was made,
-/// and a negative one reverses it. Every step is an integer, and nothing uses floating point.
+/// and a negative one reverses it. A leave decision reinforces leaving, or staying when the hive chose to stay.
+/// Every step is an integer, and nothing uses floating point.
 /// </summary>
 public static class HiveLearning
 {
@@ -22,6 +23,7 @@ public static class HiveLearning
     /// <summary>
     /// Applies one day's learning. Decisions are visited in the order they were made. Within each, the hidden layer
     /// is updated first, then the output layer, so the output weights used are the ones that produced the decision.
+    /// Shop and job choices reinforce the chosen option; leave uses its binary outcome.
     /// </summary>
     public static void Apply(HiveNetwork net, IReadOnlyList<HiveDecision> decisions, int reward)
     {
@@ -36,13 +38,17 @@ public static class HiveLearning
         foreach (var d in decisions)
         {
             // A leave decision is pushed up on a positive reward and down on a negative one. A stay is the reverse.
-            int push = direction * (d.Leave ? 1 : -1);
+            // A shop or job choice is always the chosen option, so a positive reward reinforces it.
+            int push = d.Choice == HiveChoice.Leave
+                ? direction * (d.Leave ? 1 : -1)
+                : direction;
+            var output = net.WeightsFor(d.Choice);
 
             for (int h = 0; h < net.HiddenSize; h++)
             {
                 // A unit clamped at either end passes no gradient, and neither does a unit with no output weight.
                 if (d.Hidden[h] <= Scale.Min || d.Hidden[h] >= Scale.Max) continue;
-                int outSign = Math.Sign(net.OutputWeights[h]);
+                int outSign = Math.Sign(output[h]);
                 if (outSign == 0) continue;
 
                 for (int i = 0; i < HiveNetwork.InputCount; i++)
@@ -55,9 +61,9 @@ public static class HiveLearning
 
             for (int h = 0; h < net.HiddenSize; h++)
             {
-                if (d.Hidden[h] > Scale.Min) net.AdjustOutput(h, push * step);
+                if (d.Hidden[h] > Scale.Min) net.AdjustOutput(d.Choice, h, push * step);
             }
-            net.AdjustOutput(net.HiddenSize, push * step);
+            net.AdjustOutput(d.Choice, net.HiddenSize, push * step);
         }
     }
 }

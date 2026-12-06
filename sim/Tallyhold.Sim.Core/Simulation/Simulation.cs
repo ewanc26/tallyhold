@@ -1,6 +1,7 @@
 using Tallyhold.Sim.Core.Economy;
 using Tallyhold.Sim.Core.Events;
 using Tallyhold.Sim.Core.Floors;
+using Tallyhold.Sim.Core.Hive;
 using Tallyhold.Sim.Core.Rules;
 using Tallyhold.Sim.Core.Time;
 using Tallyhold.Sim.Core.Tower;
@@ -69,7 +70,7 @@ public sealed class Simulation
         return CommandResult.Ok();
     }
 
-    /// <summary>Gives an unemployed resident a post at an office with an open job.</summary>
+    /// <summary>Gives an office post to the unemployed resident the hive scores highest for the job.</summary>
     public CommandResult StaffOffice(int floorId)
     {
         var floor = State.Floors.FirstOrDefault(f => f.Id == floorId);
@@ -77,7 +78,7 @@ public sealed class Simulation
         if (!floor.IsOffice) return CommandResult.Reject(ReasonCodes.NotAnOffice);
         if (OfficeDay.Filled(State, floor) >= floor.Jobs) return CommandResult.Reject(ReasonCodes.NoOpenJobs);
 
-        var resident = State.Residents.FirstOrDefault(r => !r.IsEmployed);
+        var resident = HiveChoices.BestUnemployed(State, _balance);
         if (resident is null) return CommandResult.Reject(ReasonCodes.NoUnemployedResidents);
 
         resident.JobFloorId = floor.Id;

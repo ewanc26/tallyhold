@@ -146,6 +146,10 @@ public partial class SimCore : Node
         foreach (int weight in sim.State.Hive.HiddenWeights) hidden.Add(weight);
         var output = new GArray();
         foreach (int weight in sim.State.Hive.OutputWeights) output.Add(weight);
+        var shopWeights = new GArray();
+        foreach (int weight in sim.State.Hive.ShopWeights) shopWeights.Add(weight);
+        var jobWeights = new GArray();
+        foreach (int weight in sim.State.Hive.JobWeights) jobWeights.Add(weight);
 
         return new GDict
         {
@@ -166,7 +170,13 @@ public partial class SimCore : Node
             ["offices"] = offices,
             ["day_hashes"] = dayHashes,
             ["days"] = days,
-            ["hive"] = new GDict { ["hidden_weights"] = hidden, ["output_weights"] = output },
+            ["hive"] = new GDict
+            {
+                ["hidden_weights"] = hidden,
+                ["output_weights"] = output,
+                ["shop_weights"] = shopWeights,
+                ["job_weights"] = jobWeights,
+            },
         };
     }
 
