@@ -10,8 +10,10 @@ const SFX_INDEX := "res://assets/sfx/index.json"
 
 var _header: Label
 var _message: Label
-var _lobby: LobbyPanel
-var _floors: HBoxContainer
+var _shaft: TowerShaft
+var _tower_scroll: ScrollContainer
+var _floors: VBoxContainer
+var _last_floor_count := 0
 var _default_focus: Button
 var _sfx: SfxPlayer
 var _buttons: Array[Button] = []
@@ -50,15 +52,38 @@ func _build_ui() -> void:
 	_header.add_theme_font_size_override("font_size", 28)
 	column.add_child(_header)
 
-	_lobby = LobbyPanel.new()
-	column.add_child(_lobby)
+	# The tower occupies the left: one shaft column, floors stacked upward, lobby below floor 1.
+	# Controls sit in a sidebar so the tower gets the full height of the window.
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(body)
 
-	_floors = HBoxContainer.new()
-	_floors.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(_floors)
+	_tower_scroll = ScrollContainer.new()
+	_tower_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tower_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tower_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_tower_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	body.add_child(_tower_scroll)
 
-	var buttons := HBoxContainer.new()
-	column.add_child(buttons)
+	var tower := HBoxContainer.new()
+	tower.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tower.add_theme_constant_override("separation", 4)
+	_tower_scroll.add_child(tower)
+
+	_shaft = TowerShaft.new()
+	tower.add_child(_shaft)
+
+	_floors = VBoxContainer.new()
+	_floors.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Floors touch, so the room borders read as floor slabs.
+	_floors.add_theme_constant_override("separation", 0)
+	tower.add_child(_floors)
+
+	var sidebar := VBoxContainer.new()
+	sidebar.custom_minimum_size = Vector2(300, 0)
+	sidebar.add_theme_constant_override("separation", 4)
+	body.add_child(sidebar)
+
 	var end_day := _make_button("End day  [%s]" % InputDefaults.hint(&"end_day"), "end_day_button",
 		func(): _core.EndDay())
 	var build := _make_button("Build home  [%s]" % InputDefaults.hint(&"place_home"), "place_home_button",
@@ -71,34 +96,25 @@ func _build_ui() -> void:
 		func(): _show_result("Build cafe", _core.PlaceFloor("cafe"), &"build"))
 	var upgrade := _make_button("Upgrade elevator  [%s]" % InputDefaults.hint(&"upgrade_elevator"),
 		"upgrade_elevator_button", func(): _show_result("Upgrade elevator", _core.UpgradeElevator()))
-	for b in [end_day, build, park, office, cafe, upgrade]:
-		buttons.add_child(b)
-
-	var build_picker := HBoxContainer.new()
-	column.add_child(build_picker)
 	var prev_kind := _make_button("< Kind", "prev_build_kind_button", _select_prev_build_kind)
 	_build_selected_button = _make_button("Build selected: %s" % _selected_build_kind(), "build_selected_button", _on_build_selected_pressed)
 	var next_kind := _make_button("Kind >", "next_build_kind_button", _select_next_build_kind)
-	build_picker.add_child(prev_kind)
-	build_picker.add_child(_build_selected_button)
-	build_picker.add_child(next_kind)
-
-	var manage := HBoxContainer.new()
-	column.add_child(manage)
 	var restock := _make_button("Restock shop", "restock_shop_button", _on_restock_pressed)
 	var staff := _make_button("Staff office", "staff_office_button", _on_staff_pressed)
-	manage.add_child(restock)
-	manage.add_child(staff)
-	var persistence := HBoxContainer.new()
-	column.add_child(persistence)
 	var save := _make_button("Save game", "save_game_button",
 		func(): _show_result("Save game", _core.SaveGame(SAVE_PATH), &"save"))
 	var load_button := _make_button("Load game", "load_game_button", _on_load_pressed)
-	persistence.add_child(save)
-	persistence.add_child(load_button)
-	FocusGrid.link_rows([[end_day, build, park, office, cafe, upgrade], [prev_kind, _build_selected_button, next_kind], [restock, staff], [save, load_button]])
+
+	var controls: Array[Button] = [end_day, build, park, office, cafe, upgrade, prev_kind,
+		_build_selected_button, next_kind, restock, staff, save, load_button]
+	var rows: Array = []
+	for b in controls:
+		sidebar.add_child(b)
+		rows.append([b])
+	FocusGrid.link_rows(rows)
 
 	_message = Label.new()
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_message)
 
 	# Controller-only play: focus the first action so the d-pad and A reach the menu.
@@ -113,7 +129,8 @@ func _make_button(text: String, node_name: String, on_press: Callable) -> Button
 	var b := Button.new()
 	b.name = node_name
 	b.text = text
-	b.custom_minimum_size = Vector2(240, 48)
+	b.custom_minimum_size = Vector2(0, 40)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(_sfx.play.bind(&"ui_accept"))
 	b.pressed.connect(on_press)
 	_buttons.append(b)
@@ -122,6 +139,8 @@ func _make_button(text: String, node_name: String, on_press: Callable) -> Button
 
 func _on_day_resolved(payload: Dictionary) -> void:
 	var report: Dictionary = payload["report"]
+	# The last command's feedback belongs to the day it was issued; a new day starts clean.
+	_message.text = ""
 	_sfx.play(&"day_end")
 	if int(report["income"]) > 0:
 		_sfx.play(&"coin")
@@ -130,21 +149,38 @@ func _on_day_resolved(payload: Dictionary) -> void:
 	print("[Tallyhold] day resolved: day=%d trips=%d arrivals=%d income=%d" % [
 		payload["day"], report["elevator_trips"], report["arrivals"], report["income"]])
 	_refresh(payload["snapshot"])
-	_lobby.run_day(int(report["elevator_trips"]))
+	_shaft.run_day(int(report["elevator_trips"]))
 
 
 func _refresh(snapshot: Dictionary) -> void:
 	_header.text = "Tallyhold  -  Day %d  -  Coins %d  -  Elevator speed %d" % [
 		snapshot["day"], snapshot["coins"], snapshot["elevator_speed"]]
-	_lobby.set_speed(int(snapshot["elevator_speed"]))
+	_shaft.set_speed(int(snapshot["elevator_speed"]))
 
 	var previous: Control = get_viewport().gui_get_focus_owner()
+	var previous_scroll := _tower_scroll.scroll_vertical
 	# Detach before freeing, so the old panels are gone from the tree at once.
 	for child in _floors.get_children():
 		_floors.remove_child(child)
 		child.queue_free()
-	for floor_data in snapshot.get("floors", []):
-		_floors.add_child(FloorPanel.build(floor_data, snapshot.get("residents", [])))
+
+	var floors: Array = snapshot.get("floors", [])
+	var floors_changed := floors.size() != _last_floor_count
+	_last_floor_count = floors.size()
+	for i in range(floors.size() - 1, -1, -1):
+		var floor_data: Variant = floors[i]
+		if typeof(floor_data) != TYPE_DICTIONARY:
+			continue
+		var panel := FloorPanel.build(floor_data, snapshot.get("residents", []))
+		panel.custom_minimum_size.y = 144
+		_floors.add_child(panel)
+
+	# The lobby sits under floor 1 at the bottom of the tower.
+	_floors.add_child(LobbyRoom.new())
+
+
+	# A new floor lands above the old ones, so reveal the top. A rebuild for the same tower keeps its place.
+	_tower_scroll.scroll_vertical = 0 if floors_changed else previous_scroll
 	_restore_focus(previous)
 
 
@@ -291,5 +327,8 @@ func _show_result(label: String, result: Dictionary, on_accept: StringName = &""
 	_message.text = "%s: %s (%s)" % [label, "accepted" if result["accepted"] else "rejected", result["reason"]]
 	if not result["accepted"]:
 		_sfx.play(&"ui_error")
-	elif on_accept != &"":
-		_sfx.play(on_accept)
+	else:
+		# Commands change the snapshot (coins, floors, stock, speed); redraw so the view never shows stale state.
+		_refresh(_core.Snapshot())
+		if on_accept != &"":
+			_sfx.play(on_accept)

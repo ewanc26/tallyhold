@@ -15,10 +15,12 @@ var _variation := 0
 var _queue: Array = []
 
 
-func _init() -> void:
+## `with_room` false gives only the animated car, for a tower shaft that draws its own wall and room.
+func _init(with_room := true) -> void:
 	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	add_child(_static_layer("background"))
-	add_child(_static_layer("shaft"))
+	if with_room:
+		add_child(_static_layer("background"))
+		add_child(_static_layer("shaft"))
 	_car = ClipPlayer.new()
 	_car.finished.connect(_next)
 	add_child(_car)

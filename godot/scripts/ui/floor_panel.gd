@@ -17,15 +17,17 @@ static func build(floor_data: Dictionary, residents: Array) -> PanelContainer:
 	var panel := FLOOR_CARD.instantiate() as PanelContainer
 	panel.name = "floor_%d" % floor_id
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	var box := panel.get_node("Margin/Box") as VBoxContainer
 
 	var title := box.get_node("Title") as Label
+	title.add_theme_font_size_override("font_size", 18)
 	title.text = "Floor %d: %s  (%d / %d)" % [
 		floor_id, _display_name(kind), int(floor_data.get("occupants", 0)), int(floor_data.get("capacity", 0))]
 
-	var kind_line := Label.new()
-	kind_line.text = "Kind: %s" % kind
-	box.add_child(kind_line)
+	var detail := box.get_node("Detail") as Label
+	detail.text = "Kind: %s" % kind
+	detail.add_theme_color_override("font_color", Color(0.64, 0.663, 0.71, 1))
 
 	var jobs := int(floor_data.get("jobs", 0))
 	var filled := int(floor_data.get("filled", 0))
@@ -57,6 +59,8 @@ static func build(floor_data: Dictionary, residents: Array) -> PanelContainer:
 		var job_text := "job: floor %d" % job_floor_id if job_floor_id >= 0 else "job: none"
 		var resident_id := int(r.get("id", 0))
 		line.text = "Resident %d  satisfaction %d  %s  %s" % [resident_id, satisfaction, status_icon(satisfaction), job_text]
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(line)
 	return panel
 
@@ -77,6 +81,8 @@ static func _fountain() -> ClipPlayer:
 	if not strips.is_empty():
 		row = SpriteSheet.row_with_style(strips[0], "amenity", FOUNTAIN_STYLE)
 	fountain.setup("amenity.fountain_water", row)
+	# The fixture frame is 64x48; draw it at 2x so it reads as a fixture without making the card a full art panel.
+	fountain.custom_minimum_size = Vector2(128, 96)
 	return fountain
 
 

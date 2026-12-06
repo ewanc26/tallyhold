@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_view.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/bridge/SimCore.cs" id="2_core"]
+[ext_resource type="Theme" path="res://themes/tallyhold_theme.tres" id="3_theme"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -10,6 +11,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("3_theme")
 script = ExtResource("1_main")
 
 [node name="SimCore" type="Node" parent="."]
