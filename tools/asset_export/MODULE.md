@@ -1,6 +1,6 @@
 # tools/asset_export
 
-**Purpose.** Turns the template and variation data (`data/`) into sprite layers, atlases and a palette swatch under `godot/assets/`. Every variation is drawn by code, from the master palette, in a small pixel-art style. The art is still placeholder, but each object now reads as what it is: a figure with hair, hats, shirts and trousers; furniture as desks, beds, sofas, plants, televisions and appliances; shopfronts whose awning, sign and goods differ by type; and rooms as offices, homes, a lift and gym, park and lounge fixtures. Hand-drawn art goes in `art/source/<template>/<slot>/<variation name>.png`, one PNG per variation at the template's canvas size. A slot with a source folder uses those PNGs instead of the painters.
+**Purpose.** Turns the template and variation data (`data/`) into sprite layers, atlases, a palette swatch and interface art under `godot/assets/`. Every variation is drawn by code, from the master palette, in a small pixel-art style. The art is still placeholder, but each object now reads as what it is: a figure with hair, hats, shirts and trousers; furniture as desks, beds, sofas, plants, televisions and appliances; shopfronts whose awning, sign and goods differ by type; and rooms as offices, homes, a lift and gym, park and lounge fixtures. Hand-drawn art goes in `art/source/<template>/<slot>/<variation name>.png`, one PNG per variation at the template's canvas size. A slot with a source folder uses those PNGs instead of the painters.
 
 Brief 5.1 named layered Aseprite files. That is superseded by per-slot PNG layers, which any editor can export (for example Pixelorama or LibreSprite).
 
@@ -42,11 +42,12 @@ The rules below follow the pixel-art references listed at the end. Each is appli
 - `rooms_interior.py`: office (window, wall decor, desk bay with door) and home (bed, decor, personal items).
 - `rooms_public.py`: lobby (backgrounds, shaft, ten car designs).
 - `amenity_art.py`: amenity (gym equipment, park and lounge fixtures).
+- `ui_art.py`: draws the interface: 32×32 panel and 24×24 button frames with their slice margins, a transparent-centre focus ring, and a 320×180 rooftop menu backdrop, plus `ui/index.json`.
 - `render.py`: packs frames into strips and grids.
 - `build.py`: builds all output bytes and the JSON indexes.
 - `png.py`: a stdlib PNG encoder and decoder (8-bit RGB or RGBA, non-interlaced).
-- `writer.py`: clears generated `sprites/` and `palettes/` files and writes the new ones.
-- `tests/`: `unittest` suite. Run `python3 -I -m unittest discover -s tools/asset_export/tests` from the repository root. `test_animation.py` checks the real clip data, the validation errors, frame counts and fps, that each clip's rest frame equals the static layer, that frames add no colour to their sprite, and that the index is byte-identical across runs. `test_citizen.py` checks that the body has a variant for each of the six skin tones and that no shirt pixel is skin. `test_art.py` checks that drawn layers have an outline and at least four colours, that backgrounds have no outline, that every pixel is a master palette entry, and that the seven shopfronts differ.
+- `writer.py`: clears generated `sprites/`, `palettes/`, `animations/` and `ui/` files and writes the new ones.
+- `tests/`: `unittest` suite. Run `python3 -I -m unittest discover -s tools/asset_export/tests` from the repository root. `test_animation.py` checks the real clip data, the validation errors, frame counts and fps, that each clip's rest frame equals the static layer, that frames add no colour to their sprite, and that the index is byte-identical across runs. `test_citizen.py` checks that the body has a variant for each of the six skin tones and that no shirt pixel is skin. `test_art.py` checks that drawn layers have an outline and at least four colours, that backgrounds have no outline, that every pixel is a master palette entry, and that the seven shopfronts differ. `test_ui.py` checks the interface frame sizes and slice margins, that every pixel is a palette entry, that the focus ring has a transparent centre, and that the backdrop is opaque.
 
 ## Layout notes
 
@@ -73,11 +74,11 @@ Clips in the data today: `citizen.idle` (2 frames at 2 fps, so 500 ms each: the 
 
 **Budget.** Animation frames are not variations. They draw on existing variations, so they do not count toward the variant budget in `data/asset_budget.json`, which is unchanged.
 
-**Outputs.** `sprites/layers/<template>/<slot>.png`, `sprites/<template>_atlas.png` with `sprites/<template>_atlas.json`, `palettes/master.png` and `palettes/master.json`. Each JSON index lists every variation with its id, slot, style, swap, palette index and atlas position. Animation outputs are listed above.
+**Outputs.** `sprites/layers/<template>/<slot>.png`, `sprites/<template>_atlas.png` with `sprites/<template>_atlas.json`, `palettes/master.png` and `palettes/master.json`, and the interface textures under `ui/` with `ui/index.json` (each entry names its size, slice margin and whether its centre is transparent). Each JSON index lists every variation with its id, slot, style, swap, palette index and atlas position. Animation outputs are listed above.
 
 **Checks.** Any failure exits with status 1 and prints one `error:` line per problem, and nothing is written.
 
-**Dependencies.** Reads `data/templates`, `data/variations`, `data/palettes`, `data/shops` and `data/asset_budget.json`. Writes only under `godot/assets/`. Nothing under `godot/scripts` loads these files yet.
+**Dependencies.** Reads `data/templates`, `data/variations`, `data/palettes`, `data/shops` and `data/asset_budget.json`. Writes only under `godot/assets/`. The theme loads `ui/` textures, and the sprite helpers in `godot/scripts/art` load the atlases.
 
 **Research used.** The rules above come from these references:
 - Alain Galvan, pixel art design for game dev (hue-shifted ramps): https://alaingalvan.medium.com/pixel-art-design-for-game-dev-32d22c83a296
