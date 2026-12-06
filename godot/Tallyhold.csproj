@@ -8,6 +8,11 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
+  <!-- Diagnostics exist in editor runs and debug exports only. A release export compiles them out. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug' Or '$(Configuration)' == 'ExportDebug'">
+    <DefineConstants>$(DefineConstants);TALLYHOLD_DEBUG</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="../sim/Tallyhold.Sim.Core/Tallyhold.Sim.Core.csproj" />
   </ItemGroup>

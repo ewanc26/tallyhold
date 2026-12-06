@@ -78,6 +78,19 @@ public class SimulationTests
     }
 
     [Fact]
+    public void Day_report_lists_the_events_that_day_dispatched()
+    {
+        var sim = NewSim(1);
+        sim.PlaceFloor("home");
+
+        var report = sim.EndDay();
+
+        Assert.Contains(report.Events, e => e.Type == "day_started");
+        Assert.Contains(report.Events, e => e.Type == "floor_built");
+        Assert.All(report.Events, e => Assert.Equal(0, e.Day));
+    }
+
+    [Fact]
     public void Upgrade_relief_rule_fires_on_the_day_after_an_upgrade()
     {
         var (b, r) = TestData.Load();

@@ -29,6 +29,7 @@ var _window_state: WindowState
 var _hint_buttons := {}
 var _buttons: Array[Button] = []
 var _picker: BuildPicker
+var _debug: DebugOverlay
 var _build_selected_button: Button
 
 
@@ -204,6 +205,10 @@ func _build_ui() -> void:
 	_remap.closed.connect(_on_modal_closed)
 	add_child(_remap)
 
+	if DebugOverlay.enabled():
+		_debug = DebugOverlay.new(_core)
+		add_child(_debug)
+
 	# Controller-only play: focus the first action so the d-pad and A reach the menu.
 	_default_focus = end_day
 	_default_focus.grab_focus()
@@ -332,6 +337,8 @@ func _refresh(snapshot: Dictionary) -> void:
 	# A new floor lands above the old ones, so reveal the top. A rebuild for the same tower keeps its place.
 	_tower_scroll.scroll_vertical = 0 if floors_changed else previous_scroll
 	_restore_focus(previous)
+	if _debug != null:
+		_debug.refresh()
 
 
 ## Focus must never fall to nothing after a rebuild: put it back on the same control, or on the default action.

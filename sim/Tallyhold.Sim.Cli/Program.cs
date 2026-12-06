@@ -3,8 +3,9 @@ using Tallyhold.Sim.Core.Data;
 using Tallyhold.Sim.Core.Simulation;
 
 // Headless diagnostics: runs a seeded tower for N days and prints the state as JSON.
+// Schema version 2 adds the day's events to every report and the per-day state-hash list.
 // Usage: tallyhold-cli --data <dir> [--seed N] [--days N] [--place kind]... [--upgrades N]
-const int SchemaVersion = 1;
+const int SchemaVersion = 2;
 
 string dataDir = "data";
 ulong seed = 1;
@@ -35,10 +36,12 @@ foreach (var kind in places) commandResults.Add(new { command = "place_floor", k
 for (int u = 0; u < upgrades; u++) commandResults.Add(new { command = "upgrade_elevator", result = sim.UpgradeElevator() });
 
 var reports = new List<object>();
+var dayHashes = new List<object>();
 for (int d = 0; d < days; d++)
 {
     var report = sim.EndDay();
     reports.Add(report);
+    dayHashes.Add(new { day = report.Day, hash = sim.Snapshot().StateHash });
 }
 
 var output = new
@@ -47,6 +50,7 @@ var output = new
     seed,
     commands = commandResults,
     days = reports,
+    dayHashes = dayHashes,
     final = sim.Snapshot(),
 };
 
