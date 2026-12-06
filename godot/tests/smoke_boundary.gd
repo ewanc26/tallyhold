@@ -186,6 +186,8 @@ func _check_menus(main: Node) -> void:
 	var slot2 := main.find_child("save_slot_2_button", true, false) as Button
 	var slot3 := main.find_child("save_slot_3_button", true, false) as Button
 	var slots_back := main.find_child("save_slots_back_button", true, false) as Button
+	var confirm_button := main.find_child("save_slots_confirm_button", true, false) as Button
+	var cancel_button := main.find_child("save_slots_cancel_button", true, false) as Button
 	var settings := main.find_child("settings_layer", true, false) as Control
 	var settings_close := main.find_child("settings_close_button", true, false) as Button
 	var remap := main.find_child("remap_layer", true, false) as Control
@@ -194,14 +196,16 @@ func _check_menus(main: Node) -> void:
 		and new_tower != null and main_load != null and menu_settings != null and menu_controls != null
 		and resume != null and save != null and load_button != null and to_main != null and pause_status != null
 		and slots_screen != null and slots_title != null and slots_status != null and slot1 != null
-		and slot2 != null and slot3 != null and slots_back != null and settings != null
+		and slot2 != null and slot3 != null and slots_back != null
+		and confirm_button != null and cancel_button != null and settings != null
 		and settings_close != null and remap != null and controls_close != null,
 		"the main and pause menus expose their controls")
 	if main_menu == null or pause_menu == null or pause_button == null or continue_button == null \
 			or new_tower == null or main_load == null or menu_settings == null or menu_controls == null \
 			or resume == null or save == null or load_button == null or to_main == null or pause_status == null \
 			or slots_screen == null or slots_title == null or slots_status == null or slot1 == null \
-			or slot2 == null or slot3 == null or slots_back == null or settings == null \
+			or slot2 == null or slot3 == null or slots_back == null \
+			or confirm_button == null or cancel_button == null or settings == null \
 			or settings_close == null or remap == null or controls_close == null:
 		return
 
@@ -261,6 +265,38 @@ func _check_menus(main: Node) -> void:
 	slot2.pressed.emit()
 	_check(FileAccess.file_exists(slots.path(2)) and int(slots.summary(2)["day"]) == slot2_day,
 		"a second save slot writes its own file")
+
+	# Saving over an occupied slot asks first, and Cancel leaves the save alone.
+	resume.pressed.emit()
+	core.EndDay()
+	var overwrite_day := int(core.Snapshot()["day"])
+	pause_button.pressed.emit()
+	save.pressed.emit()
+	slot1.pressed.emit()
+	_check(slots_screen.visible and confirm_button.is_visible_in_tree() and confirm_button.text == "Overwrite",
+		"a save over an occupied slot asks to overwrite")
+	_check(int(slots.summary(1)["day"]) == slot1_day, "the overwrite prompt does not write the save")
+	cancel_button.pressed.emit()
+	_check(not confirm_button.is_visible_in_tree() and slot1.has_focus()
+		and int(slots.summary(1)["day"]) == slot1_day,
+		"Cancel returns to the slots without overwriting")
+	slot1.pressed.emit()
+	confirm_button.pressed.emit()
+	_check(not slots_screen.visible, "Overwrite writes the slot and closes the slots")
+	_check(int(slots.summary(1)["day"]) == overwrite_day, "Overwrite writes the current day")
+	_check(pause_status.text == "Saved to slot 1.", "Overwrite confirms the slot")
+	slot1_day = int(slots.summary(1)["day"])
+
+	# Escape also leaves the prompt before it closes the slots.
+	resume.pressed.emit()
+	pause_button.pressed.emit()
+	save.pressed.emit()
+	slot2.pressed.emit()
+	_press_action(main, &"ui_cancel")
+	_check(slots_screen.visible and not confirm_button.is_visible_in_tree() and slot2.has_focus(),
+		"cancel leaves the overwrite prompt for the slot list")
+	slots_back.pressed.emit()
+	_check(not slots_screen.visible and pause_menu.visible, "Back closes the slots after cancelling")
 
 	# Loading a slot from the pause menu restores exactly that slot.
 	load_button.pressed.emit()

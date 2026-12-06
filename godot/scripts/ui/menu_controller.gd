@@ -101,7 +101,7 @@ func close_pause() -> void:
 
 func close_slots() -> void:
 	if _slot_screen.visible:
-		_slot_screen.close()
+		_slot_screen.back()
 
 
 ## A Settings or Controls screen is about to cover the open menu; hide its panel without changing the backdrop.
