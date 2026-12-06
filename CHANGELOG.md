@@ -18,6 +18,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 - Display toggles save as soon as the window mode settles instead of waiting for the window to close. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - Window resizes save once they settle, so a resized window is kept even without closing the game. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - Maximizing the window saves its state immediately, without waiting for the window to close. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
+- Fullscreen changes made outside Settings are saved after the transition settles. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - An env-gated screenshot harness captures twelve game states for visual review. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - A hidden hive network decides whether residents below the leave threshold stay, and learns once a day from satisfaction and income. The hive has no interface yet, and saves now carry its weights (save format version 2; version 1 saves still load). ([#29](https://github.com/ewanc26/tallyhold/pull/29))
 - Sound effects for the buttons, a rejected command, a built floor, the day's income and elevator trips, and save and load. They are generated from `data/audio/sfx.json` the same way as the art. ([#30](https://github.com/ewanc26/tallyhold/pull/31))
