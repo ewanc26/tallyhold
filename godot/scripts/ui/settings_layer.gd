@@ -37,5 +37,9 @@ func close() -> void:
 	_panel.close()
 
 
+func sync_display() -> void:
+	_panel.sync_display()
+
+
 func _on_closed() -> void:
 	visible = false
