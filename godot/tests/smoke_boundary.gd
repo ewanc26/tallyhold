@@ -78,6 +78,7 @@ func _initialize() -> void:
 	_check_save_and_load(main)
 	_check_sound_effects()
 	_check_sound_settings()
+	_check_slow_animations()
 	_check_settings_panel(main)
 	_check_remap_panel(main)
 	_check_window_settings(main)
@@ -1077,6 +1078,42 @@ func _check_sound_effects() -> void:
 
 ## Mute and volume round-trip through a settings file, a missing file keeps the defaults, and setting the same
 ## value does not signal another save.
+func _check_slow_animations() -> void:
+	var path := "user://smoke_animation_speed.cfg"
+	_remove_saves(path)
+	var keep := ConfigFile.new()
+	keep.set_value("window", "width", 800)
+	keep.save(path)
+
+	var first := AnimationSpeed.new()
+	first.load_settings(path)
+	_check(not first.is_slow() and first.time_scale() == 1.0, "animations run at normal speed by default")
+	var changes: Array = []
+	first.changed.connect(func() -> void: changes.append(true))
+	first.set_slow(true)
+	first.set_slow(true)
+	_check(changes.size() == 1, "turning slow animations on signals once")
+	_check(first.time_scale() == AnimationSpeed.SLOW_SCALE and AnimationSpeed.SLOW_SCALE < 1.0,
+		"slow animations run at the slow scale")
+
+	var second := AnimationSpeed.new()
+	second.load_settings(path)
+	_check(second.is_slow(), "slow animations survive a relaunch")
+	var saved := ConfigFile.new()
+	saved.load(path)
+	_check(int(saved.get_value("window", "width", 0)) == 800, "saving animation speed keeps the window section")
+
+	var shaft := TowerShaft.new()
+	shaft.size = Vector2(60, 603)
+	shaft.set_time_scale(AnimationSpeed.SLOW_SCALE)
+	var scaled := true
+	for player in _players_in(shaft):
+		scaled = scaled and is_equal_approx(player.time_scale, AnimationSpeed.SLOW_SCALE)
+	_check(scaled, "the elevator car's clips follow the slow scale")
+	shaft.free()
+	_remove_saves(path)
+
+
 func _check_sound_settings() -> void:
 	var path := "user://smoke_sound_settings.cfg"
 	_remove_saves(path)

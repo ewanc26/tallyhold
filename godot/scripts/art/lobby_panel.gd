@@ -81,6 +81,11 @@ func car_frame() -> int:
 	return _car.current_frame()
 
 
+## Scales the car's clip timing. 1.0 is normal speed.
+func set_time_scale(scale: float) -> void:
+	_car.time_scale = scale
+
+
 ## Moves the car on by `delta` seconds. Tests use this; in the game the car's own process does it.
 func tick(delta: float) -> void:
 	_car.advance(delta)

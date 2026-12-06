@@ -9,7 +9,7 @@ signal closed
 var _panel: SettingsPanel
 
 
-func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings) -> void:
+func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings, animation: AnimationSpeed) -> void:
 	name = "settings_layer"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -25,7 +25,7 @@ func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings) -
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
-	_panel = SettingsPanel.new(sfx, window_state, bindings)
+	_panel = SettingsPanel.new(sfx, window_state, bindings, animation)
 	_panel.name = "settings_panel"
 	center.add_child(_panel)
 	_panel.closed.connect(_on_closed)

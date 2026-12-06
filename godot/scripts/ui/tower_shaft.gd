@@ -28,6 +28,7 @@ var _step_seconds := 0.0
 var _step_elapsed := 0.0
 var _travel_from := 0.0
 var _travel_to := 0.0
+var _time_scale := 1.0
 
 
 func _init() -> void:
@@ -50,6 +51,12 @@ func _init() -> void:
 	add_child(_car)
 	resized.connect(_place_car)
 	_place_car()
+
+
+## Scales the day's travel and dwell timing and the car's clips. 1.0 is normal speed.
+func set_time_scale(scale: float) -> void:
+	_time_scale = scale
+	_car.set_time_scale(scale)
 
 
 func set_speed(speed: int) -> void:
@@ -105,7 +112,7 @@ func tick(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	_advance_plan(delta)
+	_advance_plan(delta * _time_scale)
 
 
 func _begin_step() -> void:

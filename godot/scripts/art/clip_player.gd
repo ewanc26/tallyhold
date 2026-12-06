@@ -18,6 +18,8 @@ var _cycles := 0
 var _elapsed := 0.0
 var _frame := -1
 var _running := false
+## Scales the time a clip advances each frame. 1.0 is normal; the car uses a slower value when the option is on.
+var time_scale := 1.0
 
 
 ## Starts `clip_id` for this figure from the beginning. Safe to call while another clip is playing: the old clip stops.
@@ -71,7 +73,7 @@ func is_running() -> bool:
 
 
 func _process(delta: float) -> void:
-	advance(delta)
+	advance(delta * time_scale)
 
 
 ## Moves the clip on by `delta` seconds. Called every frame while running; tests call it directly.
