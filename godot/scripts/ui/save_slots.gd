@@ -31,6 +31,18 @@ func has_save(index: int) -> bool:
 	return FileAccess.file_exists(slot_path) or FileAccess.file_exists(slot_path + ".bak")
 
 
+## Removes a slot's save, backup and temporary files. True when nothing of the slot remains.
+func remove(index: int) -> bool:
+	var slot_path := path(index)
+	for suffix in ["", ".bak", ".tmp", ".corrupt"]:
+		var target: String = slot_path + String(suffix)
+		if not FileAccess.file_exists(target):
+			continue
+		if DirAccess.remove_absolute(ProjectSettings.globalize_path(target)) != OK:
+			return false
+	return not FileAccess.file_exists(slot_path) and not FileAccess.file_exists(slot_path + ".bak")
+
+
 ## The slot's menu line: its day and coins when the main save reads, and whether it is empty or damaged otherwise.
 func summary(index: int) -> Dictionary:
 	var slot_path := path(index)

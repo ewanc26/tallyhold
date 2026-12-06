@@ -2,7 +2,7 @@ class_name SaveSlotsLayer
 extends Control
 ## The modal save-slot screen. It lists every slot with its day, coins and save date, and emits the chosen slot.
 ## Save mode offers every slot to overwrite, asking first when the slot already holds a save; Load mode only
-## offers slots with a save. It owns focus while open.
+## offers slots with a save. Delete a save asks for a slot and confirms before removing it. It owns focus while open.
 
 signal slot_chosen(index: int)
 signal closed
@@ -10,7 +10,7 @@ signal closed
 const SAVE_MODE := "save"
 const LOAD_MODE := "load"
 
-enum State { LIST, CONFIRM_OVERWRITE }
+enum State { LIST, CONFIRM_OVERWRITE, DELETE_LIST, CONFIRM_DELETE }
 
 var _slots: SaveSlots
 var _sfx: SfxPlayer
@@ -27,6 +27,7 @@ var _confirm_button: Button
 var _cancel_button: Button
 var _buttons: Array[Button] = []
 var _back: Button
+var _delete_button: Button
 
 
 func _init(sfx: SfxPlayer, slots: SaveSlots) -> void:
@@ -86,8 +87,12 @@ func _init(sfx: SfxPlayer, slots: SaveSlots) -> void:
 		_buttons.append(button)
 
 	_back = _make_action("save_slots_back_button", "Back")
-	_back.pressed.connect(close)
+	_back.pressed.connect(back)
 	_list.add_child(_back)
+
+	_delete_button = _make_action("save_slots_delete_button", "Delete a save")
+	_delete_button.pressed.connect(_show_delete_list)
+	_list.add_child(_delete_button)
 
 	_confirm = VBoxContainer.new()
 	_confirm.name = "save_slots_confirm"
@@ -127,12 +132,17 @@ func open(mode: String) -> void:
 	_show_list()
 
 
-## Back leaves a confirmation first, and closes the screen from the list.
+## Back leaves a confirmation or the delete list first, and closes the screen from the slot list.
 func back() -> void:
-	if _state == State.CONFIRM_OVERWRITE:
-		cancel_confirmation()
-		return
-	close()
+	match _state:
+		State.CONFIRM_OVERWRITE, State.CONFIRM_DELETE:
+			cancel_confirmation()
+		State.DELETE_LIST:
+			_show_list()
+			if not _delete_button.disabled:
+				_delete_button.grab_focus()
+		_:
+			close()
 
 
 func close() -> void:
@@ -177,6 +187,25 @@ func _show_list() -> void:
 	var saving := _mode == SAVE_MODE
 	_title.text = "Save game" if saving else "Load game"
 	_subtitle.text = "Choose a slot to overwrite." if saving else "Choose a saved tower."
+	_delete_button.visible = true
+	var any := _any_save()
+	_delete_button.disabled = not any
+	_delete_button.focus_mode = Control.FOCUS_ALL if any else Control.FOCUS_NONE
+	_refresh_slots()
+	_relink_list()
+	_grab_first()
+
+
+func _show_delete_list() -> void:
+	if not _any_save():
+		return
+	_state = State.DELETE_LIST
+	_pending = 0
+	_list.visible = true
+	_confirm.visible = false
+	_delete_button.visible = false
+	_title.text = "Delete a save"
+	_subtitle.text = "Choose a slot to delete. This cannot be undone."
 	_refresh_slots()
 	_relink_list()
 	_grab_first()
@@ -187,7 +216,9 @@ func _refresh_slots() -> void:
 	for index in range(1, SaveSlots.SLOT_COUNT + 1):
 		var button := slot_button(index)
 		button.text = _slot_text(_slots.summary(index))
-		var offer := _mode == SAVE_MODE or _slots.has_save(index)
+		var offer := _slots.has_save(index)
+		if _state == State.LIST and _mode == SAVE_MODE:
+			offer = true
 		button.disabled = not offer
 		button.focus_mode = Control.FOCUS_ALL if offer else Control.FOCUS_NONE
 
@@ -207,57 +238,90 @@ func _slot_text(summary: Dictionary) -> String:
 
 
 func _choose(index: int) -> void:
-	if _state != State.LIST:
-		return
-	if _mode == SAVE_MODE and _slots.has_save(index):
-		_show_confirmation(index)
-		return
-	slot_chosen.emit(index)
+	match _state:
+		State.LIST:
+			if _mode == SAVE_MODE and _slots.has_save(index):
+				_show_confirmation(index, false)
+			else:
+				slot_chosen.emit(index)
+		State.DELETE_LIST:
+			if _slots.has_save(index):
+				_show_confirmation(index, true)
 
 
-func _show_confirmation(index: int) -> void:
+func _show_confirmation(index: int, deleting: bool) -> void:
 	_pending = index
-	_state = State.CONFIRM_OVERWRITE
+	_state = State.CONFIRM_DELETE if deleting else State.CONFIRM_OVERWRITE
 	_list.visible = false
 	_confirm.visible = true
-	_title.text = "Overwrite slot %d?" % index
-	_subtitle.text = "The current save becomes its backup."
+	if deleting:
+		_title.text = "Delete slot %d?" % index
+		_subtitle.text = "This cannot be undone."
+		_confirm_button.text = "Delete"
+	else:
+		_title.text = "Overwrite slot %d?" % index
+		_subtitle.text = "The current save becomes its backup."
+		_confirm_button.text = "Overwrite"
 	_confirm_text.text = _slot_text(_slots.summary(index))
-	_confirm_button.text = "Overwrite"
 	_relink_confirm()
-	# Cancel has focus, so a stray press cannot replace a save.
+	# Cancel has focus, so a stray press cannot replace or delete a save.
 	_cancel_button.grab_focus()
 
 
 func _on_confirmed() -> void:
-	slot_chosen.emit(_pending)
+	if _state == State.CONFIRM_DELETE:
+		_delete_slot(_pending)
+	else:
+		slot_chosen.emit(_pending)
 
 
 func _on_cancelled() -> void:
 	cancel_confirmation()
 
 
-## Returns to the list with focus on the slot that was being confirmed.
+## Returns to the list the prompt came from, with focus on the slot that was being confirmed.
 func cancel_confirmation() -> void:
 	var index := _pending
-	_show_list()
+	if _state == State.CONFIRM_DELETE:
+		_show_delete_list()
+	else:
+		_show_list()
 	var button := slot_button(index)
 	if button != null and not button.disabled:
 		button.grab_focus()
 
 
+func _delete_slot(index: int) -> void:
+	if not _slots.remove(index):
+		set_status("Delete failed.")
+		_sfx.play(&"ui_error")
+		return
+	if _any_save():
+		_show_delete_list()
+	else:
+		_show_list()
+	_status.text = "Deleted slot %d." % index
+
+
+func _any_save() -> bool:
+	for index in range(1, SaveSlots.SLOT_COUNT + 1):
+		if _slots.has_save(index):
+			return true
+	return false
+
+
 func _grab_first() -> void:
-	for button in _buttons + [_back]:
-		if not button.disabled:
+	for button in _buttons + [_back, _delete_button]:
+		if button.visible and not button.disabled:
 			button.grab_focus()
 			return
 
 
-## Disabled slots leave the focus loop, so the d-pad never lands on a slot that cannot be chosen.
+## Disabled or hidden actions leave the focus loop, so the d-pad never lands on one that cannot be pressed.
 func _relink_list() -> void:
 	var rows: Array = []
-	for button in _buttons + [_back]:
-		if button.focus_mode != Control.FOCUS_NONE:
+	for button in _buttons + [_back, _delete_button]:
+		if button.visible and button.focus_mode != Control.FOCUS_NONE:
 			rows.append([button])
 	FocusGrid.link_rows(rows)
 

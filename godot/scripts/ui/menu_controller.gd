@@ -180,6 +180,11 @@ func _on_slots_closed() -> void:
 	_slot_menu.set_content_visible(true)
 	if is_instance_valid(_slot_opener) and _slot_opener.is_visible_in_tree():
 		_slot_opener.grab_focus()
+	# Deleting the last save leaves both Load game actions with nothing to open.
+	var any := _slots.newest() >= 0
+	_main_menu.set_enabled(&"continue", any)
+	_main_menu.set_enabled(&"load", any)
+	_pause_menu.set_enabled(&"load", any)
 	_slot_menu = null
 	_slot_opener = null
 

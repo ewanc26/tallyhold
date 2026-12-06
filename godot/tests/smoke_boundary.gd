@@ -188,6 +188,7 @@ func _check_menus(main: Node) -> void:
 	var slots_back := main.find_child("save_slots_back_button", true, false) as Button
 	var confirm_button := main.find_child("save_slots_confirm_button", true, false) as Button
 	var cancel_button := main.find_child("save_slots_cancel_button", true, false) as Button
+	var delete_button := main.find_child("save_slots_delete_button", true, false) as Button
 	var settings := main.find_child("settings_layer", true, false) as Control
 	var settings_close := main.find_child("settings_close_button", true, false) as Button
 	var remap := main.find_child("remap_layer", true, false) as Control
@@ -197,7 +198,7 @@ func _check_menus(main: Node) -> void:
 		and resume != null and save != null and load_button != null and to_main != null and pause_status != null
 		and slots_screen != null and slots_title != null and slots_status != null and slot1 != null
 		and slot2 != null and slot3 != null and slots_back != null
-		and confirm_button != null and cancel_button != null and settings != null
+		and confirm_button != null and cancel_button != null and delete_button != null and settings != null
 		and settings_close != null and remap != null and controls_close != null,
 		"the main and pause menus expose their controls")
 	if main_menu == null or pause_menu == null or pause_button == null or continue_button == null \
@@ -205,7 +206,7 @@ func _check_menus(main: Node) -> void:
 			or resume == null or save == null or load_button == null or to_main == null or pause_status == null \
 			or slots_screen == null or slots_title == null or slots_status == null or slot1 == null \
 			or slot2 == null or slot3 == null or slots_back == null \
-			or confirm_button == null or cancel_button == null or settings == null \
+			or confirm_button == null or cancel_button == null or delete_button == null or settings == null \
 			or settings_close == null or remap == null or controls_close == null:
 		return
 
@@ -354,6 +355,48 @@ func _check_menus(main: Node) -> void:
 	_check(slots_screen.visible and slots_status.text.contains("Load failed"),
 		"a failed slot load is reported in place")
 	slots_back.pressed.emit()
+	resume.pressed.emit()
+
+	# Deleting a save asks first. Cancel keeps it; Delete removes the slot and its backup.
+	pause_button.pressed.emit()
+	load_button.pressed.emit()
+	delete_button.pressed.emit()
+	_check(slots_title.text == "Delete a save", "Delete a save opens the delete list")
+	slot2.pressed.emit()
+	_check(confirm_button.is_visible_in_tree() and confirm_button.text == "Delete",
+		"deleting a slot asks first")
+	cancel_button.pressed.emit()
+	_check(not confirm_button.is_visible_in_tree() and slot2.has_focus()
+		and FileAccess.file_exists(slots.path(2)),
+		"Cancel returns to the delete list without deleting")
+	slot2.pressed.emit()
+	confirm_button.pressed.emit()
+	_check(not FileAccess.file_exists(slots.path(2)) and not FileAccess.file_exists(slots.path(2) + ".bak"),
+		"Delete removes the slot and its backup")
+	_check(slots_status.text == "Deleted slot 2." and slot2.disabled,
+		"Delete confirms and leaves the slot empty")
+	slots_back.pressed.emit()
+	_check(slots_title.text == "Load game" and delete_button.has_focus(),
+		"Back returns the delete list to the slot list")
+	slots_back.pressed.emit()
+	_check(not slots_screen.visible and pause_menu.visible and load_button.has_focus(),
+		"Back closes the slot list and returns focus to Load game")
+
+	# Deleting every save leaves both menus without a load target.
+	load_button.pressed.emit()
+	delete_button.pressed.emit()
+	slot1.pressed.emit()
+	confirm_button.pressed.emit()
+	_check(not FileAccess.file_exists(slots.path(1)), "Delete removes the last readable save")
+	_check(slots_title.text == "Delete a save", "the delete list stays while a save is left")
+	slot3.pressed.emit()
+	confirm_button.pressed.emit()
+	_check(not FileAccess.file_exists(slots.path(3)), "Delete removes a damaged save")
+	_check(slots_title.text == "Load game" and slot1.disabled and slot2.disabled and slot3.disabled,
+		"with no saves left the slot list returns empty")
+	_check(delete_button.disabled, "Delete a save is disabled when no save is left")
+	slots_back.pressed.emit()
+	_check(pause_menu.visible and load_button.disabled, "deleting every save disables Load game")
 	resume.pressed.emit()
 
 
