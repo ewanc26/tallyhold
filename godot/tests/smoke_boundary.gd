@@ -26,7 +26,7 @@ func _initialize() -> void:
 	seed.free()
 	main.set("settings_path", TEST_SETTINGS)
 	main.set("save_path", TEST_SAVE)
-	_remove_saves(TEST_SAVE)
+	_remove_slot_saves(TEST_SAVE)
 	root.add_child(main)
 	await process_frame
 	var core: Node = main.get_node("SimCore")
@@ -69,7 +69,7 @@ func _initialize() -> void:
 	_check_remap_panel(main)
 	_check_window_settings(main)
 	_remove_saves(TEST_SETTINGS)
-	_remove_saves(TEST_SAVE)
+	_remove_slot_saves(TEST_SAVE)
 
 	_measure_crossing()
 
@@ -163,7 +163,7 @@ func _check_default_bindings_file() -> void:
 
 
 ## The game opens on the main menu, its Settings and Controls screens return focus, New tower starts play, the pause
-## menu saves and cancels, and Continue loads the save. Every menu action is focusable.
+## menu saves to and loads from the chosen slot, and Continue opens the newest save. Every menu action is focusable.
 func _check_menus(main: Node) -> void:
 	await process_frame
 	var main_menu := main.find_child("main_menu_layer", true, false) as Control
@@ -171,6 +171,7 @@ func _check_menus(main: Node) -> void:
 	var pause_button := main.find_child("pause_button", true, false) as Button
 	var continue_button := main.find_child("main_menu_continue_button", true, false) as Button
 	var new_tower := main.find_child("main_menu_new_tower_button", true, false) as Button
+	var main_load := main.find_child("main_menu_load_button", true, false) as Button
 	var menu_settings := main.find_child("main_menu_settings_button", true, false) as Button
 	var menu_controls := main.find_child("main_menu_controls_button", true, false) as Button
 	var resume := main.find_child("pause_menu_resume_button", true, false) as Button
@@ -178,23 +179,40 @@ func _check_menus(main: Node) -> void:
 	var load_button := main.find_child("pause_menu_load_button", true, false) as Button
 	var to_main := main.find_child("pause_menu_main_menu_button", true, false) as Button
 	var pause_status := main.find_child("pause_menu_status_label", true, false) as Label
+	var slots_screen := main.find_child("save_slots_layer", true, false) as Control
+	var slots_title := main.find_child("save_slots_title", true, false) as Label
+	var slots_status := main.find_child("save_slots_status_label", true, false) as Label
+	var slot1 := main.find_child("save_slot_1_button", true, false) as Button
+	var slot2 := main.find_child("save_slot_2_button", true, false) as Button
+	var slot3 := main.find_child("save_slot_3_button", true, false) as Button
+	var slots_back := main.find_child("save_slots_back_button", true, false) as Button
 	var settings := main.find_child("settings_layer", true, false) as Control
 	var settings_close := main.find_child("settings_close_button", true, false) as Button
 	var remap := main.find_child("remap_layer", true, false) as Control
 	var controls_close := main.find_child("controls_close_button", true, false) as Button
 	_check(main_menu != null and pause_menu != null and pause_button != null and continue_button != null
-		and new_tower != null and menu_settings != null and menu_controls != null and resume != null
-		and save != null and load_button != null and to_main != null and pause_status != null
-		and settings != null and settings_close != null and remap != null and controls_close != null,
+		and new_tower != null and main_load != null and menu_settings != null and menu_controls != null
+		and resume != null and save != null and load_button != null and to_main != null and pause_status != null
+		and slots_screen != null and slots_title != null and slots_status != null and slot1 != null
+		and slot2 != null and slot3 != null and slots_back != null and settings != null
+		and settings_close != null and remap != null and controls_close != null,
 		"the main and pause menus expose their controls")
 	if main_menu == null or pause_menu == null or pause_button == null or continue_button == null \
-			or new_tower == null or menu_settings == null or menu_controls == null or resume == null \
-			or save == null or load_button == null or to_main == null or pause_status == null \
-			or settings == null or settings_close == null or remap == null or controls_close == null:
+			or new_tower == null or main_load == null or menu_settings == null or menu_controls == null \
+			or resume == null or save == null or load_button == null or to_main == null or pause_status == null \
+			or slots_screen == null or slots_title == null or slots_status == null or slot1 == null \
+			or slot2 == null or slot3 == null or slots_back == null or settings == null \
+			or settings_close == null or remap == null or controls_close == null:
 		return
+
+	var slots := SaveSlots.new(String(main.get("save_path")))
+	_check(SaveSlots.SLOT_COUNT == 3 and slots.path(1) == String(main.get("save_path"))
+		and slots.path(2) == "user://smoke_menu_save_2.json" and slots.path(3) == "user://smoke_menu_save_3.json",
+		"save slots use the base path first and add numbered files beside it")
 
 	_check(main_menu.visible and not pause_menu.visible, "the game opens on the main menu")
 	_check(continue_button.disabled, "Continue is disabled when there is no save")
+	_check(main_load.disabled, "main Load game is disabled when there is no save")
 	_check(new_tower.has_focus(), "the main menu focuses its first enabled action")
 	_check(not pause_button.is_visible_in_tree(), "the game is hidden behind the main menu")
 	await _check_focus_neighbours(main)
@@ -224,25 +242,83 @@ func _check_menus(main: Node) -> void:
 	_check(pause_menu.visible and resume.has_focus(), "the Pause button opens the pause menu on Resume")
 	_check(load_button.disabled, "pause Load game is disabled when there is no save")
 	save.pressed.emit()
-	_check(FileAccess.file_exists(String(main.get("save_path"))), "pause Save game writes the save")
-	_check(pause_status.text == "Game saved." and not load_button.disabled,
-		"pause Save game confirms and enables Load game")
-	resume.pressed.emit()
-	_check(not pause_menu.visible and pause_button.has_focus(),
-		"Resume hides the pause menu and returns focus to Pause")
+	_check(slots_screen.visible and slots_title.text == "Save game", "pause Save game opens the slots")
+	_check(slot1.has_focus() and slot3.text.contains("Empty"),
+		"the slot screen focuses the first slot and names an empty one")
+	slot1.pressed.emit()
+	_check(not slots_screen.visible and pause_menu.visible, "choosing a save slot closes the slot screen")
+	_check(save.has_focus(), "the slot screen returns focus to Save game")
+	_check(FileAccess.file_exists(slots.path(1)), "Save game writes the chosen slot")
+	_check(pause_status.text == "Saved to slot 1." and not load_button.disabled,
+		"Save game confirms the slot and enables Load game")
+	var slot1_day := int(slots.summary(1)["day"])
 
+	resume.pressed.emit()
+	core.EndDay()
+	var slot2_day := int(core.Snapshot()["day"])
+	pause_button.pressed.emit()
+	save.pressed.emit()
+	slot2.pressed.emit()
+	_check(FileAccess.file_exists(slots.path(2)) and int(slots.summary(2)["day"]) == slot2_day,
+		"a second save slot writes its own file")
+
+	# Loading a slot from the pause menu restores exactly that slot.
+	load_button.pressed.emit()
+	_check(slots_screen.visible and slots_title.text == "Load game", "pause Load game opens the slots to load")
+	_check(slot3.disabled and not slot1.disabled, "empty slots are not offered to load")
+	_check(slot2.text.contains("Day %d" % slot2_day), "a populated slot shows its day")
+	slot1.pressed.emit()
+	_check(not pause_menu.visible and not slots_screen.visible and pause_button.is_visible_in_tree(),
+		"loading a slot starts play")
+	_check(int(core.Snapshot()["day"]) == slot1_day, "loading a slot restores that slot's day")
+	_check(not _focus_is_null(main), "loading a slot leaves focus on a game action")
+
+	# Back leaves the slots and the menu as they were, and cancel only closes the slots.
+	pause_button.pressed.emit()
+	load_button.pressed.emit()
+	slots_back.pressed.emit()
+	_check(pause_menu.visible and load_button.has_focus(), "Back returns to the action that opened the slots")
+	load_button.pressed.emit()
 	_press_action(main, &"ui_cancel")
-	_check(pause_menu.visible, "cancel opens the pause menu")
+	_check(pause_menu.visible and not slots_screen.visible, "cancel closes the slot screen, not the pause menu")
 	_press_action(main, &"ui_cancel")
 	_check(not pause_menu.visible and pause_button.has_focus(), "cancel closes the pause menu")
 
+	# Load game from the main menu, then Continue picks the newest slot.
 	pause_button.pressed.emit()
 	to_main.pressed.emit()
 	_check(main_menu.visible and not pause_menu.visible, "Main menu leaves the pause menu for the main menu")
-	_check(not continue_button.disabled, "Continue is enabled once a save exists")
+	_check(not continue_button.disabled and not main_load.disabled,
+		"Continue and Load game are enabled once a save exists")
+	main_load.pressed.emit()
+	_check(slots_screen.visible and slots_title.text == "Load game", "main menu Load game opens the slots")
+	slot2.pressed.emit()
+	_check(not main_menu.visible and int(core.Snapshot()["day"]) == slot2_day,
+		"main menu Load game loads the chosen slot")
+
+	pause_button.pressed.emit()
+	to_main.pressed.emit()
+	var newest := slots.newest()
+	var newest_day := int(slots.summary(newest)["day"])
 	continue_button.pressed.emit()
-	_check(not main_menu.visible and pause_button.is_visible_in_tree(), "Continue loads the save and starts play")
+	_check(not main_menu.visible and pause_button.is_visible_in_tree(),
+		"Continue loads the newest save and starts play")
+	_check(int(core.Snapshot()["day"]) == newest_day, "Continue opens the most recently written slot")
 	_check(not _focus_is_null(main), "Continue leaves focus on a game action")
+
+	# A damaged slot reports on the slot screen instead of starting a game.
+	var damaged := FileAccess.open(slots.path(3), FileAccess.WRITE)
+	damaged.store_string("{ truncated")
+	damaged.close()
+	pause_button.pressed.emit()
+	load_button.pressed.emit()
+	_check(slot3.text.contains("Damaged"), "a damaged save says so in the slot list")
+	_check(slots.newest() != 3, "Continue skips a damaged slot with no backup")
+	slot3.pressed.emit()
+	_check(slots_screen.visible and slots_status.text.contains("Load failed"),
+		"a failed slot load is reported in place")
+	slots_back.pressed.emit()
+	resume.pressed.emit()
 
 
 func _has_joypad_event(action: StringName) -> bool:
@@ -1042,3 +1118,9 @@ func _remove_saves(path: String) -> void:
 	for suffix in ["", ".bak", ".tmp", ".corrupt"]:
 		if FileAccess.file_exists(path + suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
+
+
+func _remove_slot_saves(base: String) -> void:
+	var slots := SaveSlots.new(base)
+	for index in range(1, SaveSlots.SLOT_COUNT + 1):
+		_remove_saves(slots.path(index))

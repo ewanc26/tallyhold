@@ -1,6 +1,6 @@
 class_name MenuController
 extends Control
-## Owns the main menu and the pause menu, and the game commands their buttons run.
+## Owns the main menu, the pause menu and the save-slot screen, and the game commands their buttons run.
 ## The view supplies the settings and controls screens, so both menus can open them and get focus back.
 
 signal new_game_requested
@@ -13,8 +13,12 @@ var _core: Node
 var _sfx: SfxPlayer
 var _open_settings: Callable
 var _open_remap: Callable
+var _slots: SaveSlots
 var _main_menu: MenuLayer
 var _pause_menu: MenuLayer
+var _slot_screen: SaveSlotsLayer
+var _slot_menu: MenuLayer
+var _slot_opener: Control
 var _suspended: MenuLayer
 
 
@@ -25,6 +29,7 @@ func _init(core: Node, sfx: SfxPlayer, open_settings: Callable, open_remap: Call
 	_open_settings = open_settings
 	_open_remap = open_remap
 	self.save_path = save_path
+	_slots = SaveSlots.new(save_path)
 	name = "menus"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -32,6 +37,7 @@ func _init(core: Node, sfx: SfxPlayer, open_settings: Callable, open_remap: Call
 	_main_menu = MenuLayer.new(sfx, "main_menu", "TALLYHOLD", "Day by day, floor by floor.", [
 		{"id": "continue", "label": "Continue"},
 		{"id": "new_tower", "label": "New tower"},
+		{"id": "load", "label": "Load game"},
 		{"id": "settings", "label": "Settings"},
 		{"id": "controls", "label": "Controls"},
 		{"id": "quit", "label": "Quit"},
@@ -52,6 +58,12 @@ func _init(core: Node, sfx: SfxPlayer, open_settings: Callable, open_remap: Call
 	add_child(_pause_menu)
 	_pause_menu.action_requested.connect(_on_pause_action)
 
+	# Added last, so it covers whichever menu opened it.
+	_slot_screen = SaveSlotsLayer.new(sfx, _slots)
+	add_child(_slot_screen)
+	_slot_screen.slot_chosen.connect(_on_slot_chosen)
+	_slot_screen.closed.connect(_on_slots_closed)
+
 
 func main_menu_open() -> bool:
 	return _main_menu.visible
@@ -61,10 +73,16 @@ func pause_open() -> bool:
 	return _pause_menu.visible
 
 
+func slots_open() -> bool:
+	return _slot_screen.visible
+
+
 func open_main() -> void:
 	_suspended = null
 	_pause_menu.set_content_visible(true)
-	_main_menu.set_enabled(&"continue", FileAccess.file_exists(save_path))
+	var newest := _slots.newest()
+	_main_menu.set_enabled(&"continue", newest >= 0)
+	_main_menu.set_enabled(&"load", newest >= 0)
 	main_menu_visibility_changed.emit(true)
 	_main_menu.open(null)
 
@@ -72,13 +90,18 @@ func open_main() -> void:
 func open_pause(return_focus: Control) -> void:
 	_suspended = null
 	_pause_menu.set_content_visible(true)
-	_pause_menu.set_enabled(&"load", FileAccess.file_exists(save_path))
+	_pause_menu.set_enabled(&"load", _slots.newest() >= 0)
 	_pause_menu.open(return_focus)
 
 
 func close_pause() -> void:
 	if _pause_menu.visible:
 		_pause_menu.close()
+
+
+func close_slots() -> void:
+	if _slot_screen.visible:
+		_slot_screen.close()
 
 
 ## A Settings or Controls screen is about to cover the open menu; hide its panel without changing the backdrop.
@@ -115,6 +138,8 @@ func _on_main_action(action: StringName) -> void:
 		&"new_tower":
 			_close_main()
 			new_game_requested.emit()
+		&"load":
+			_open_slots(SaveSlotsLayer.LOAD_MODE, _main_menu, _main_menu.button(&"load"))
 		&"settings":
 			_open_settings.call(_main_menu.button(&"settings"))
 		&"controls":
@@ -128,9 +153,9 @@ func _on_pause_action(action: StringName) -> void:
 		&"resume":
 			_pause_menu.close()
 		&"save":
-			_save_game()
+			_open_slots(SaveSlotsLayer.SAVE_MODE, _pause_menu, _pause_menu.button(&"save"))
 		&"load":
-			_load_game()
+			_open_slots(SaveSlotsLayer.LOAD_MODE, _pause_menu, _pause_menu.button(&"load"))
 		&"settings":
 			_open_settings.call(_pause_menu.button(&"settings"))
 		&"controls":
@@ -140,36 +165,74 @@ func _on_pause_action(action: StringName) -> void:
 			open_main()
 
 
+## The menu panel steps aside for the slot screen, the same way it does for Settings and Controls.
+func _open_slots(mode: String, menu: MenuLayer, opener: Control) -> void:
+	_slot_menu = menu
+	_slot_opener = opener
+	menu.set_content_visible(false)
+	_slot_screen.open(mode)
+
+
+## Closing the screen brings its menu back and returns focus to the action that opened it.
+func _on_slots_closed() -> void:
+	if _slot_menu == null:
+		return
+	_slot_menu.set_content_visible(true)
+	if is_instance_valid(_slot_opener) and _slot_opener.is_visible_in_tree():
+		_slot_opener.grab_focus()
+	_slot_menu = null
+	_slot_opener = null
+
+
+## A game is about to replace the menus, so the slot screen closes without resuming one behind it.
+func _finish_slots() -> void:
+	_slot_menu = null
+	_slot_opener = null
+	_slot_screen.close()
+
+
+func _on_slot_chosen(index: int) -> void:
+	if _slot_screen.mode() == SaveSlotsLayer.SAVE_MODE:
+		_save_game(index)
+	else:
+		_load_game(index)
+
+
 func _continue_game() -> void:
-	if not FileAccess.file_exists(save_path):
+	var newest := _slots.newest()
+	if newest < 0:
 		_main_menu.set_status("No saved tower yet.")
 		_main_menu.set_enabled(&"continue", false)
 		return
-	_load_game()
+	_load_game(newest)
 
 
-func _save_game() -> void:
-	var result: Dictionary = _core.SaveGame(save_path)
+func _save_game(index: int) -> void:
+	var result: Dictionary = _core.SaveGame(_slots.path(index))
 	if bool(result["accepted"]):
-		_pause_menu.set_status("Game saved.")
+		_slot_screen.close()
 		_pause_menu.set_enabled(&"load", true)
+		_pause_menu.set_status("Saved to slot %d." % index)
 		_sfx.play(&"save")
 	else:
-		_pause_menu.set_status("Save failed (%s)." % result.get("reason", "error"))
+		_slot_screen.set_status("Save failed (%s)." % result.get("reason", "error"))
 		_sfx.play(&"ui_error")
 
 
-func _load_game() -> void:
-	var result: Dictionary = _core.LoadGame(save_path)
+func _load_game(index: int) -> void:
+	var result: Dictionary = _core.LoadGame(_slots.path(index))
 	if not bool(result["accepted"]):
 		var message := "Load failed (%s)." % result.get("reason", "error")
-		if _main_menu.visible:
+		if _slot_screen.visible:
+			_slot_screen.set_status(message)
+		elif _main_menu.visible:
 			_main_menu.set_status(message)
 		else:
 			_pause_menu.set_status(message)
 		_sfx.play(&"ui_error")
 		return
 	_sfx.play(&"load")
+	_finish_slots()
 	_close_main()
 	close_pause()
 	game_loaded.emit()
