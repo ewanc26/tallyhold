@@ -10,6 +10,7 @@
     "ui_down": { "gamepad": ["dpad_down", "left_y+"], "keyboard": ["Down"] },
     "end_day": { "gamepad": ["right_shoulder"], "keyboard": ["E"] },
     "place_home": { "gamepad": ["left_shoulder"], "keyboard": ["H"] },
-    "upgrade_elevator": { "gamepad": ["y"], "keyboard": ["U"] }
+    "upgrade_elevator": { "gamepad": ["y"], "keyboard": ["U"] },
+    "open_settings": { "gamepad": ["start"], "keyboard": ["O"] }
   }
 }

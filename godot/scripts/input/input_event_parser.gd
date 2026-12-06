@@ -35,6 +35,7 @@ const _LABELS := {
 	"y": "Y",
 	"left_shoulder": "LB",
 	"right_shoulder": "RB",
+	"start": "Start",
 }
 
 

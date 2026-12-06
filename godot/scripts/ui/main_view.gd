@@ -6,6 +6,8 @@ const SEED := 20260512
 const SAVE_PATH := "user://save.json"
 const SFX_INDEX := "res://assets/sfx/index.json"
 
+var settings_path := "user://settings.cfg"
+
 @onready var _core: Node = $SimCore
 
 var _header: Label
@@ -16,6 +18,9 @@ var _floors: VBoxContainer
 var _last_floor_count := 0
 var _default_focus: Button
 var _sfx: SfxPlayer
+var _settings_button: Button
+var _settings: SettingsLayer
+var _window_state: WindowState
 var _buttons: Array[Button] = []
 var _build_kinds: Array[String] = []
 var _build_kind_index := 0
@@ -24,9 +29,13 @@ var _build_selected_button: Button
 
 func _ready() -> void:
 	InputDefaults.install()
+	_window_state = WindowState.new(settings_path)
+	add_child(_window_state)
 	_sfx = SfxPlayer.new()
 	add_child(_sfx)
 	_sfx.load_index(SFX_INDEX)
+	_sfx.load_settings(settings_path)
+	_sfx.changed.connect(_sfx.save_settings)
 	_build_ui()
 	_core.DayResolved.connect(_on_day_resolved)
 	_core.NewGame(SEED)
@@ -35,7 +44,13 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("end_day"):
+	if _settings != null and _settings.visible:
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("open_settings"):
+			_settings.close()
+		return
+	if event.is_action_pressed("open_settings"):
+		_open_settings()
+	elif event.is_action_pressed("end_day"):
 		_core.EndDay()
 	elif event.is_action_pressed("place_home"):
 		_show_result("Place home", _core.PlaceFloor("home"), &"build")
@@ -48,9 +63,20 @@ func _build_ui() -> void:
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
 	add_child(column)
 
+	var top_bar := HBoxContainer.new()
+	top_bar.add_theme_constant_override("separation", 6)
+	column.add_child(top_bar)
+
 	_header = Label.new()
 	_header.add_theme_font_size_override("font_size", 28)
-	column.add_child(_header)
+	_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_bar.add_child(_header)
+
+	_settings_button = _make_button("Settings  [%s]" % InputDefaults.hint(&"open_settings"), "settings_button", _open_settings)
+	_settings_button.custom_minimum_size = Vector2(200, 32)
+	_settings_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_settings_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top_bar.add_child(_settings_button)
 
 	# The tower occupies the left: one shaft column, floors stacked upward, lobby below floor 1.
 	# Controls sit in a sidebar so the tower gets the full height of the window.
@@ -107,7 +133,7 @@ func _build_ui() -> void:
 
 	var controls: Array[Button] = [end_day, build, park, office, cafe, upgrade, prev_kind,
 		_build_selected_button, next_kind, restock, staff, save, load_button]
-	var rows: Array = []
+	var rows: Array = [[_settings_button]]
 	for b in controls:
 		sidebar.add_child(b)
 		rows.append([b])
@@ -116,6 +142,9 @@ func _build_ui() -> void:
 	_message = Label.new()
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_message)
+
+	_settings = SettingsLayer.new(_sfx, _window_state)
+	add_child(_settings)
 
 	# Controller-only play: focus the first action so the d-pad and A reach the menu.
 	_default_focus = end_day
@@ -135,6 +164,10 @@ func _make_button(text: String, node_name: String, on_press: Callable) -> Button
 	b.pressed.connect(on_press)
 	_buttons.append(b)
 	return b
+
+
+func _open_settings() -> void:
+	_settings.open(_settings_button)
 
 
 func _on_day_resolved(payload: Dictionary) -> void:
