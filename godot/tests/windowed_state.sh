@@ -9,3 +9,4 @@ GODOT="${GODOT:-godot}"
 "$GODOT" --path godot -s res://tests/windowed_state.gd -- --phase=panel_fullscreen
 "$GODOT" --path godot -s res://tests/windowed_state.gd -- --phase=resize
 "$GODOT" --path godot -s res://tests/windowed_state.gd -- --phase=native_fullscreen
+"$GODOT" --path godot -s res://tests/windowed_state.gd -- --phase=shortcut

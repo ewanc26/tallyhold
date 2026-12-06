@@ -7,6 +7,7 @@ extends SceneTree
 ##   godot --path godot -s res://tests/windowed_state.gd -- --phase=panel_fullscreen
 ##   godot --path godot -s res://tests/windowed_state.gd -- --phase=resize
 ##   godot --path godot -s res://tests/windowed_state.gd -- --phase=native_fullscreen
+##   godot --path godot -s res://tests/windowed_state.gd -- --phase=shortcut
 ## Needs a display. It is not part of the headless smoke test.
 
 const SETTINGS_PATH := "user://windowed_state_test.cfg"
@@ -15,6 +16,7 @@ const RESIZE_SETTINGS_PATH := "user://resize_state_test.cfg"
 const NATIVE_SETTINGS_PATH := "user://native_state_test.cfg"
 const TEST_SIZE := Vector2i(1000, 700)
 const OTHER_SIZE := Vector2i(800, 600)
+const MAIN_SCENE := "res://scenes/main/main.tscn"
 
 var _failures: Array[String] = []
 
@@ -35,6 +37,8 @@ func _initialize() -> void:
 			await _resize_phase()
 		"native_fullscreen":
 			await _native_fullscreen_phase()
+		"shortcut":
+			await _shortcut_phase()
 		_:
 			_fail("expected --phase=save or --phase=load")
 	_finish()
@@ -123,23 +127,27 @@ func _panel_phase() -> void:
 
 	var toggle := panel.find_child("fullscreen_toggle", true, false) as Button
 	var integer := panel.find_child("integer_scaling_toggle", true, false) as Button
-	_check(toggle != null and integer != null, "Settings has fullscreen and integer-scaling toggles")
-	if toggle == null or integer == null:
+	var saved_label := panel.find_child("settings_saved_label", true, false) as Label
+	_check(toggle != null and integer != null and saved_label != null,
+		"Settings has fullscreen and integer-scaling toggles and a save confirmation")
+	if toggle == null or integer == null or saved_label == null:
 		return
-	_check(toggle.text == "Fullscreen: Off", "the fullscreen toggle starts off")
+	_check(toggle.text.begins_with("Fullscreen: Off") and toggle.text.contains("F11 / Back"),
+		"the fullscreen toggle starts off and shows its shortcut")
 	toggle.grab_focus()
 	toggle.pressed.emit()
 	await create_timer(1.2).timeout
 	_check(_mode_ok(true), "the Settings toggle enters fullscreen")
-	_check(toggle.text == "Fullscreen: On", "the Settings toggle shows fullscreen on")
+	_check(toggle.text.begins_with("Fullscreen: On"), "the Settings toggle shows fullscreen on")
 	_check(toggle.has_focus(), "the Settings toggle keeps focus")
+	_check(saved_label.text == "Saved", "a display save shows its confirmation")
 	var saved := WindowState.load_state(PANEL_SETTINGS_PATH)
 	_check(bool(saved["fullscreen"]), "the fullscreen toggle saves without closing")
 
 	toggle.pressed.emit()
 	await create_timer(1.2).timeout
 	_check(window.mode == Window.MODE_WINDOWED, "the Settings toggle leaves fullscreen")
-	_check(toggle.text == "Fullscreen: Off", "the Settings toggle shows fullscreen off")
+	_check(toggle.text.begins_with("Fullscreen: Off"), "the Settings toggle shows fullscreen off")
 	saved = WindowState.load_state(PANEL_SETTINGS_PATH)
 	_check(not bool(saved["fullscreen"]), "leaving fullscreen saves without closing")
 
@@ -251,6 +259,51 @@ func _native_fullscreen_phase() -> void:
 	keeper.queue_free()
 	await process_frame
 	_remove_file(NATIVE_SETTINGS_PATH)
+
+
+## The fullscreen shortcut works with Settings both closed and open, saving in each direction.
+func _shortcut_phase() -> void:
+	var path := "user://shortcut_state_test.cfg"
+	_remove_file(path)
+	var window := root
+	window.mode = Window.MODE_WINDOWED
+	window.size = Vector2i(1280, 720)
+	await create_timer(0.3).timeout
+
+	var main: Node = (load(MAIN_SCENE) as PackedScene).instantiate()
+	main.set("settings_path", path)
+	root.add_child(main)
+	await create_timer(0.4).timeout
+
+	_press_action(main, &"toggle_fullscreen")
+	await create_timer(1.2).timeout
+	_check(_mode_ok(true), "the fullscreen shortcut enters fullscreen")
+	var state := WindowState.load_state(path)
+	_check(bool(state["fullscreen"]), "the fullscreen shortcut saves without closing")
+
+	var settings := main.find_child("settings_button", true, false) as Button
+	settings.pressed.emit()
+	await create_timer(0.2).timeout
+	var toggle := main.find_child("fullscreen_toggle", true, false) as Button
+	_check(toggle.text.begins_with("Fullscreen: On"), "Settings shows the shortcut's mode")
+	_press_action(main, &"toggle_fullscreen")
+	await create_timer(1.2).timeout
+	_check(window.mode == Window.MODE_WINDOWED, "the fullscreen shortcut leaves fullscreen")
+	_check(toggle.text.begins_with("Fullscreen: Off"),
+		"an open Settings panel follows the fullscreen shortcut")
+	state = WindowState.load_state(path)
+	_check(not bool(state["fullscreen"]), "leaving fullscreen by shortcut saves without closing")
+
+	main.queue_free()
+	await process_frame
+	_remove_file(path)
+
+
+func _press_action(main: Node, action: StringName) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	main.call("_unhandled_input", event)
 
 
 func _near(a: Vector2i, b: Vector2i) -> bool:

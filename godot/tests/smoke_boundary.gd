@@ -81,6 +81,10 @@ func _check_controller_bindings() -> void:
 	_check(_has_joypad_event(&"ui_right"), "ui_right has a gamepad binding")
 	_check(_has_joypad_event(&"end_day"), "end_day has a gamepad binding")
 	_check(_has_joypad_event(&"open_settings"), "open_settings has a gamepad binding")
+	_check(_has_joypad_event(&"toggle_fullscreen"), "toggle_fullscreen has a gamepad binding")
+	var fullscreen_hint := InputDefaults.hint(&"toggle_fullscreen")
+	_check(fullscreen_hint.contains("F11") and fullscreen_hint.contains("Back"),
+		"the fullscreen shortcut names F11 and Back")
 
 
 ## Every action the bindings file names must have gamepad and keyboard events in the file and in the InputMap,
@@ -621,6 +625,8 @@ func _check_settings_panel(main: Node) -> void:
 		"the view loads saved sound settings")
 	_check(label.text == "40%" and mute.text == "Unmute",
 		"the sound controls show the loaded settings")
+	var saved_label := main.find_child("settings_saved_label", true, false) as Label
+	_check(saved_label != null, "settings has a display-save confirmation")
 
 	_check(_has_joypad_event(&"open_settings") and _has_keyboard_event(&"open_settings"),
 		"Settings has gamepad and keyboard shortcuts")
@@ -632,6 +638,8 @@ func _check_settings_panel(main: Node) -> void:
 	settings.pressed.emit()
 	_check(layer.visible, "the Settings button opens the panel")
 	_check(mute.has_focus(), "opening settings focuses its first sound control")
+	_check(fullscreen.text.begins_with("Fullscreen: Off") and fullscreen.text.contains("F11 / Back"),
+		"the Fullscreen button shows its shortcut")
 
 	var core: Node = main.get_node("SimCore")
 	core.NewGame(1)
@@ -690,6 +698,8 @@ func _check_settings_panel(main: Node) -> void:
 		and not bool(display_settings.get_value("window", "maximized", true))
 		and not bool(display_settings.get_value("window", "integer_scaling", true)),
 		"Reset display saves windowed fractional mode")
+	_check(saved_label != null and saved_label.text == "Saved",
+		"saving the display state confirms it")
 
 	close.pressed.emit()
 	_check(not layer.visible and settings.has_focus(),
