@@ -1,15 +1,20 @@
 class_name DebugOverlay
 extends Control
-## Debug-build diagnostics: a persistent DEBUG BUILD banner and a read-only panel toggled with F3 / R3.
-## It reads SimCore.Diagnostics() and refreshes after each day and after each command. A release build does not
-## create it, and the C# side compiles the diagnostics out when TALLYHOLD_DEBUG is not defined.
+## Debug-build diagnostics and save editing: a persistent DEBUG BUILD banner and a panel toggled with F3 / R3.
+## It reads SimCore.Diagnostics() and refreshes after each day and after each command. The edit buttons apply the
+## same typed patches as the CLI through SimCore.DebugSaveEdit(), to user://debug_edited_save.json. A release
+## build does not create it, and the C# side compiles the diagnostics and editing out.
 
 const TOGGLE_ACTION := &"toggle_debug"
+const EDIT_SAVE := "user://debug_edited_save.json"
 
 var _core: Node
 var _banner: Label
 var _panel: PanelContainer
 var _text: Label
+var _edit_status: Label
+var _edit_coins: Button
+var _previous_focus: Control
 
 
 ## Editor runs and debug exports. A release export has neither marker.
@@ -54,12 +59,36 @@ func _init(core: Node) -> void:
 	margin.add_theme_constant_override("margin_bottom", 8)
 	_panel.add_child(margin)
 
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	margin.add_child(column)
+
+	var edits := GridContainer.new()
+	edits.name = "debug_edit_buttons"
+	edits.columns = 2
+	edits.add_theme_constant_override("h_separation", 6)
+	edits.add_theme_constant_override("v_separation", 4)
+	column.add_child(edits)
+	_edit_coins = _add_edit_button(edits, "debug_edit_coins_button", "Coins +100", _on_edit_coins)
+	_add_edit_button(edits, "debug_edit_satisfaction_button", "Satisfaction +10", _on_edit_satisfaction)
+	_add_edit_button(edits, "debug_edit_stock_button", "Stock +10", _on_edit_stock)
+	_add_edit_button(edits, "debug_edit_demand_button", "Demand +10", _on_edit_demand)
+	_add_edit_button(edits, "debug_edit_elevator_button", "Elevator +1", _on_edit_elevator)
+
+	_edit_status = Label.new()
+	_edit_status.name = "debug_edit_status_label"
+	_edit_status.text = "Edits write %s and tag it edited." % EDIT_SAVE
+	_edit_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_edit_status.custom_minimum_size.y = 28
+	_edit_status.add_theme_font_size_override("font_size", 11)
+	column.add_child(_edit_status)
+
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	margin.add_child(scroll)
+	column.add_child(scroll)
 
 	_text = Label.new()
 	_text.name = "debug_text_label"
@@ -79,10 +108,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Opening the panel focuses the first edit button so the d-pad reaches the edits; closing restores focus.
 func toggle() -> void:
 	_panel.visible = not _panel.visible
 	if _panel.visible:
+		_previous_focus = get_viewport().gui_get_focus_owner()
 		refresh()
+		_edit_coins.grab_focus()
+	elif is_instance_valid(_previous_focus):
+		_previous_focus.grab_focus()
 
 
 ## Rebuilds the read-only text from SimCore.Diagnostics(). The banner stays up while the panel is closed.
@@ -95,10 +129,88 @@ func _on_day_resolved(_payload: Dictionary) -> void:
 	refresh()
 
 
+func _on_edit_coins() -> void:
+	var data: Dictionary = _core.Diagnostics()
+	_apply_edit({"schemaVersion": 1, "coins": int(data.get("coins", 0)) + 100})
+
+
+func _on_edit_satisfaction() -> void:
+	var residents: Array = _core.Diagnostics().get("residents", [])
+	if residents.is_empty():
+		_edit_status.text = "No residents to edit."
+		return
+	var resident: Dictionary = residents[0]
+	_apply_edit({"schemaVersion": 1, "residents": [{
+		"id": int(resident.get("id", 0)),
+		"satisfaction": mini(100, int(resident.get("satisfaction", 0)) + 10),
+	}]})
+
+
+func _on_edit_stock() -> void:
+	var shops: Array = _core.Diagnostics().get("shops", [])
+	if shops.is_empty():
+		_edit_status.text = "No shop to edit."
+		return
+	var shop: Dictionary = shops[0]
+	_apply_edit({"schemaVersion": 1, "floors": [{
+		"id": int(shop.get("id", 0)),
+		"stock": mini(100, int(shop.get("stock", 0)) + 10),
+	}]})
+
+
+func _on_edit_demand() -> void:
+	var shops: Array = _core.Diagnostics().get("shops", [])
+	if shops.is_empty():
+		_edit_status.text = "No shop to edit."
+		return
+	var shop: Dictionary = shops[0]
+	_apply_edit({"schemaVersion": 1, "floors": [{
+		"id": int(shop.get("id", 0)),
+		"demand": mini(100, int(shop.get("demand", 0)) + 10),
+	}]})
+
+
+func _on_edit_elevator() -> void:
+	var elevator: Dictionary = _core.Diagnostics().get("elevator", {})
+	var speed := int(elevator.get("speed", 1))
+	var max_speed := int(elevator.get("max_speed", speed))
+	_apply_edit({"schemaVersion": 1, "elevatorSpeed": mini(max_speed, speed + 1)})
+
+
+## Saves the live game first, so the patch starts from what is on screen, then reloads the edited state.
+func _apply_edit(patch: Dictionary) -> void:
+	var saved: Dictionary = _core.SaveGame(EDIT_SAVE)
+	if not bool(saved.get("accepted", false)):
+		_edit_status.text = "Cannot save for editing: %s" % saved.get("reason", "error")
+		return
+	var result: Dictionary = _core.DebugSaveEdit(JSON.stringify(patch), EDIT_SAVE)
+	if not bool(result.get("accepted", false)):
+		_edit_status.text = "Edit rejected: %s" % result.get("detail", result.get("reason", "error"))
+		return
+	var view := get_parent()
+	if view != null and view.has_method("_refresh"):
+		view.call("_refresh", _core.Snapshot())
+	refresh()
+	_edit_status.text = "Edited; the save is tagged edited."
+
+
+func _add_edit_button(parent: Control, node_name: String, label: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = label
+	button.add_theme_font_size_override("font_size", 11)
+	button.focus_mode = Control.FOCUS_ALL
+	button.pressed.connect(action)
+	parent.add_child(button)
+	return button
+
+
 func _format(data: Dictionary) -> String:
 	var lines: Array[String] = []
 	lines.append("TALLYHOLD DIAGNOSTICS  schema %d" % int(data.get("schema_version", 0)))
 	lines.append("Day %d  hash %s" % [int(data.get("day", 0)), String(data.get("state_hash", ""))])
+	if bool(data.get("edited", false)):
+		lines.append("EDITED SAVE  -  written by the debug editor")
 
 	var elevator: Dictionary = data.get("elevator", {})
 	lines.append("Elevator  speed %d / %d  -  %d trips/day  -  %d residents" % [

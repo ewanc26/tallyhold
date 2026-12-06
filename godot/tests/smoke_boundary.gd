@@ -53,6 +53,7 @@ func _initialize() -> void:
 		_check(payload["snapshot"]["day"] == 1, "snapshot shows day 1 after one day")
 
 	_check_debug_diagnostics(main, core)
+	await _check_debug_editing(main, core)
 	_check(main.is_inside_tree(), "scene is in the tree")
 	_check(not _focus_is_null(main), "a button has focus for gamepad navigation")
 	_check_floor_kinds(main)
@@ -454,6 +455,7 @@ func _check_debug_diagnostics(main: Node, core: Node) -> void:
 		"the overlay shows rule firings and the event log")
 	_check(shown.contains("Hive hidden weights") and shown.contains("Hive output weights"),
 		"the overlay shows the hive weights")
+	_check(data.has("coins") and data.has("edited"), "diagnostics include coins and the edited tag")
 	_check((data["day_hashes"] as Array).size() == 1, "each resolved day keeps its state hash")
 	_press_action(overlay, &"toggle_debug")
 	_check(not panel.visible, "the debug toggle closes the diagnostics panel")
@@ -470,6 +472,73 @@ func _check_debug_diagnostics(main: Node, core: Node) -> void:
 	_check((bare.Diagnostics()["day_hashes"] as Array).is_empty(), "a new game clears the day history")
 	root.remove_child(bare)
 	bare.free()
+
+
+## The overlay edits the live game through the same typed patches as the CLI: coins, elevator, stock and demand
+## change, the save keeps its backup, and the result is tagged edited. Satisfaction says when there is no resident.
+func _check_debug_editing(main: Node, core: Node) -> void:
+	var overlay := main.find_child("debug_overlay", true, false) as Control
+	var coins := main.find_child("debug_edit_coins_button", true, false) as Button
+	var satisfaction := main.find_child("debug_edit_satisfaction_button", true, false) as Button
+	var stock := main.find_child("debug_edit_stock_button", true, false) as Button
+	var demand := main.find_child("debug_edit_demand_button", true, false) as Button
+	var elevator := main.find_child("debug_edit_elevator_button", true, false) as Button
+	var status := main.find_child("debug_edit_status_label", true, false) as Label
+	_check(overlay != null and coins != null and satisfaction != null and stock != null and demand != null
+		and elevator != null and status != null, "the overlay exposes the save-edit buttons and status")
+	if overlay == null or coins == null or satisfaction == null or stock == null or demand == null \
+			or elevator == null or status == null:
+		return
+	for button in [coins, satisfaction, stock, demand, elevator]:
+		_check(button.focus_mode == Control.FOCUS_ALL, "%s is reachable with a controller" % button.name)
+
+	var cafe: Dictionary = core.PlaceFloor("cafe")
+	_press_action(overlay, &"toggle_debug")
+	_check(coins.has_focus(), "opening the panel focuses its first edit action")
+
+	var before_coins := int(core.Snapshot()["coins"])
+	coins.pressed.emit()
+	_check(int(core.Snapshot()["coins"]) == before_coins + 100, "Coins +100 edits the live game")
+	_check(bool(core.Diagnostics()["edited"]), "an edited state carries the edited tag")
+	var save_path := "user://debug_edited_save.json"
+	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	_check(typeof(saved) == TYPE_DICTIONARY and bool(saved.get("edited", false)),
+		"the edited save file is tagged edited")
+
+	var before_speed := int(core.Snapshot()["elevator_speed"])
+	elevator.pressed.emit()
+	_check(int(core.Snapshot()["elevator_speed"]) == mini(before_speed + 1, 10),
+		"Elevator +1 edits the live game")
+	_check(FileAccess.file_exists(save_path + ".bak"), "a second edit keeps the previous save as a backup")
+
+	if bool(cafe.get("accepted", false)):
+		var before_stock := int((core.Diagnostics()["shops"] as Array)[0]["stock"])
+		stock.pressed.emit()
+		_check(int((core.Diagnostics()["shops"] as Array)[0]["stock"]) == before_stock + 10,
+			"Stock +10 edits the first shop")
+		var before_demand := int((core.Diagnostics()["shops"] as Array)[0]["demand"])
+		demand.pressed.emit()
+		_check(int((core.Diagnostics()["shops"] as Array)[0]["demand"]) == before_demand + 10,
+			"Demand +10 edits the first shop")
+
+	var residents: Array = core.Diagnostics()["residents"]
+	var before_satisfaction := 0
+	if not residents.is_empty():
+		before_satisfaction = int(residents[0]["satisfaction"])
+	satisfaction.pressed.emit()
+	if residents.is_empty():
+		_check(status.text.contains("No residents"), "Satisfaction says when there is no resident to edit")
+	else:
+		_check(int((core.Diagnostics()["residents"] as Array)[0]["satisfaction"])
+			== mini(before_satisfaction + 10, 100), "Satisfaction +10 edits the first resident")
+
+	_press_action(overlay, &"toggle_debug")
+	_check(not (main.find_child("debug_overlay_panel", true, false) as Control).visible,
+		"the debug toggle closes the edit panel")
+	_remove_saves(save_path)
+	# Each edit rebuilds the floor panels; let their queued frees run before the test exits.
+	await process_frame
+	await process_frame
 
 
 ## The Credits and support screen opens from the main menu, every support link is focusable, and cancel closes it
