@@ -11,6 +11,7 @@ var _sound: SoundControls
 var _reset: Button
 var _fullscreen: Button
 var _integer: Button
+var _display_reset: Button
 var _close: Button
 var _return_focus: Control
 
@@ -80,6 +81,16 @@ func _init(sfx: SfxPlayer, window_state: WindowState) -> void:
 	_integer.focus_entered.connect(_sfx.play.bind(&"ui_move"))
 	box.add_child(_integer)
 
+	_display_reset = Button.new()
+	_display_reset.name = "reset_display_button"
+	_display_reset.text = "Reset display"
+	_display_reset.custom_minimum_size = Vector2(0, 36)
+	_display_reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_display_reset.pressed.connect(_sfx.play.bind(&"ui_accept"))
+	_display_reset.pressed.connect(_reset_display)
+	_display_reset.focus_entered.connect(_sfx.play.bind(&"ui_move"))
+	box.add_child(_display_reset)
+
 	_close = Button.new()
 	_close.name = "settings_close_button"
 	_close.text = "Close"
@@ -91,7 +102,7 @@ func _init(sfx: SfxPlayer, window_state: WindowState) -> void:
 	box.add_child(_close)
 
 	var sound_controls := _sound.controls()
-	FocusGrid.link_rows([sound_controls, [_reset], [_fullscreen], [_integer], [_close]])
+	FocusGrid.link_rows([sound_controls, [_reset], [_fullscreen], [_integer], [_display_reset], [_close]])
 	# The action rows each have one control, so every sound control leads down to Reset.
 	for button in sound_controls:
 		button.focus_neighbor_bottom = button.get_path_to(_reset)
@@ -139,6 +150,13 @@ func _sync_integer_scaling() -> void:
 
 func _set_integer_text(integer: bool) -> void:
 	_integer.text = "Integer scaling: On" if integer else "Integer scaling: Off"
+
+
+func _reset_display() -> void:
+	_window_state.reset_display()
+	_sync_fullscreen()
+	_sync_integer_scaling()
+	_display_reset.grab_focus()
 
 
 func close() -> void:
