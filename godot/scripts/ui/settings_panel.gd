@@ -15,14 +15,17 @@ var _fullscreen: Button
 var _integer: Button
 var _display_reset: Button
 var _remap_controls: Button
+var _slow: Button
+var _animation: AnimationSpeed
 var _close: Button
 var _saved: Label
 var _saved_timer: Timer
 var _return_focus: Control
 
 
-func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings) -> void:
+func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings, animation: AnimationSpeed) -> void:
 	_sfx = sfx
+	_animation = animation
 	_window_state = window_state
 	_bindings = bindings
 	_window_state.saved.connect(_on_saved)
@@ -115,6 +118,20 @@ func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings) -
 	_display_reset.focus_entered.connect(_sfx.play.bind(&"ui_move"))
 	box.add_child(_display_reset)
 
+	var game := Label.new()
+	game.text = "Game"
+	game.add_theme_color_override("font_color", Color(0.64, 0.663, 0.71, 1))
+	box.add_child(game)
+
+	_slow = Button.new()
+	_slow.name = "slow_animations_toggle"
+	_slow.custom_minimum_size = Vector2(0, 36)
+	_slow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_slow.pressed.connect(_sfx.play.bind(&"ui_accept"))
+	_slow.pressed.connect(_toggle_slow)
+	_slow.focus_entered.connect(_sfx.play.bind(&"ui_move"))
+	box.add_child(_slow)
+
 	var controls := Label.new()
 	controls.text = "Controls"
 	controls.add_theme_color_override("font_color", Color(0.64, 0.663, 0.71, 1))
@@ -142,7 +159,7 @@ func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings) -
 
 	var sound_controls := _sound.controls()
 	FocusGrid.link_rows([sound_controls, [_reset], [_fullscreen], [_integer], [_display_reset],
-		[_remap_controls], [_close]])
+		[_slow], [_remap_controls], [_close]])
 	# The action rows each have one control, so every sound control leads down to Reset.
 	for button in sound_controls:
 		button.focus_neighbor_bottom = button.get_path_to(_reset)
@@ -154,6 +171,7 @@ func open(return_focus: Control) -> void:
 	_saved.text = ""
 	_saved_timer.stop()
 	sync_display()
+	_set_slow_text(_animation.is_slow())
 	_sound.controls()[0].grab_focus()
 
 
@@ -202,6 +220,16 @@ func _reset_display() -> void:
 	_window_state.reset_display()
 	sync_display()
 	_display_reset.grab_focus()
+
+
+func _toggle_slow() -> void:
+	_animation.set_slow(not _animation.is_slow())
+	_set_slow_text(_animation.is_slow())
+	_slow.grab_focus()
+
+
+func _set_slow_text(slow: bool) -> void:
+	_slow.text = "Slow animations: %s" % ("On" if slow else "Off")
 
 
 func _on_saved() -> void:

@@ -23,6 +23,7 @@ var _pause_button: Button
 var _game_column: VBoxContainer
 var _menus: MenuController
 var _settings: SettingsLayer
+var _animation: AnimationSpeed
 var _remap: RemapLayer
 var _bindings: InputBindings
 var _window_state: WindowState
@@ -197,7 +198,11 @@ func _build_ui() -> void:
 	_menus.main_menu_visibility_changed.connect(_on_main_menu_visibility)
 	add_child(_menus)
 
-	_settings = SettingsLayer.new(_sfx, _window_state, _bindings)
+	_animation = AnimationSpeed.new()
+	_animation.load_settings(settings_path)
+	_animation.changed.connect(_apply_animation_speed)
+	_apply_animation_speed()
+	_settings = SettingsLayer.new(_sfx, _window_state, _bindings, _animation)
 	_settings.remap_requested.connect(_open_remap)
 	_settings.closed.connect(_on_modal_closed)
 	add_child(_settings)
@@ -248,6 +253,11 @@ func _start_new_game() -> void:
 	_core.NewGame(SEED)
 	_refresh(_core.Snapshot())
 	_default_focus.grab_focus()
+
+
+## Applies the slow-animations option to the elevator shaft.
+func _apply_animation_speed() -> void:
+	_shaft.set_time_scale(_animation.time_scale())
 
 
 func _on_game_loaded() -> void:
