@@ -52,6 +52,16 @@ func _initialize() -> void:
 			"payload has day, report and snapshot")
 		_check(payload["snapshot"]["day"] == 1, "snapshot shows day 1 after one day")
 
+	var summary := main.find_child("message_label", true, false) as Label
+	_check(summary != null and summary.text.begins_with("Day 1 ended:"),
+		"a resolved day shows a status summary")
+	_check(summary != null and summary.text.contains("elevator trip")
+		and summary.text.contains("coins earned"),
+		"the day summary names trips and income")
+	_check(DaySummary.format({"elevator_trips": 1, "arrivals": 1, "departures": 0, "income": 1}, 4)
+		== "Day 4 ended: 1 elevator trip, 1 arrival, 0 departures, 1 coin earned.",
+		"the day summary pluralises its counts")
+
 	_check_debug_diagnostics(main, core)
 	await _check_debug_editing(main, core)
 	_check(main.is_inside_tree(), "scene is in the tree")
