@@ -19,6 +19,8 @@ var _pause_menu: MenuLayer
 var _slot_screen: SaveSlotsLayer
 var _slot_menu: MenuLayer
 var _slot_opener: Control
+var _credits: CreditsLayer
+var _credits_menu: MenuLayer
 var _suspended: MenuLayer
 
 
@@ -40,6 +42,7 @@ func _init(core: Node, sfx: SfxPlayer, open_settings: Callable, open_remap: Call
 		{"id": "load", "label": "Load game"},
 		{"id": "settings", "label": "Settings"},
 		{"id": "controls", "label": "Controls"},
+		{"id": "credits", "label": "Credits and support"},
 		{"id": "quit", "label": "Quit"},
 	], true)
 	_main_menu.name = "main_menu_layer"
@@ -52,6 +55,7 @@ func _init(core: Node, sfx: SfxPlayer, open_settings: Callable, open_remap: Call
 		{"id": "load", "label": "Load game"},
 		{"id": "settings", "label": "Settings"},
 		{"id": "controls", "label": "Controls"},
+		{"id": "credits", "label": "Credits and support"},
 		{"id": "main_menu", "label": "Main menu"},
 	], false)
 	_pause_menu.name = "pause_menu_layer"
@@ -64,6 +68,10 @@ func _init(core: Node, sfx: SfxPlayer, open_settings: Callable, open_remap: Call
 	_slot_screen.slot_chosen.connect(_on_slot_chosen)
 	_slot_screen.closed.connect(_on_slots_closed)
 
+	_credits = CreditsLayer.new(sfx)
+	add_child(_credits)
+	_credits.closed.connect(_on_credits_closed)
+
 
 func main_menu_open() -> bool:
 	return _main_menu.visible
@@ -75,6 +83,10 @@ func pause_open() -> bool:
 
 func slots_open() -> bool:
 	return _slot_screen.visible
+
+
+func credits_open() -> bool:
+	return _credits.visible
 
 
 func open_main() -> void:
@@ -102,6 +114,11 @@ func close_pause() -> void:
 func close_slots() -> void:
 	if _slot_screen.visible:
 		_slot_screen.back()
+
+
+func close_credits() -> void:
+	if _credits.visible:
+		_credits.close()
 
 
 ## A Settings or Controls screen is about to cover the open menu; hide its panel without changing the backdrop.
@@ -144,6 +161,8 @@ func _on_main_action(action: StringName) -> void:
 			_open_settings.call(_main_menu.button(&"settings"))
 		&"controls":
 			_open_remap.call(_main_menu.button(&"controls"))
+		&"credits":
+			_open_credits(_main_menu, _main_menu.button(&"credits"))
 		&"quit":
 			get_tree().quit()
 
@@ -160,9 +179,29 @@ func _on_pause_action(action: StringName) -> void:
 			_open_settings.call(_pause_menu.button(&"settings"))
 		&"controls":
 			_open_remap.call(_pause_menu.button(&"controls"))
+		&"credits":
+			_open_credits(_pause_menu, _pause_menu.button(&"credits"))
 		&"main_menu":
 			_pause_menu.close()
 			open_main()
+
+
+## The menu panel steps aside for the credits screen, the same way it does for the slot screen.
+func _open_credits(menu: MenuLayer, opener: Control) -> void:
+	_credits_menu = menu
+	menu.set_content_visible(false)
+	_credits.open(opener)
+
+
+## Closing the screen brings its menu back and returns focus to the action that opened it.
+func _on_credits_closed() -> void:
+	if _credits_menu == null:
+		return
+	_credits_menu.set_content_visible(true)
+	var opener := _credits.return_focus()
+	if is_instance_valid(opener) and opener.is_visible_in_tree():
+		opener.grab_focus()
+	_credits_menu = null
 
 
 ## The menu panel steps aside for the slot screen, the same way it does for Settings and Controls.

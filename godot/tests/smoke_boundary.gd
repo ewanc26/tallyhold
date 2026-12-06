@@ -219,6 +219,7 @@ func _check_menus(main: Node) -> void:
 	_check(continue_button.disabled, "Continue is disabled when there is no save")
 	_check(main_load.disabled, "main Load game is disabled when there is no save")
 	_check(new_tower.has_focus(), "the main menu focuses its first enabled action")
+	await _check_credits(main)
 	_check(not pause_button.is_visible_in_tree(), "the game is hidden behind the main menu")
 	await _check_focus_neighbours(main)
 
@@ -246,6 +247,19 @@ func _check_menus(main: Node) -> void:
 	pause_button.pressed.emit()
 	_check(pause_menu.visible and resume.has_focus(), "the Pause button opens the pause menu on Resume")
 	_check(load_button.disabled, "pause Load game is disabled when there is no save")
+	var pause_credits := main.find_child("pause_menu_credits_button", true, false) as Button
+	var credits_layer := main.find_child("credits_layer", true, false) as Control
+	var credits_close := main.find_child("credits_close_button", true, false) as Button
+	_check(pause_credits != null and credits_layer != null and credits_close != null,
+		"the pause menu exposes the credits screen")
+	if pause_credits != null and credits_layer != null and credits_close != null:
+		pause_credits.pressed.emit()
+		var credits_focus := main.get_viewport().gui_get_focus_owner()
+		_check(credits_layer.visible and credits_focus != null and credits_layer.is_ancestor_of(credits_focus),
+			"the pause menu opens the credits screen on a focusable action")
+		credits_close.pressed.emit()
+		_check(not credits_layer.visible and pause_menu.visible and pause_credits.has_focus(),
+			"closing the credits screen returns focus to the pause menu")
 	save.pressed.emit()
 	_check(slots_screen.visible and slots_title.text == "Save game", "pause Save game opens the slots")
 	_check(slot1.has_focus() and slot3.text.contains("Empty"),
@@ -398,6 +412,46 @@ func _check_menus(main: Node) -> void:
 	slots_back.pressed.emit()
 	_check(pause_menu.visible and load_button.disabled, "deleting every save disables Load game")
 	resume.pressed.emit()
+
+
+## The Credits and support screen opens from the main menu, every support link is focusable, and cancel closes it
+## without closing the menu behind it. Each link is a normal action, so the d-pad reaches it and A opens it.
+func _check_credits(main: Node) -> void:
+	var main_menu := main.find_child("main_menu_layer", true, false) as Control
+	var main_credits := main.find_child("main_menu_credits_button", true, false) as Button
+	var credits := main.find_child("credits_layer", true, false) as Control
+	var close := main.find_child("credits_close_button", true, false) as Button
+	var support_page := main.find_child("credits_link_support_page_button", true, false) as Button
+	var github := main.find_child("credits_link_github_button", true, false) as Button
+	var liberapay := main.find_child("credits_link_liberapay_button", true, false) as Button
+	var kofi := main.find_child("credits_link_kofi_button", true, false) as Button
+	_check(main_menu != null and main_credits != null and credits != null and close != null
+		and support_page != null and github != null and liberapay != null and kofi != null,
+		"the main menu exposes the credits screen and its support links")
+	if main_menu == null or main_credits == null or credits == null or close == null \
+			or support_page == null or github == null or liberapay == null or kofi == null:
+		return
+
+	_check(CreditsLayer.SUPPORT_LINKS.size() == 4, "the credits screen names four support links")
+	for link in CreditsLayer.SUPPORT_LINKS:
+		_check(String(link["url"]).begins_with("https://") and String(link["label"]) != "",
+			"support link %s has a label and an https address" % link["id"])
+	var links: Array[Button] = [support_page, github, liberapay, kofi]
+	for link_button in links:
+		_check(link_button.focus_mode == Control.FOCUS_ALL,
+			"%s is reachable with a controller" % link_button.name)
+
+	main_credits.pressed.emit()
+	var panel := main_menu.find_child("menu_panel", true, false) as Control
+	_check(credits.visible and support_page.has_focus(),
+		"Credits opens the credits screen on its first support link")
+	_check(panel != null and not panel.visible, "the menu panel steps aside for the credits screen")
+	await _check_focus_neighbours(main)
+
+	_press_action(main, &"ui_cancel")
+	_check(not credits.visible and main_menu.visible and main_credits.has_focus(),
+		"cancel closes the credits screen and returns focus to its menu action")
+	_check(panel != null and panel.visible, "the menu panel returns behind the credits screen")
 
 
 func _has_joypad_event(action: StringName) -> bool:
