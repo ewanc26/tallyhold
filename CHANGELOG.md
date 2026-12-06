@@ -15,6 +15,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 - A Fullscreen toggle in Settings switches the window mode without the OS and keeps focus on the toggle. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - The interface scales with the window, so fullscreen stays readable instead of rendering at the base window size. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - An Integer scaling setting keeps pixel art crisp at whole-number scales, is saved with the window state, and prevents the window shrinking below the base size while it is on. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
+- A Reset display action in Settings returns to a windowed window with fractional scaling at the 1280×720 base size, whatever the current mode or scaling, and saves it immediately. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - Display toggles save as soon as the window mode settles instead of waiting for the window to close. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - Window resizes save once they settle, so a resized window is kept even without closing the game. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - Maximizing the window saves its state immediately, without waiting for the window to close. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
