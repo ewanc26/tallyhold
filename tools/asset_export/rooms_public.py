@@ -134,8 +134,11 @@ def lobby(c, slot, row):
     style = row["style"]
     if slot == "background":
         _background(c, style, row)
+        rooms_floor.ceiling(c)
     elif slot == "shaft":
         _shaft(c, style, row)
+    elif slot == "furniture":
+        rooms_floor.lobby_furniture(c, row)
     elif slot == "car":
         _car(c, style, row)
     elif slot == "floor":
