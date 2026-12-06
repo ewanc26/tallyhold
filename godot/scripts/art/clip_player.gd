@@ -21,9 +21,9 @@ var _running := false
 
 
 ## Starts `clip_id` for this figure from the beginning. Safe to call while another clip is playing: the old clip stops.
-func setup(clip_id: String, variation: int, cycles: int = 0) -> void:
-	_clip_id = clip_id
-	_clip = SpriteSheet.clip(clip_id)
+func setup(clip: String, variation: int, cycles: int = 0) -> void:
+	_clip_id = clip
+	_clip = SpriteSheet.clip(clip)
 	_variation = variation
 	_cycles = cycles
 	var width := int(_clip.get("frameWidth", 0)) * SCALE
