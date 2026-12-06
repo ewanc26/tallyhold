@@ -146,7 +146,22 @@ func _format(data: Dictionary) -> String:
 			lines.append("  day %d: %s" % [int(recorded.get("day", 0)), String(recorded.get("type", ""))])
 
 	var hive: Dictionary = data.get("hive", {})
-	lines.append("Hive  hidden weights %d  output weights %d" % [
-		(hive.get("hidden_weights", []) as Array).size(),
-		(hive.get("output_weights", []) as Array).size()])
+	lines.append("Hive hidden weights (%d)" % (hive.get("hidden_weights", []) as Array).size())
+	lines.append_array(_weight_lines(hive.get("hidden_weights", [])))
+	lines.append("Hive output weights (%d)" % (hive.get("output_weights", []) as Array).size())
+	lines.append_array(_weight_lines(hive.get("output_weights", [])))
 	return "\n".join(lines)
+
+
+## Eight weights per row keeps the fixed-point numbers readable in the narrow panel.
+func _weight_lines(values: Array) -> Array[String]:
+	var lines: Array[String] = []
+	var row: Array[String] = []
+	for value in values:
+		row.append(str(int(value)))
+		if row.size() == 8:
+			lines.append("  " + " ".join(row))
+			row = []
+	if not row.is_empty():
+		lines.append("  " + " ".join(row))
+	return lines
