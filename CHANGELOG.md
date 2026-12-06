@@ -9,6 +9,9 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- Debug builds can edit a save from the headless CLI (`--edit` with a typed JSON patch) or from buttons on the diagnostics overlay. Edits are range- and reference-checked, each write keeps the previous file as `.bak`, and `--unsafe` skips the checks for testing broken states while logging every write. Every save written in a debug build is tagged `edited`, and the tag stays in the file (save format version 3; versions 1 and 2 still load). ([#42](https://github.com/ewanc26/tallyhold/pull/42))
+- The headless CLI replays a decimal seed and command list (`--replay`), records a state hash per day, and compares the run with a saved state or expected day hashes, naming the first day that diverged. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
+- The CLI can write a scenario's final state with `--save`, so a replay has a saved state to compare against. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - A main menu opens on launch with Continue (enabled when a save exists), New tower, Load game, Settings, Controls and Quit. Escape or the sidebar Pause button opens a pause menu with Resume, Save game, Load game, Settings, Controls and Main menu. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - A Credits and support screen opens from the main menu and the pause menu, is fully controller-navigable, names who made the game, and links the developer's support pages (website, GitHub, Liberapay and Ko-fi). ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - The Credits and support screen shows the game version from `project.godot`, whether the build is a developer or release build, and the Godot and platform versions. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
