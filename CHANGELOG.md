@@ -9,6 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- The status line under the tower reports each resolved day's elevator trips, arrivals, departures and coins earned, so the day-end and income sounds always have a visual equivalent. ([#43](https://github.com/ewanc26/tallyhold/pull/43))
 - Debug builds can edit a save from the headless CLI (`--edit` with a typed JSON patch) or from buttons on the diagnostics overlay. Edits are range- and reference-checked, each write keeps the previous file as `.bak`, and `--unsafe` skips the checks for testing broken states while logging every write. Every save written in a debug build is tagged `edited`, and the tag stays in the file (save format version 3; versions 1 and 2 still load). ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - The headless CLI replays a decimal seed and command list (`--replay`), records a state hash per day, and compares the run with a saved state or expected day hashes, naming the first day that diverged. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - The CLI can write a scenario's final state with `--save`, so a replay has a saved state to compare against. ([#42](https://github.com/ewanc26/tallyhold/pull/42))

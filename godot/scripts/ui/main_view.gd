@@ -187,6 +187,7 @@ func _build_ui() -> void:
 	FocusGrid.link_rows(rows)
 
 	_message = Label.new()
+	_message.name = "message_label"
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_message)
 
@@ -276,8 +277,8 @@ func _refresh_hints() -> void:
 
 func _on_day_resolved(payload: Dictionary) -> void:
 	var report: Dictionary = payload["report"]
-	# The last command's feedback belongs to the day it was issued; a new day starts clean.
-	_message.text = ""
+	# The last command's feedback belongs to the day it was issued; replace it with the day's summary.
+	_message.text = DaySummary.format(report, int(payload["snapshot"]["day"]))
 	_sfx.play(&"day_end")
 	if int(report["income"]) > 0:
 		_sfx.play(&"coin")
