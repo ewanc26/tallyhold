@@ -6,6 +6,8 @@ extends Node
 ## A display reset returns to the base size in windowed, fractional mode. Saving keeps the other sections, such
 ## as sound, and saving sound keeps this one.
 
+signal saved
+
 const SECTION := "window"
 const MIN_WINDOW_SIZE := Vector2i(64, 64)
 const SAVE_DELAY := 0.75
@@ -59,6 +61,13 @@ func _ready() -> void:
 ## Writes the state once a Display change has had time to finish, without waiting for the window to close.
 func request_save() -> void:
 	_save_settle.start()
+
+
+## Switches between windowed and fullscreen and saves once the mode settles.
+func toggle_fullscreen() -> void:
+	var fullscreen := not _is_fullscreen(get_window())
+	get_window().mode = Window.MODE_FULLSCREEN if fullscreen else Window.MODE_WINDOWED
+	request_save()
 
 
 ## Returns to a windowed, fractional-scale window at the base size, whatever the current mode, and saves it.
@@ -118,7 +127,8 @@ func save() -> void:
 	var integer_scaling := window.content_scale_stretch == Window.CONTENT_SCALE_STRETCH_INTEGER
 	if not maximized and not fullscreen:
 		_last_windowed = window.size
-	save_state(_path, _last_windowed, maximized, fullscreen, integer_scaling)
+	if save_state(_path, _last_windowed, maximized, fullscreen, integer_scaling):
+		saved.emit()
 
 
 ## The resize that comes with maximizing or going fullscreen can arrive before the mode changes, so commit
@@ -185,9 +195,9 @@ static func apply_integer_scaling(window: Window, integer_scaling: bool) -> void
 
 ## Saves the maximized, fullscreen and integer-scaling flags and, when size is positive, the windowed size.
 ## A zero size keeps the saved size, so closing while maximized or fullscreen does not replace the last
-## windowed size.
+## windowed size. Returns false when the file cannot be written.
 static func save_state(path: String, size: Vector2i, maximized: bool, fullscreen: bool,
-		integer_scaling: bool) -> void:
+		integer_scaling: bool) -> bool:
 	var config := ConfigFile.new()
 	config.load(path)
 	if size.x > 0 and size.y > 0:
@@ -199,3 +209,5 @@ static func save_state(path: String, size: Vector2i, maximized: bool, fullscreen
 	var error := config.save(path)
 	if error != OK:
 		push_warning("WindowState: cannot save settings to %s" % path)
+		return false
+	return true

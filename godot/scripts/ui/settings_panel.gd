@@ -13,12 +13,20 @@ var _fullscreen: Button
 var _integer: Button
 var _display_reset: Button
 var _close: Button
+var _saved: Label
+var _saved_timer: Timer
 var _return_focus: Control
 
 
 func _init(sfx: SfxPlayer, window_state: WindowState) -> void:
 	_sfx = sfx
 	_window_state = window_state
+	_window_state.saved.connect(_on_saved)
+	_saved_timer = Timer.new()
+	_saved_timer.one_shot = true
+	_saved_timer.wait_time = 1.5
+	_saved_timer.timeout.connect(_clear_saved)
+	add_child(_saved_timer)
 	custom_minimum_size = Vector2(360, 0)
 
 	var margin := MarginContainer.new()
@@ -56,10 +64,22 @@ func _init(sfx: SfxPlayer, window_state: WindowState) -> void:
 	_reset.focus_entered.connect(_sfx.play.bind(&"ui_move"))
 	box.add_child(_reset)
 
+	var display_row := HBoxContainer.new()
+	box.add_child(display_row)
+
 	var display := Label.new()
 	display.text = "Display"
 	display.add_theme_color_override("font_color", Color(0.64, 0.663, 0.71, 1))
-	box.add_child(display)
+	display_row.add_child(display)
+
+	var display_spacer := Control.new()
+	display_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	display_row.add_child(display_spacer)
+
+	_saved = Label.new()
+	_saved.name = "settings_saved_label"
+	_saved.add_theme_color_override("font_color", Color(0.58, 0.8, 0.58, 1))
+	display_row.add_child(_saved)
 
 	_fullscreen = Button.new()
 	_fullscreen.name = "fullscreen_toggle"
@@ -111,17 +131,22 @@ func _init(sfx: SfxPlayer, window_state: WindowState) -> void:
 ## Shows the panel's first control. The layer has already made itself visible.
 func open(return_focus: Control) -> void:
 	_return_focus = return_focus
-	_sync_fullscreen()
-	_sync_integer_scaling()
+	_saved.text = ""
+	_saved_timer.stop()
+	sync_display()
 	_sound.controls()[0].grab_focus()
 
 
+## Re-reads the window mode and scaling, for a change made outside the panel's own controls.
+func sync_display() -> void:
+	_sync_fullscreen()
+	_sync_integer_scaling()
+
+
 func _toggle_fullscreen() -> void:
-	var fullscreen := not _is_fullscreen(get_window())
-	get_window().mode = Window.MODE_FULLSCREEN if fullscreen else Window.MODE_WINDOWED
-	_set_fullscreen_text(fullscreen)
+	_window_state.toggle_fullscreen()
+	_sync_fullscreen()
 	_fullscreen.grab_focus()
-	_window_state.request_save()
 
 
 func _sync_fullscreen() -> void:
@@ -129,7 +154,8 @@ func _sync_fullscreen() -> void:
 
 
 func _set_fullscreen_text(fullscreen: bool) -> void:
-	_fullscreen.text = "Fullscreen: On" if fullscreen else "Fullscreen: Off"
+	_fullscreen.text = "Fullscreen: %s  [%s]" % [
+		"On" if fullscreen else "Off", InputDefaults.hint(&"toggle_fullscreen")]
 
 
 func _is_fullscreen(window: Window) -> bool:
@@ -154,9 +180,18 @@ func _set_integer_text(integer: bool) -> void:
 
 func _reset_display() -> void:
 	_window_state.reset_display()
-	_sync_fullscreen()
-	_sync_integer_scaling()
+	sync_display()
 	_display_reset.grab_focus()
+
+
+func _on_saved() -> void:
+	sync_display()
+	_saved.text = "Saved"
+	_saved_timer.start()
+
+
+func _clear_saved() -> void:
+	_saved.text = ""
 
 
 func close() -> void:

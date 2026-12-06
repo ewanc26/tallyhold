@@ -44,6 +44,11 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_fullscreen"):
+		_window_state.toggle_fullscreen()
+		if _settings != null and _settings.visible:
+			_settings.sync_display()
+		return
 	if _settings != null and _settings.visible:
 		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("open_settings"):
 			_settings.close()
