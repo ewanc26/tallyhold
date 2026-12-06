@@ -65,6 +65,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("open_settings"):
 			_remap.close()
 		return
+	if _menus != null and _menus.slots_open():
+		if event.is_action_pressed("ui_cancel"):
+			_menus.close_slots()
+		return
 	if _menus != null and _menus.main_menu_open():
 		if event.is_action_pressed("open_settings"):
 			_open_settings(_menus.main_menu_button(&"settings"))
@@ -141,7 +145,8 @@ func _build_ui() -> void:
 	sidebar.add_theme_constant_override("separation", 4)
 	body.add_child(sidebar)
 
-	var pause := _make_button("Pause  [%s]" % _bindings.hint(&"ui_cancel"), "pause_button", _open_pause)
+	var pause := _make_button("Pause  [%s]" % _bindings.hint(&"ui_cancel"), "pause_button",
+		func(): _menus.open_pause(_pause_button))
 	_pause_button = pause
 	var end_day := _make_button("End day  [%s]" % _bindings.hint(&"end_day"), "end_day_button",
 		func(): _core.EndDay())
@@ -160,12 +165,9 @@ func _build_ui() -> void:
 	var next_kind := _make_button("Kind >", "next_build_kind_button", _select_next_build_kind)
 	var restock := _make_button("Restock shop", "restock_shop_button", _on_restock_pressed)
 	var staff := _make_button("Staff office", "staff_office_button", _on_staff_pressed)
-	var save := _make_button("Save game", "save_game_button",
-		func(): _show_result("Save game", _core.SaveGame(save_path), &"save"))
-	var load_button := _make_button("Load game", "load_game_button", _on_load_pressed)
 
 	var controls: Array[Button] = [pause, end_day, build, park, office, cafe, upgrade, prev_kind,
-		_build_selected_button, next_kind, restock, staff, save, load_button]
+		_build_selected_button, next_kind, restock, staff]
 	_hint_buttons = {
 		&"pause": pause,
 		&"end_day": end_day,
@@ -229,10 +231,6 @@ func _open_remap(explicit_opener: Control = null) -> void:
 	_settings.close()
 	_menus.suspend_open_menu()
 	_remap.open(opener if is_instance_valid(opener) else _settings_button)
-
-
-func _open_pause() -> void:
-	_menus.open_pause(_pause_button)
 
 
 func _start_new_game() -> void:
@@ -338,19 +336,6 @@ func _restore_focus(previous: Control) -> void:
 		previous.grab_focus()
 	else:
 		_default_focus.grab_focus()
-
-
-## A load replaces the whole game, so the view redraws from the new snapshot. A load from the backup says so.
-func _on_load_pressed() -> void:
-	var result: Dictionary = _core.LoadGame(save_path)
-	if result["accepted"]:
-		_sfx.play(&"load")
-		_refresh(_core.Snapshot())
-		var from_backup := "  (from backup: %s)" % result["detail"] if result["source"] == "backup" else ""
-		_message.text = "Load game: accepted%s" % from_backup
-	else:
-		_message.text = "Load game: rejected (%s)" % result["reason"]
-		_sfx.play(&"ui_error")
 
 
 ## Restocks the first shop that needs it (out of stock, else the lowest stock). The command checks the rest.
