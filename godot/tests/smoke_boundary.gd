@@ -52,6 +52,7 @@ func _initialize() -> void:
 			"payload has day, report and snapshot")
 		_check(payload["snapshot"]["day"] == 1, "snapshot shows day 1 after one day")
 
+	_check_debug_diagnostics(main, core)
 	_check(main.is_inside_tree(), "scene is in the tree")
 	_check(not _focus_is_null(main), "a button has focus for gamepad navigation")
 	_check_floor_kinds(main)
@@ -89,6 +90,10 @@ func _check_controller_bindings() -> void:
 	_check(_has_joypad_event(&"end_day"), "end_day has a gamepad binding")
 	_check(_has_joypad_event(&"open_settings"), "open_settings has a gamepad binding")
 	_check(_has_joypad_event(&"toggle_fullscreen"), "toggle_fullscreen has a gamepad binding")
+	_check(_has_joypad_event(&"toggle_debug"), "toggle_debug has a gamepad binding")
+	var debug_hint := InputDefaults.hint(&"toggle_debug")
+	_check(debug_hint.contains("F3") and debug_hint.contains("R3"),
+		"the debug shortcut names F3 and R3")
 	var fullscreen_hint := InputDefaults.hint(&"toggle_fullscreen")
 	_check(fullscreen_hint.contains("F11") and fullscreen_hint.contains("Back"),
 		"the fullscreen shortcut names F11 and Back")
@@ -412,6 +417,57 @@ func _check_menus(main: Node) -> void:
 	slots_back.pressed.emit()
 	_check(pause_menu.visible and load_button.disabled, "deleting every save disables Load game")
 	resume.pressed.emit()
+
+
+## Debug builds show a persistent banner and a read-only diagnostics panel. The toggle opens and closes it, its
+## text names the state, residents, shops, elevator, day hashes, rule firings and events, and a new game clears
+## the recorded history.
+func _check_debug_diagnostics(main: Node, core: Node) -> void:
+	_check(OS.is_debug_build(), "the smoke run is a debug build")
+	var overlay := main.find_child("debug_overlay", true, false) as Control
+	var banner := main.find_child("debug_banner_label", true, false) as Label
+	var panel := main.find_child("debug_overlay_panel", true, false) as Control
+	var text := main.find_child("debug_text_label", true, false) as Label
+	_check(overlay != null and banner != null and panel != null and text != null,
+		"a debug build has the diagnostics overlay and its banner")
+	if overlay == null or banner == null or panel == null or text == null:
+		return
+
+	_check(banner.is_visible_in_tree() and banner.text.contains("DEBUG"),
+		"the debug build shows a persistent banner")
+	_check(not panel.visible, "the diagnostics panel starts closed")
+	_press_action(overlay, &"toggle_debug")
+	_check(panel.visible, "the debug toggle opens the diagnostics panel")
+
+	var data: Dictionary = core.Diagnostics()
+	_check(int(data["schema_version"]) == 1, "diagnostics carry a schema version")
+	_check(data.has("day") and data.has("state_hash") and data.has("residents") and data.has("shops")
+		and data.has("offices") and data.has("elevator") and data.has("day_hashes")
+		and data.has("days") and data.has("hive"),
+		"diagnostics include the state, residents, shops, offices, elevator, day hashes, day log and hive")
+	var shown := text.text
+	_check(shown.contains("Day 1") and shown.contains(String(data["state_hash"])),
+		"the overlay shows the current day and state hash")
+	_check(shown.contains("Residents (") and shown.contains("Shops ("),
+		"the overlay lists residents and shops")
+	_check(shown.contains("Rule firings and events") and shown.contains("day_started"),
+		"the overlay shows rule firings and the event log")
+	_check((data["day_hashes"] as Array).size() == 1, "each resolved day keeps its state hash")
+	_press_action(overlay, &"toggle_debug")
+	_check(not panel.visible, "the debug toggle closes the diagnostics panel")
+
+	var bare: Node = (load("res://scripts/bridge/SimCore.cs") as Script).new()
+	root.add_child(bare)
+	bare.NewGame(1)
+	bare.EndDay()
+	bare.EndDay()
+	var history: Dictionary = bare.Diagnostics()
+	_check((history["day_hashes"] as Array).size() == 2 and (history["days"] as Array).size() == 2,
+		"day hashes and reports accumulate across days")
+	bare.NewGame(2)
+	_check((bare.Diagnostics()["day_hashes"] as Array).is_empty(), "a new game clears the day history")
+	root.remove_child(bare)
+	bare.free()
 
 
 ## The Credits and support screen opens from the main menu, every support link is focusable, and cancel closes it
@@ -1119,6 +1175,9 @@ func _check_remap_panel(main: Node) -> void:
 	var first := main.find_child("remap_ui_accept_keyboard_0", true, false) as Button
 	var end_key := main.find_child("remap_end_day_keyboard_0", true, false) as Button
 	var end_pad := main.find_child("remap_end_day_gamepad_0", true, false) as Button
+	var debug_chip := main.find_child("remap_toggle_debug_keyboard_0", true, false) as Button
+	_check(debug_chip != null and debug_chip.text == "F3",
+		"the Controls screen lists the debug toggle in a debug build")
 	_check(first != null and end_key != null and end_pad != null and first.has_focus(),
 		"the Controls screen lists bindings and focuses the first one")
 	if first == null or end_key == null or end_pad == null:

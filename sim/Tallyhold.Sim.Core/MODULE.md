@@ -4,6 +4,7 @@
 
 **Public interface.**
 - `Simulation.Simulation` — `PlaceFloor(kind)` (a balance floor kind, or a shop type id from `data/shops`), `UpgradeElevator()`, `RestockShop(floorId)`, `StaffOffice(floorId)`, `EndDay()`, `Snapshot()`, `State`.
+- `Time.DayReport` — one resolved day's elevator trips, arrivals, departures, income, rule firings, and the events the rules ran on. The events are kept for the debug diagnostics.
 - `Data.ContentLoader.Load(dataDir)` — reads `balance/spike.json`, `shops/*.json`, `rules/*.json` and `hive/network.json`.
 - `Hive.HiveSpec` — the hive's shape and learning numbers from `data/hive/network.json`. Integers only.
 - `Hive.HiveNetwork` — the fixed-shape integer network: one hidden layer and one leave score. `Initial(spec)` is the neutral start, `Decide(inputs)` is the pure forward pass, and `AdjustHidden` and `AdjustOutput` move weights within the limit.

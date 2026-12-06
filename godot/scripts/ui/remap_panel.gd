@@ -22,6 +22,7 @@ const ACTION_LABELS := {
 	"upgrade_elevator": "Upgrade elevator",
 	"open_settings": "Open settings",
 	"toggle_fullscreen": "Toggle fullscreen",
+	"toggle_debug": "Toggle debug",
 }
 
 var _sfx: SfxPlayer
@@ -132,7 +133,7 @@ func _build_rows() -> void:
 	_grid.add_child(_header_label("Keyboard"))
 	_grid.add_child(_header_label("Gamepad"))
 
-	for action in ACTIONS:
+	for action in _action_ids():
 		var action_label := Label.new()
 		action_label.text = str(ACTION_LABELS.get(action, action))
 		action_label.custom_minimum_size = Vector2(150, 0)
@@ -153,6 +154,16 @@ func _build_rows() -> void:
 				if _first_chip == null:
 					_first_chip = chip
 		_rows.append(row)
+
+
+## The debug toggle is listed only in builds that have the diagnostics overlay.
+func _action_ids() -> Array[String]:
+	var actions: Array[String] = []
+	for action in ACTIONS:
+		actions.append(String(action))
+	if DebugOverlay.enabled():
+		actions.append("toggle_debug")
+	return actions
 
 
 func _link_focus() -> void:

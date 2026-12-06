@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using GArray = Godot.Collections.Array;
 using GDict = Godot.Collections.Dictionary;
@@ -21,10 +22,18 @@ public partial class SimCore : Node
 
     private CoreSimulation? _sim;
 
+#if TALLYHOLD_DEBUG
+    // Debug builds keep one record per resolved day, so the overlay can compare runs day by day.
+    private readonly List<GDict> _debugDays = new();
+#endif
+
     public void NewGame(long seed)
     {
         var (balance, rules) = ContentLoader.Load(DataDirectory());
         _sim = new CoreSimulation((ulong)seed, balance, rules);
+#if TALLYHOLD_DEBUG
+        _debugDays.Clear();
+#endif
     }
 
     public GDict PlaceFloor(string kind) => ToDict(Sim().PlaceFloor(kind));
@@ -39,12 +48,16 @@ public partial class SimCore : Node
     {
         var sim = Sim();
         DayReport report = sim.EndDay();
+        var snapshot = sim.Snapshot();
         var payload = new GDict
         {
             ["day"] = report.Day,
             ["report"] = ReportToDict(report),
-            ["snapshot"] = SnapshotToDict(sim.Snapshot()),
+            ["snapshot"] = SnapshotToDict(snapshot),
         };
+#if TALLYHOLD_DEBUG
+        _debugDays.Add(DebugDay(report, snapshot));
+#endif
         EmitSignal(SignalName.DayResolved, payload);
     }
 
@@ -61,7 +74,13 @@ public partial class SimCore : Node
     {
         var (balance, rules) = ContentLoader.Load(DataDirectory());
         var result = SaveStore.Load(GlobalPath(path), balance, rules);
-        if (result.Accepted) _sim = result.Game;
+        if (result.Accepted)
+        {
+            _sim = result.Game;
+#if TALLYHOLD_DEBUG
+            _debugDays.Clear();
+#endif
+        }
         return new GDict
         {
             ["accepted"] = result.Accepted,
@@ -70,6 +89,93 @@ public partial class SimCore : Node
             ["detail"] = result.Detail,
         };
     }
+
+#if TALLYHOLD_DEBUG
+    /// <summary>
+    /// Read-only diagnostics for the debug overlay: the current state, every resolved day's hash and report, and
+    /// the hive weights. Compiled out of release builds.
+    /// </summary>
+    public GDict Diagnostics()
+    {
+        var sim = Sim();
+        var snapshot = sim.Snapshot();
+
+        var residents = new GArray();
+        for (int slot = 0; slot < snapshot.Residents.Count; slot++)
+        {
+            var r = snapshot.Residents[slot];
+            residents.Add(new GDict
+            {
+                ["slot"] = slot,
+                ["id"] = r.Id,
+                ["home_floor_id"] = r.HomeFloorId,
+                ["job_floor_id"] = r.JobFloorId ?? -1,
+                ["satisfaction"] = r.Satisfaction,
+            });
+        }
+
+        var shops = new GArray();
+        var offices = new GArray();
+        foreach (var f in snapshot.Floors)
+        {
+            if (f.IsShop)
+                shops.Add(new GDict { ["id"] = f.Id, ["kind"] = f.Kind, ["stock"] = f.Stock, ["demand"] = f.Demand });
+            if (f.IsOffice)
+                offices.Add(new GDict { ["id"] = f.Id, ["kind"] = f.Kind, ["jobs"] = f.Jobs, ["filled"] = f.Filled });
+        }
+
+        var dayHashes = new GArray();
+        var days = new GArray();
+        foreach (var day in _debugDays)
+        {
+            dayHashes.Add(new GDict { ["day"] = day["day"], ["hash"] = day["hash"] });
+            days.Add(day);
+        }
+
+        var hidden = new GArray();
+        foreach (int weight in sim.State.Hive.HiddenWeights) hidden.Add(weight);
+        var output = new GArray();
+        foreach (int weight in sim.State.Hive.OutputWeights) output.Add(weight);
+
+        return new GDict
+        {
+            ["schema_version"] = 1,
+            ["day"] = snapshot.Day,
+            ["state_hash"] = snapshot.StateHash,
+            ["elevator"] = new GDict
+            {
+                ["speed"] = snapshot.ElevatorSpeed,
+                ["max_speed"] = sim.State.Elevator.MaxSpeed,
+                ["trips_per_day"] = snapshot.ElevatorSpeed,
+                ["residents"] = snapshot.Residents.Count,
+            },
+            ["residents"] = residents,
+            ["shops"] = shops,
+            ["offices"] = offices,
+            ["day_hashes"] = dayHashes,
+            ["days"] = days,
+            ["hive"] = new GDict { ["hidden_weights"] = hidden, ["output_weights"] = output },
+        };
+    }
+
+    private static GDict DebugDay(DayReport r, TowerSnapshot s)
+    {
+        var events = new GArray();
+        foreach (var e in r.Events) events.Add(new GDict { ["type"] = e.Type, ["day"] = e.Day });
+        var firings = new GArray();
+        foreach (var f in r.RuleFirings) firings.Add(f);
+        return new GDict
+        {
+            ["day"] = r.Day,
+            ["hash"] = s.StateHash,
+            ["arrivals"] = r.Arrivals,
+            ["departures"] = r.Departures,
+            ["income"] = r.Income,
+            ["events"] = events,
+            ["rule_firings"] = firings,
+        };
+    }
+#endif
 
     private CoreSimulation Sim() => _sim ?? throw new InvalidOperationException("call NewGame first");
 
@@ -91,6 +197,8 @@ public partial class SimCore : Node
     {
         var firings = new GArray();
         foreach (var f in r.RuleFirings) firings.Add(f);
+        var events = new GArray();
+        foreach (var e in r.Events) events.Add(new GDict { ["type"] = e.Type, ["day"] = e.Day });
         return new GDict
         {
             ["elevator_trips"] = r.ElevatorTrips,
@@ -98,6 +206,7 @@ public partial class SimCore : Node
             ["departures"] = r.Departures,
             ["income"] = r.Income,
             ["rule_firings"] = firings,
+            ["events"] = events,
         };
     }
 

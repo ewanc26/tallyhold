@@ -12,6 +12,7 @@
     "place_home": { "gamepad": ["left_shoulder"], "keyboard": ["H"] },
     "upgrade_elevator": { "gamepad": ["y"], "keyboard": ["U"] },
     "open_settings": { "gamepad": ["start"], "keyboard": ["O"] },
-    "toggle_fullscreen": { "gamepad": ["back"], "keyboard": ["F11"] }
+    "toggle_fullscreen": { "gamepad": ["back"], "keyboard": ["F11"] },
+    "toggle_debug": { "gamepad": ["right_stick"], "keyboard": ["F3"] }
   }
 }

@@ -55,7 +55,7 @@ public static class DayResolver
         HiveLearning.Apply(s.Hive, decisions, reward);
 
         s.Day++;
-        return new DayReport(day, trips, arrivals, departures, income, firings);
+        return new DayReport(day, trips, arrivals, departures, income, firings, events);
     }
 
     private static int TryArrive(TowerState s, Balance b)
