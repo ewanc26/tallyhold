@@ -3,10 +3,12 @@ extends Control
 ## The modal layer behind the settings panel: it dims the game, centers the panel, and owns its visibility.
 ## The panel owns focus and returns it to the opener when it closes.
 
+signal remap_requested
+
 var _panel: SettingsPanel
 
 
-func _init(sfx: SfxPlayer, window_state: WindowState) -> void:
+func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings) -> void:
 	name = "settings_layer"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -22,10 +24,11 @@ func _init(sfx: SfxPlayer, window_state: WindowState) -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
-	_panel = SettingsPanel.new(sfx, window_state)
+	_panel = SettingsPanel.new(sfx, window_state, bindings)
 	_panel.name = "settings_panel"
 	center.add_child(_panel)
 	_panel.closed.connect(_on_closed)
+	_panel.remap_requested.connect(_on_remap_requested)
 
 
 func open(return_focus: Control) -> void:
@@ -43,3 +46,7 @@ func sync_display() -> void:
 
 func _on_closed() -> void:
 	visible = false
+
+
+func _on_remap_requested() -> void:
+	remap_requested.emit()
