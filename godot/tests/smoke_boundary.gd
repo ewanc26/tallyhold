@@ -648,8 +648,7 @@ func _focus_is_null(main: Node) -> bool:
 func _check_floor_kinds(main: Node) -> void:
 	var odd := FloorPanel.build({"id": 9, "kind": "observatory", "capacity": 2, "occupants": 1},
 		[{"id": 4, "home_floor_id": 9, "satisfaction": 55}])
-	_check(_label_texts(odd).any(func(t: String) -> bool: return t.contains("observatory")),
-		"an unknown floor kind names itself on its panel")
+	_check(_label_texts(odd) == ["9"], "an unknown floor kind shows only its floor number, with no text on the room")
 	odd.free()
 	var bare := FloorPanel.build({}, [{}])
 	_check(bare != null, "a floor with no fields builds a panel")
@@ -660,8 +659,8 @@ func _check_floor_kinds(main: Node) -> void:
 		"floors": [{"id": 1, "kind": "observatory", "capacity": 2, "occupants": 0}],
 	}
 	main.call("_refresh", snapshot)
-	_check(_label_texts(main).any(func(t: String) -> bool: return t.contains("observatory")),
-		"the view renders an unknown floor kind without crashing")
+	_check(_label_texts(main).has("1") and not _label_texts(main).any(func(t: String) -> bool: return t.contains("observatory")),
+		"the view renders an unknown floor kind without crashing, and names it nowhere")
 
 
 ## Every focusable control must point at a focusable control in each direction that has one, and at itself where none
@@ -906,15 +905,22 @@ func _check_lobby_and_park(main: Node) -> void:
 	var clips := _players_in(panel).map(func(p: ClipPlayer) -> String: return p.clip_id())
 	_check(clips.has("citizen.walk") and clips.has("citizen.idle"),
 		"a resident with a job walks and one without stands idle")
+	_check(_label_texts(panel) == ["1"], "a home floor shows residents, not text about them")
 	panel.free()
 
 	var shop_panel := FloorPanel.build({"id": 5, "kind": "cafe", "capacity": 0, "occupants": 0, "stock": 30, "demand": 40, "jobs": 0, "filled": 0}, [])
-	_check(_label_texts(shop_panel).any(func(t: String) -> bool: return t.contains("Stock: 30") and t.contains("Demand: 40")),
-		"a shop panel shows stock and demand")
+	var short := shop_panel.find_child("shelves_short", true, false) as ColorRect
+	_check(short != null and is_equal_approx(short.color.a, FloorRoom.SHELF_DIM * 0.25),
+		"a shop's shelves dim in proportion to its stock shortfall")
+	_check(_label_texts(shop_panel) == ["5"], "a shop shows its stock as shelves, not as text")
 	shop_panel.free()
+	var stocked := FloorPanel.build({"id": 5, "kind": "cafe", "capacity": 0, "occupants": 0, "stock": 40, "demand": 40}, [])
+	var full := stocked.find_child("shelves_short", true, false) as ColorRect
+	_check(full != null and full.color.a == 0.0, "fully stocked shelves are not dimmed")
+	stocked.free()
 	var office_panel := FloorPanel.build({"id": 6, "kind": "office", "capacity": 0, "occupants": 0, "stock": 0, "demand": 0, "jobs": 2, "filled": 1}, [])
-	_check(_label_texts(office_panel).any(func(t: String) -> bool: return t.contains("Jobs: 1 / 2 filled")),
-		"an office panel shows staffing")
+	_check(_players_in(office_panel).size() == 1, "an office shows one member of staff at each filled desk")
+	_check(_label_texts(office_panel) == ["6"], "an office shows its staffing as people at desks, not as text")
 	office_panel.free()
 
 	_check(SpriteSheet.static_slot("lobby", "background") != null, "the lobby background comes from the atlas")
@@ -1151,7 +1157,7 @@ func _check_room_backgrounds() -> void:
 	var cases := {"home": true, "office": true, "park": true, "bakery": true, "mystery": false}
 	for kind in cases:
 		var card := FloorPanel.build({"id": 1, "kind": kind, "is_shop": kind == "bakery"}, [])
-		var room := card.find_child("room_background", false, false) as TextureRect
+		var room := card.find_child("room_background", true, false) as TextureRect
 		var shown := room != null and room.texture != null and room.texture.get_width() == 288
 		_check(shown == cases[kind], "a %s floor %s a full-width room background" % [kind, "gets" if cases[kind] else "gets no"])
 		card.free()
