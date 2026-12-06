@@ -81,6 +81,7 @@ func _initialize() -> void:
 	_check_slow_animations()
 	_check_hold_to_confirm_option()
 	_check_text_scale()
+	_check_room_backgrounds()
 	_check_settings_panel(main)
 	_check_remap_panel(main)
 	_check_window_settings(main)
@@ -1147,6 +1148,16 @@ func _check_hold_to_confirm_option() -> void:
 	root.remove_child(layer)
 	layer.free()
 	_remove_saves(path)
+
+
+func _check_room_backgrounds() -> void:
+	var cases := {"home": true, "office": true, "park": true, "bakery": true, "mystery": false}
+	for kind in cases:
+		var card := FloorPanel.build({"id": 1, "kind": kind, "is_shop": kind == "bakery"}, [])
+		var room := card.find_child("room_background", false, false) as TextureRect
+		var shown := room != null and room.texture != null and room.texture.get_width() == 288
+		_check(shown == cases[kind], "a %s floor %s a full-width room background" % [kind, "gets" if cases[kind] else "gets no"])
+		card.free()
 
 
 func _check_text_scale() -> void:

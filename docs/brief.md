@@ -129,6 +129,7 @@ One office template: an interior with a desk bay, a window and a door. Slots set
 
 - **Home (residential) template:** similar to office, with bed and personal decor slots.
 - **Lobby and elevator template:** a single lobby scene with an elevator shaft and car. Car variations set speed tier visually.
+- **Floor spreads:** each floor's room is a full-width pixel-art spread that covers the whole floor, not a small object on an empty row. The spreads are the lobby template's floor slot: one style per kind of room, tiled across the floor. The seven templates do not change.
 - **Amenity template:** gym, park, or lounge, with variation slots for equipment.
 
 ### 5.7 Asset budget
