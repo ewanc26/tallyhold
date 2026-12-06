@@ -6,7 +6,7 @@ using CoreSim = Tallyhold.Sim.Core.Simulation.Simulation;
 
 namespace Tallyhold.Sim.Tests;
 
-/// <summary>Save version 2 carries the hive weights. Version 1 saves, written before the hive, still load.</summary>
+/// <summary>Save version 2 added the hive weights and version 3 adds the edited tag. Version 1 saves still load.</summary>
 public class HiveSaveTests
 {
     private static string Fixture(string name) =>
@@ -43,12 +43,12 @@ public class HiveSaveTests
     }
 
     [Fact]
-    public void A_version_1_save_re_saves_as_version_2_and_loads_to_the_same_hash()
+    public void A_version_1_save_re_saves_as_version_3_and_loads_to_the_same_hash()
     {
         var game = Loaded(Fixture("save_v1.json"), out _);
         string resaved = SaveFormat.Write(game);
 
-        Assert.Contains("\"schemaVersion\": 2", resaved);
+        Assert.Contains("\"schemaVersion\": 3", resaved);
         var again = Loaded(resaved, out _);
         Assert.Equal(TowerHash.Of(game.State), TowerHash.Of(again.State));
     }
@@ -66,7 +66,7 @@ public class HiveSaveTests
     }
 
     [Fact]
-    public void Version_2_saves_keep_edited_hive_weights()
+    public void Version_3_saves_keep_edited_hive_weights()
     {
         var (b, r) = TestData.Load();
         var sim = new CoreSim(20260512, b, r);
@@ -92,7 +92,7 @@ public class HiveSaveTests
     }
 
     [Fact]
-    public void A_version_2_save_with_a_wrong_weight_count_is_rejected()
+    public void A_version_3_save_with_a_wrong_weight_count_is_rejected()
     {
         var (b, r) = TestData.Load();
         var sim = new CoreSim(20260512, b, r);

@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Tallyhold.Sim.Core.Economy;
 using Tallyhold.Sim.Core.Persistence;
@@ -112,7 +113,8 @@ public class SaveTests
     {
         string json = SaveFormat.Write(PlayedGame(out _, out _));
 
-        Assert.Contains("\"schemaVersion\": 2", json);
+        Assert.Contains("\"schemaVersion\": 3", json);
+        Assert.Contains("\"edited\": false", json);
         Assert.Matches("\"rng\": \"[0-9]+\"", json);
         Assert.DoesNotMatch("\\d\\.\\d", json);
     }
@@ -122,7 +124,7 @@ public class SaveTests
     [InlineData("satisfaction", "150", "'satisfaction'")]
     [InlineData("elevatorSpeed", "99", "'elevatorSpeed'")]
     [InlineData("coins", "1.5", "'coins'")]
-    [InlineData("schemaVersion", "3", "")]
+    [InlineData("schemaVersion", "4", "")]
     [InlineData("rng", "\"0\"", "'rng'")]
     public void A_bad_field_is_rejected_with_its_name(string key, string value, string named)
     {
@@ -150,6 +152,34 @@ public class SaveTests
 
         Assert.Equal(SaveFormat.Reasons.Invalid, result.Reason);
         Assert.Contains("observatory", result.Detail);
+    }
+
+    [Fact]
+    public void The_edited_tag_round_trips_and_defaults_off()
+    {
+        var sim = PlayedGame(out var b, out var r);
+        var loaded = Load(SaveFormat.Write(sim), b, r);
+        Assert.False(loaded.State.Edited);
+
+        loaded.State.Edited = true;
+        var again = Load(SaveFormat.Write(loaded), b, r);
+
+        Assert.True(again.State.Edited);
+        Assert.Contains("\"edited\": true", SaveFormat.Write(again));
+    }
+
+    [Fact]
+    public void A_version_2_save_loads_with_the_edited_tag_off()
+    {
+        var sim = PlayedGame(out var b, out var r);
+        var root = JsonNode.Parse(SaveFormat.Write(sim))!.AsObject();
+        root["schemaVersion"] = 2;
+        root.Remove("edited");
+
+        var loaded = Load(root.ToJsonString(), b, r);
+
+        Assert.False(loaded.State.Edited);
+        Assert.Equal(TowerHash.Of(sim.State), TowerHash.Of(loaded.State));
     }
 
     [Fact]
