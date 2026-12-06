@@ -5,6 +5,7 @@ Outputs:
   sprites/<template>_atlas.png           all frames of a template in a grid
   sprites/<template>_atlas.json          index of the atlas and its layers
   palettes/master.png, palettes/master.json
+  ui/<name>.png, ui/index.json          interface frames and menu backdrop
 """
 import json
 
@@ -12,6 +13,7 @@ import anim_build
 import painters
 import png
 import render
+import ui_art
 
 COLUMNS = 8
 SWATCH_PX = 8
@@ -99,4 +101,5 @@ def build_all(data, sources):
         _template_outputs(name, data["templates"][name], rows, sources, colours, outputs)
     _palette_outputs(data["palette"], outputs)
     anim_build.add_outputs(data, outputs)
+    ui_art.add_outputs(outputs, colours)
     return outputs

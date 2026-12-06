@@ -222,3 +222,7 @@ func close() -> void:
 	closed.emit()
 	if is_instance_valid(_return_focus):
 		_return_focus.grab_focus()
+
+
+func return_focus() -> Control:
+	return _return_focus

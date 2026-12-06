@@ -3,10 +3,10 @@ extends Control
 ## Every button has explicit focus neighbours (FocusGrid), and focus is restored after each rebuild.
 
 const SEED := 20260512
-const SAVE_PATH := "user://save.json"
 const SFX_INDEX := "res://assets/sfx/index.json"
 
 var settings_path := "user://settings.cfg"
+var save_path := "user://save.json"
 
 @onready var _core: Node = $SimCore
 
@@ -19,14 +19,16 @@ var _last_floor_count := 0
 var _default_focus: Button
 var _sfx: SfxPlayer
 var _settings_button: Button
+var _pause_button: Button
+var _game_column: VBoxContainer
+var _menus: MenuController
 var _settings: SettingsLayer
 var _remap: RemapLayer
 var _bindings: InputBindings
 var _window_state: WindowState
 var _hint_buttons := {}
 var _buttons: Array[Button] = []
-var _build_kinds: Array[String] = []
-var _build_kind_index := 0
+var _picker: BuildPicker
 var _build_selected_button: Button
 
 
@@ -41,11 +43,12 @@ func _ready() -> void:
 	_sfx.load_index(SFX_INDEX)
 	_sfx.load_settings(settings_path)
 	_sfx.changed.connect(_sfx.save_settings)
+	_picker = BuildPicker.new()
 	_build_ui()
 	_core.DayResolved.connect(_on_day_resolved)
 	_core.NewGame(SEED)
-	_load_build_kinds()
 	_refresh(_core.Snapshot())
+	_menus.open_main()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -62,8 +65,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("open_settings"):
 			_remap.close()
 		return
+	if _menus != null and _menus.main_menu_open():
+		if event.is_action_pressed("open_settings"):
+			_open_settings(_menus.main_menu_button(&"settings"))
+		return
+	if _menus != null and _menus.pause_open():
+		if event.is_action_pressed("ui_cancel"):
+			_menus.close_pause()
+		elif event.is_action_pressed("open_settings"):
+			_open_settings(_menus.pause_menu_button(&"settings"))
+		return
 	if event.is_action_pressed("open_settings"):
 		_open_settings()
+	elif event.is_action_pressed("ui_cancel"):
+		_menus.open_pause(_pause_button)
 	elif event.is_action_pressed("end_day"):
 		_core.EndDay()
 	elif event.is_action_pressed("place_home"):
@@ -76,6 +91,7 @@ func _build_ui() -> void:
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
 	add_child(column)
+	_game_column = column
 
 	var top_bar := HBoxContainer.new()
 	top_bar.add_theme_constant_override("separation", 6)
@@ -125,6 +141,8 @@ func _build_ui() -> void:
 	sidebar.add_theme_constant_override("separation", 4)
 	body.add_child(sidebar)
 
+	var pause := _make_button("Pause  [%s]" % _bindings.hint(&"ui_cancel"), "pause_button", _open_pause)
+	_pause_button = pause
 	var end_day := _make_button("End day  [%s]" % _bindings.hint(&"end_day"), "end_day_button",
 		func(): _core.EndDay())
 	var build := _make_button("Build home  [%s]" % _bindings.hint(&"place_home"), "place_home_button",
@@ -138,17 +156,18 @@ func _build_ui() -> void:
 	var upgrade := _make_button("Upgrade elevator  [%s]" % _bindings.hint(&"upgrade_elevator"),
 		"upgrade_elevator_button", func(): _show_result("Upgrade elevator", _core.UpgradeElevator()))
 	var prev_kind := _make_button("< Kind", "prev_build_kind_button", _select_prev_build_kind)
-	_build_selected_button = _make_button("Build selected: %s" % _selected_build_kind(), "build_selected_button", _on_build_selected_pressed)
+	_build_selected_button = _make_button(_picker.text(), "build_selected_button", _on_build_selected_pressed)
 	var next_kind := _make_button("Kind >", "next_build_kind_button", _select_next_build_kind)
 	var restock := _make_button("Restock shop", "restock_shop_button", _on_restock_pressed)
 	var staff := _make_button("Staff office", "staff_office_button", _on_staff_pressed)
 	var save := _make_button("Save game", "save_game_button",
-		func(): _show_result("Save game", _core.SaveGame(SAVE_PATH), &"save"))
+		func(): _show_result("Save game", _core.SaveGame(save_path), &"save"))
 	var load_button := _make_button("Load game", "load_game_button", _on_load_pressed)
 
-	var controls: Array[Button] = [end_day, build, park, office, cafe, upgrade, prev_kind,
+	var controls: Array[Button] = [pause, end_day, build, park, office, cafe, upgrade, prev_kind,
 		_build_selected_button, next_kind, restock, staff, save, load_button]
 	_hint_buttons = {
+		&"pause": pause,
 		&"end_day": end_day,
 		&"place_home": build,
 		&"upgrade_elevator": upgrade,
@@ -164,12 +183,19 @@ func _build_ui() -> void:
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_message)
 
+	_menus = MenuController.new(_core, _sfx, _open_settings, _open_remap, save_path)
+	_menus.new_game_requested.connect(_start_new_game)
+	_menus.game_loaded.connect(_on_game_loaded)
+	_menus.main_menu_visibility_changed.connect(_on_main_menu_visibility)
+	add_child(_menus)
+
 	_settings = SettingsLayer.new(_sfx, _window_state, _bindings)
 	_settings.remap_requested.connect(_open_remap)
+	_settings.closed.connect(_on_modal_closed)
 	add_child(_settings)
 
 	_remap = RemapLayer.new(_sfx, _bindings)
-	_remap.closed.connect(_refresh_hints)
+	_remap.closed.connect(_on_modal_closed)
 	add_child(_remap)
 
 	# Controller-only play: focus the first action so the d-pad and A reach the menu.
@@ -192,20 +218,49 @@ func _make_button(text: String, node_name: String, on_press: Callable) -> Button
 	return b
 
 
-func _open_settings() -> void:
-	_settings.open(_settings_button)
+func _open_settings(return_focus: Control = null) -> void:
+	_menus.suspend_open_menu()
+	_settings.open(return_focus if is_instance_valid(return_focus) else _settings_button)
 
 
-## The Controls screen replaces the Settings panel, and closing it returns focus to the Settings button.
-func _open_remap() -> void:
+## The Controls screen replaces the Settings panel. Closing it returns focus to the panel that opened Settings.
+func _open_remap(explicit_opener: Control = null) -> void:
+	var opener := explicit_opener if is_instance_valid(explicit_opener) else _settings.return_focus()
 	_settings.close()
-	_remap.open(_settings_button)
+	_menus.suspend_open_menu()
+	_remap.open(opener if is_instance_valid(opener) else _settings_button)
+
+
+func _open_pause() -> void:
+	_menus.open_pause(_pause_button)
+
+
+func _start_new_game() -> void:
+	_last_floor_count = -1
+	_core.NewGame(SEED)
+	_refresh(_core.Snapshot())
+	_default_focus.grab_focus()
+
+
+func _on_game_loaded() -> void:
+	_refresh(_core.Snapshot())
+	_default_focus.grab_focus()
+
+
+func _on_main_menu_visibility(open: bool) -> void:
+	_game_column.visible = not open
+
+
+func _on_modal_closed() -> void:
+	_menus.resume_open_menu()
+	_refresh_hints()
 
 
 ## Keeps the header's shortcut hints current after a rebind or a reset.
 func _refresh_hints() -> void:
 	if _bindings == null or _hint_buttons.is_empty():
 		return
+	_hint_buttons[&"pause"].text = "Pause  [%s]" % _bindings.hint(&"ui_cancel")
 	_hint_buttons[&"end_day"].text = "End day  [%s]" % _bindings.hint(&"end_day")
 	_hint_buttons[&"place_home"].text = "Build home  [%s]" % _bindings.hint(&"place_home")
 	_hint_buttons[&"upgrade_elevator"].text = "Upgrade elevator  [%s]" % _bindings.hint(&"upgrade_elevator")
@@ -287,7 +342,7 @@ func _restore_focus(previous: Control) -> void:
 
 ## A load replaces the whole game, so the view redraws from the new snapshot. A load from the backup says so.
 func _on_load_pressed() -> void:
-	var result: Dictionary = _core.LoadGame(SAVE_PATH)
+	var result: Dictionary = _core.LoadGame(save_path)
 	if result["accepted"]:
 		_sfx.play(&"load")
 		_refresh(_core.Snapshot())
@@ -301,7 +356,7 @@ func _on_load_pressed() -> void:
 ## Restocks the first shop that needs it (out of stock, else the lowest stock). The command checks the rest.
 func _on_restock_pressed() -> void:
 	var snapshot: Dictionary = _core.Snapshot()
-	var target := _pick_floor(snapshot, "shop", true)
+	var target := FloorActions.pick(snapshot, "shop", true)
 	if target.is_empty():
 		_message.text = "Restock shop: no shop to restock"
 		return
@@ -311,78 +366,23 @@ func _on_restock_pressed() -> void:
 ## Staffs the first office with an open post. The command checks the rest.
 func _on_staff_pressed() -> void:
 	var snapshot: Dictionary = _core.Snapshot()
-	var target := _pick_floor(snapshot, "office", false)
+	var target := FloorActions.pick(snapshot, "office", false)
 	if target.is_empty():
 		_message.text = "Staff office: no office with an open post"
 		return
 	_show_result("Staff office (floor %d)" % int(target["id"]), _core.StaffOffice(int(target["id"])))
 
 
-## Finds a floor to act on. For shops, prefer one that is out of stock, else the lowest stock. For offices, one with
-## an open post. Returns an empty dictionary when none qualifies.
-func _pick_floor(snapshot: Dictionary, kind_group: String, by_stock: bool) -> Dictionary:
-	var best := {}
-	var best_key := 999999
-	for floor_data in snapshot.get("floors", []):
-		if typeof(floor_data) != TYPE_DICTIONARY:
-			continue
-		if kind_group == "office":
-			var jobs := int(floor_data.get("jobs", 0))
-			var filled := int(floor_data.get("filled", 0))
-			if jobs <= 0 or filled >= jobs:
-				continue
-			var open_posts := jobs - filled
-			if best.is_empty() or open_posts > best_key:
-				best = floor_data
-				best_key = open_posts
-		elif by_stock:
-			if not bool(floor_data.get("is_shop", false)):
-				# Backward-compatible fallback for snapshots without the flag.
-				var kind := str(floor_data.get("kind", ""))
-				if kind in ["home", "office", "park", "unknown"]:
-					continue
-			var stock := int(floor_data.get("stock", 0))
-			# Prefer out of stock (key 0), else lowest stock.
-			var key := 0 if stock == 0 else stock + 1
-			if best.is_empty() or key < best_key:
-				best = floor_data
-				best_key = key
-	return best
-
-
-func _load_build_kinds() -> void:
-	_build_kinds = BuildKinds.discover()
-	_build_kind_index = 0
-	_update_build_selected_button()
-
-
-func _selected_build_kind() -> String:
-	if _build_kinds.is_empty():
-		return "home"
-	return _build_kinds[clampi(_build_kind_index, 0, _build_kinds.size() - 1)]
-
-
 func _select_prev_build_kind() -> void:
-	if _build_kinds.is_empty():
-		return
-	_build_kind_index = posmod(_build_kind_index - 1, _build_kinds.size())
-	_update_build_selected_button()
+	_build_selected_button.text = _picker.select_previous()
 
 
 func _select_next_build_kind() -> void:
-	if _build_kinds.is_empty():
-		return
-	_build_kind_index = posmod(_build_kind_index + 1, _build_kinds.size())
-	_update_build_selected_button()
-
-
-func _update_build_selected_button() -> void:
-	if _build_selected_button != null:
-		_build_selected_button.text = "Build selected: %s" % _selected_build_kind()
+	_build_selected_button.text = _picker.select_next()
 
 
 func _on_build_selected_pressed() -> void:
-	var kind := _selected_build_kind()
+	var kind := _picker.selected()
 	_show_result("Build %s" % kind, _core.PlaceFloor(kind), &"build")
 
 

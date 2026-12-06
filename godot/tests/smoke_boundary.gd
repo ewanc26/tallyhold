@@ -7,6 +7,7 @@ const MAIN_SCENE := "res://scenes/main/main.tscn"
 const SNAPSHOT_CALLS := 1000
 const END_DAY_CALLS := 200
 const TEST_SETTINGS := "user://smoke_settings.cfg"
+const TEST_SAVE := "user://smoke_menu_save.json"
 
 var _failures: Array[String] = []
 
@@ -24,6 +25,8 @@ func _initialize() -> void:
 	root.remove_child(seed)
 	seed.free()
 	main.set("settings_path", TEST_SETTINGS)
+	main.set("save_path", TEST_SAVE)
+	_remove_saves(TEST_SAVE)
 	root.add_child(main)
 	await process_frame
 	var core: Node = main.get_node("SimCore")
@@ -32,6 +35,7 @@ func _initialize() -> void:
 	_check_controller_bindings()
 	_check_default_bindings_file()
 	_check_input_bindings()
+	await _check_menus(main)
 
 	core.NewGame(1)
 	var floor_result: Dictionary = core.PlaceFloor("home")
@@ -65,6 +69,7 @@ func _initialize() -> void:
 	_check_remap_panel(main)
 	_check_window_settings(main)
 	_remove_saves(TEST_SETTINGS)
+	_remove_saves(TEST_SAVE)
 
 	_measure_crossing()
 
@@ -155,6 +160,89 @@ func _check_default_bindings_file() -> void:
 	var before := InputMap.action_get_events(&"end_day").size()
 	InputDefaults.install()
 	_check(InputMap.action_get_events(&"end_day").size() == before, "installing bindings twice adds no duplicate events")
+
+
+## The game opens on the main menu, its Settings and Controls screens return focus, New tower starts play, the pause
+## menu saves and cancels, and Continue loads the save. Every menu action is focusable.
+func _check_menus(main: Node) -> void:
+	await process_frame
+	var main_menu := main.find_child("main_menu_layer", true, false) as Control
+	var pause_menu := main.find_child("pause_menu_layer", true, false) as Control
+	var pause_button := main.find_child("pause_button", true, false) as Button
+	var continue_button := main.find_child("main_menu_continue_button", true, false) as Button
+	var new_tower := main.find_child("main_menu_new_tower_button", true, false) as Button
+	var menu_settings := main.find_child("main_menu_settings_button", true, false) as Button
+	var menu_controls := main.find_child("main_menu_controls_button", true, false) as Button
+	var resume := main.find_child("pause_menu_resume_button", true, false) as Button
+	var save := main.find_child("pause_menu_save_button", true, false) as Button
+	var load_button := main.find_child("pause_menu_load_button", true, false) as Button
+	var to_main := main.find_child("pause_menu_main_menu_button", true, false) as Button
+	var pause_status := main.find_child("pause_menu_status_label", true, false) as Label
+	var settings := main.find_child("settings_layer", true, false) as Control
+	var settings_close := main.find_child("settings_close_button", true, false) as Button
+	var remap := main.find_child("remap_layer", true, false) as Control
+	var controls_close := main.find_child("controls_close_button", true, false) as Button
+	_check(main_menu != null and pause_menu != null and pause_button != null and continue_button != null
+		and new_tower != null and menu_settings != null and menu_controls != null and resume != null
+		and save != null and load_button != null and to_main != null and pause_status != null
+		and settings != null and settings_close != null and remap != null and controls_close != null,
+		"the main and pause menus expose their controls")
+	if main_menu == null or pause_menu == null or pause_button == null or continue_button == null \
+			or new_tower == null or menu_settings == null or menu_controls == null or resume == null \
+			or save == null or load_button == null or to_main == null or pause_status == null \
+			or settings == null or settings_close == null or remap == null or controls_close == null:
+		return
+
+	_check(main_menu.visible and not pause_menu.visible, "the game opens on the main menu")
+	_check(continue_button.disabled, "Continue is disabled when there is no save")
+	_check(new_tower.has_focus(), "the main menu focuses its first enabled action")
+	_check(not pause_button.is_visible_in_tree(), "the game is hidden behind the main menu")
+	await _check_focus_neighbours(main)
+
+	menu_settings.pressed.emit()
+	_check(settings.visible, "the main menu opens Settings")
+	settings_close.pressed.emit()
+	_check(not settings.visible and menu_settings.has_focus(),
+		"closing Settings returns focus to the main menu")
+	menu_controls.pressed.emit()
+	_check(remap.visible and not settings.visible, "the main menu opens Controls")
+	controls_close.pressed.emit()
+	_check(not remap.visible and menu_controls.has_focus(),
+		"closing Controls returns focus to the main menu")
+
+	var core: Node = main.get_node("SimCore")
+	var day_before: int = int(core.Snapshot()["day"])
+	_press_action(main, &"end_day")
+	_check(int(core.Snapshot()["day"]) == day_before, "game actions are blocked while the main menu is open")
+
+	new_tower.pressed.emit()
+	_check(not main_menu.visible and pause_button.is_visible_in_tree(),
+		"New tower starts play and reveals the game")
+	_check(not _focus_is_null(main), "starting a tower leaves focus on a game action")
+
+	pause_button.pressed.emit()
+	_check(pause_menu.visible and resume.has_focus(), "the Pause button opens the pause menu on Resume")
+	_check(load_button.disabled, "pause Load game is disabled when there is no save")
+	save.pressed.emit()
+	_check(FileAccess.file_exists(String(main.get("save_path"))), "pause Save game writes the save")
+	_check(pause_status.text == "Game saved." and not load_button.disabled,
+		"pause Save game confirms and enables Load game")
+	resume.pressed.emit()
+	_check(not pause_menu.visible and pause_button.has_focus(),
+		"Resume hides the pause menu and returns focus to Pause")
+
+	_press_action(main, &"ui_cancel")
+	_check(pause_menu.visible, "cancel opens the pause menu")
+	_press_action(main, &"ui_cancel")
+	_check(not pause_menu.visible and pause_button.has_focus(), "cancel closes the pause menu")
+
+	pause_button.pressed.emit()
+	to_main.pressed.emit()
+	_check(main_menu.visible and not pause_menu.visible, "Main menu leaves the pause menu for the main menu")
+	_check(not continue_button.disabled, "Continue is enabled once a save exists")
+	continue_button.pressed.emit()
+	_check(not main_menu.visible and pause_button.is_visible_in_tree(), "Continue loads the save and starts play")
+	_check(not _focus_is_null(main), "Continue leaves focus on a game action")
 
 
 func _has_joypad_event(action: StringName) -> bool:
