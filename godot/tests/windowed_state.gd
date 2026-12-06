@@ -1,0 +1,236 @@
+extends SceneTree
+## Windowed check for WindowState. Each save and load phase runs in separate processes, so each relaunch is real.
+##   godot --path godot -s res://tests/windowed_state.gd -- --phase=save
+##   godot --path godot -s res://tests/windowed_state.gd -- --phase=load
+##   godot --path godot -s res://tests/windowed_state.gd -- --phase=save_fullscreen
+##   godot --path godot -s res://tests/windowed_state.gd -- --phase=load_fullscreen
+##   godot --path godot -s res://tests/windowed_state.gd -- --phase=panel_fullscreen
+##   godot --path godot -s res://tests/windowed_state.gd -- --phase=resize
+## Needs a display. It is not part of the headless smoke test.
+
+const SETTINGS_PATH := "user://windowed_state_test.cfg"
+const PANEL_SETTINGS_PATH := "user://panel_state_test.cfg"
+const RESIZE_SETTINGS_PATH := "user://resize_state_test.cfg"
+const TEST_SIZE := Vector2i(1000, 700)
+const OTHER_SIZE := Vector2i(800, 600)
+
+var _failures: Array[String] = []
+
+
+func _initialize() -> void:
+	match _phase():
+		"save":
+			await _save_phase(false)
+		"load":
+			await _load_phase(false)
+		"save_fullscreen":
+			await _save_phase(true)
+		"load_fullscreen":
+			await _load_phase(true)
+		"panel_fullscreen":
+			await _panel_phase()
+		"resize":
+			await _resize_phase()
+		_:
+			_fail("expected --phase=save or --phase=load")
+	_finish()
+
+
+func _save_phase(fullscreen: bool) -> void:
+	_remove_settings()
+	var window := root
+	window.mode = Window.MODE_WINDOWED
+	window.size = OTHER_SIZE
+	await create_timer(0.2).timeout
+
+	var keeper := WindowState.new(SETTINGS_PATH)
+	root.add_child(keeper)
+	window.size = TEST_SIZE
+	await create_timer(0.5).timeout
+	window.mode = Window.MODE_FULLSCREEN if fullscreen else Window.MODE_MAXIMIZED
+	await create_timer(1.2 if fullscreen else 0.7).timeout
+	var mode_name := "fullscreen" if fullscreen else "maximized"
+	_check(_mode_ok(fullscreen), "the test window enters %s" % mode_name)
+
+	var connected := window.close_requested.get_connections().any(
+		func(connection: Dictionary) -> bool:
+			return connection["callable"].get_object() == keeper and connection["callable"].get_method() == "save")
+	_check(connected, "WindowState saves when the window close is requested")
+
+	# Emitting close_requested ends the test process, so the hook is checked above and the same save callback
+	# is called directly. The phase then exits, closing the window; the load phase is a fresh process.
+	keeper.save()
+	var state := WindowState.load_state(SETTINGS_PATH)
+	_check(state["size"] == TEST_SIZE and bool(state["maximized"]) == not fullscreen
+		and bool(state["fullscreen"]) == fullscreen and not bool(state["integer_scaling"]),
+		"%s and close save the windowed size and mode (got %s, maximized %s, fullscreen %s)" % [
+			mode_name, state["size"], state["maximized"], state["fullscreen"]])
+	keeper.queue_free()
+	await process_frame
+
+
+func _load_phase(fullscreen: bool) -> void:
+	var window := root
+	window.mode = Window.MODE_WINDOWED
+	window.size = OTHER_SIZE
+	await create_timer(0.2).timeout
+
+	var keeper := WindowState.new(SETTINGS_PATH)
+	root.add_child(keeper)
+	await create_timer(1.2 if fullscreen else 0.7).timeout
+	var mode_name := "fullscreen" if fullscreen else "maximized"
+	_check(_mode_ok(fullscreen), "a relaunch restores %s" % mode_name)
+
+	window.mode = Window.MODE_WINDOWED
+	await create_timer(0.8).timeout
+	_check(_near(window.size, TEST_SIZE),
+		"the restored window returns to its last windowed size (got %s)" % window.size)
+	keeper.queue_free()
+	await process_frame
+	_remove_settings()
+
+
+func _mode_ok(fullscreen: bool) -> bool:
+	if fullscreen:
+		return root.mode == Window.MODE_FULLSCREEN or root.mode == Window.MODE_EXCLUSIVE_FULLSCREEN
+	return root.mode == Window.MODE_MAXIMIZED
+
+
+## The in-game Settings toggles switch the real window to fullscreen and back and between fractional and
+## integer scaling, keeping focus. Size restoration is covered by the save and load phases; the OS can restore
+## this bare test window's frame asynchronously.
+func _panel_phase() -> void:
+	var window := root
+	window.mode = Window.MODE_WINDOWED
+	await create_timer(0.2).timeout
+
+	_remove_file(PANEL_SETTINGS_PATH)
+	var sfx := SfxPlayer.new()
+	root.add_child(sfx)
+	var opener := Button.new()
+	root.add_child(opener)
+	var keeper := WindowState.new(PANEL_SETTINGS_PATH)
+	root.add_child(keeper)
+	var panel := SettingsPanel.new(sfx, keeper)
+	root.add_child(panel)
+	panel.open(opener)
+	await create_timer(0.4).timeout
+
+	var toggle := panel.find_child("fullscreen_toggle", true, false) as Button
+	var integer := panel.find_child("integer_scaling_toggle", true, false) as Button
+	_check(toggle != null and integer != null, "Settings has fullscreen and integer-scaling toggles")
+	if toggle == null or integer == null:
+		return
+	_check(toggle.text == "Fullscreen: Off", "the fullscreen toggle starts off")
+	toggle.grab_focus()
+	toggle.pressed.emit()
+	await create_timer(1.2).timeout
+	_check(_mode_ok(true), "the Settings toggle enters fullscreen")
+	_check(toggle.text == "Fullscreen: On", "the Settings toggle shows fullscreen on")
+	_check(toggle.has_focus(), "the Settings toggle keeps focus")
+	var saved := WindowState.load_state(PANEL_SETTINGS_PATH)
+	_check(bool(saved["fullscreen"]), "the fullscreen toggle saves without closing")
+
+	toggle.pressed.emit()
+	await create_timer(1.2).timeout
+	_check(window.mode == Window.MODE_WINDOWED, "the Settings toggle leaves fullscreen")
+	_check(toggle.text == "Fullscreen: Off", "the Settings toggle shows fullscreen off")
+	saved = WindowState.load_state(PANEL_SETTINGS_PATH)
+	_check(not bool(saved["fullscreen"]), "leaving fullscreen saves without closing")
+
+	_check(integer.text == "Integer scaling: Off", "integer scaling starts off")
+	integer.grab_focus()
+	integer.pressed.emit()
+	await create_timer(0.2).timeout
+	_check(window.content_scale_stretch == Window.CONTENT_SCALE_STRETCH_INTEGER,
+		"the Settings toggle turns on integer scaling")
+	_check(integer.text == "Integer scaling: On", "the Settings toggle shows integer scaling on")
+	_check(integer.has_focus(), "the integer-scaling toggle keeps focus")
+	_check(window.min_size == window.content_scale_size,
+		"integer scaling prevents the window from clipping below the base size")
+	await create_timer(0.6).timeout
+	saved = WindowState.load_state(PANEL_SETTINGS_PATH)
+	_check(bool(saved["integer_scaling"]), "the integer-scaling toggle saves without closing")
+
+	integer.pressed.emit()
+	await create_timer(0.9).timeout
+	_check(window.content_scale_stretch == Window.CONTENT_SCALE_STRETCH_FRACTIONAL,
+		"the Settings toggle turns off integer scaling")
+	_check(integer.text == "Integer scaling: Off", "the Settings toggle shows integer scaling off")
+	_check(window.min_size == WindowState.MIN_WINDOW_SIZE,
+		"fractional scaling restores the small window minimum")
+	saved = WindowState.load_state(PANEL_SETTINGS_PATH)
+	_check(not bool(saved["integer_scaling"]), "turning integer scaling off saves without closing")
+	panel.queue_free()
+	keeper.queue_free()
+	opener.queue_free()
+	sfx.queue_free()
+	await process_frame
+	_remove_settings()
+	_remove_file(PANEL_SETTINGS_PATH)
+
+
+## A resize writes the new size once the drag settles, and maximizing writes the mode without closing.
+func _resize_phase() -> void:
+	_remove_file(RESIZE_SETTINGS_PATH)
+	var window := root
+	window.mode = Window.MODE_WINDOWED
+	window.size = Vector2i(800, 600)
+	await create_timer(0.3).timeout
+
+	var keeper := WindowState.new(RESIZE_SETTINGS_PATH)
+	root.add_child(keeper)
+	window.size = Vector2i(880, 620)
+	await create_timer(0.7).timeout
+	var state := WindowState.load_state(RESIZE_SETTINGS_PATH)
+	_check(_near(state["size"], Vector2i(880, 620)),
+		"a settled resize saves without closing (got %s)" % state["size"])
+
+	window.mode = Window.MODE_MAXIMIZED
+	await create_timer(0.5).timeout
+	state = WindowState.load_state(RESIZE_SETTINGS_PATH)
+	_check(bool(state["maximized"]) and not bool(state["fullscreen"])
+		and _near(state["size"], Vector2i(880, 620)),
+		"maximizing saves without closing (got %s, maximized %s)" % [state["size"], state["maximized"]])
+	keeper.queue_free()
+	await process_frame
+	_remove_file(RESIZE_SETTINGS_PATH)
+
+
+func _near(a: Vector2i, b: Vector2i) -> bool:
+	return absi(a.x - b.x) <= 2 and absi(a.y - b.y) <= 2
+
+
+func _phase() -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--phase="):
+			return arg.trim_prefix("--phase=")
+	return ""
+
+
+func _remove_settings() -> void:
+	_remove_file(SETTINGS_PATH)
+
+
+func _remove_file(path: String) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_fail(message)
+
+
+func _fail(message: String) -> void:
+	_failures.append(message)
+
+
+func _finish() -> void:
+	if _failures.is_empty():
+		print("[windowed] PASS")
+		quit(0)
+		return
+	for failure in _failures:
+		printerr("[windowed] FAIL: ", failure)
+	quit(1)

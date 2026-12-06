@@ -6,6 +6,7 @@ extends SceneTree
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const SNAPSHOT_CALLS := 1000
 const END_DAY_CALLS := 200
+const TEST_SETTINGS := "user://smoke_settings.cfg"
 
 var _failures: Array[String] = []
 
@@ -13,6 +14,16 @@ var _failures: Array[String] = []
 func _initialize() -> void:
 	await process_frame
 	var main: Node = (load(MAIN_SCENE) as PackedScene).instantiate()
+	_remove_saves(TEST_SETTINGS)
+	var seed := SfxPlayer.new()
+	root.add_child(seed)
+	seed.load_settings(TEST_SETTINGS)
+	seed.set_muted(true)
+	seed.set_volume_percent(40)
+	seed.save_settings()
+	root.remove_child(seed)
+	seed.free()
+	main.set("settings_path", TEST_SETTINGS)
 	root.add_child(main)
 	await process_frame
 	var core: Node = main.get_node("SimCore")
@@ -44,8 +55,14 @@ func _initialize() -> void:
 	_check_hold_to_confirm()
 	_check_animation_clips()
 	_check_lobby_and_park(main)
+	_check_elevator_visits()
+	_check_elevator_speed()
 	_check_save_and_load(main)
 	_check_sound_effects()
+	_check_sound_settings()
+	_check_settings_panel(main)
+	_check_window_settings(main)
+	_remove_saves(TEST_SETTINGS)
 
 	_measure_crossing()
 
@@ -63,9 +80,10 @@ func _check_controller_bindings() -> void:
 	_check(_has_joypad_event(&"ui_left"), "ui_left has a gamepad binding")
 	_check(_has_joypad_event(&"ui_right"), "ui_right has a gamepad binding")
 	_check(_has_joypad_event(&"end_day"), "end_day has a gamepad binding")
+	_check(_has_joypad_event(&"open_settings"), "open_settings has a gamepad binding")
 
 
-## Every action the bindings file names must have a gamepad event in the file and in the InputMap,
+## Every action the bindings file names must have gamepad and keyboard events in the file and in the InputMap,
 ## every name must parse, and installing twice must not duplicate events.
 func _check_default_bindings_file() -> void:
 	var actions: Dictionary = InputDefaults.load_bindings().get("actions", {})
@@ -73,10 +91,15 @@ func _check_default_bindings_file() -> void:
 	for action_name in actions:
 		var entry: Dictionary = actions[action_name]
 		var gamepad: Array = entry.get("gamepad", [])
+		var keyboard: Array = entry.get("keyboard", [])
 		_check(not gamepad.is_empty(), "%s has at least one gamepad event in the file" % action_name)
+		_check(not keyboard.is_empty(), "%s has at least one keyboard event in the file" % action_name)
 		_check(_has_joypad_event(StringName(action_name)), "%s has a gamepad event in the InputMap" % action_name)
+		_check(_has_keyboard_event(StringName(action_name)), "%s has a keyboard event in the InputMap" % action_name)
 		for event_name in gamepad:
 			_check(InputEventParser.gamepad_event(str(event_name)) != null, "gamepad name '%s' parses" % event_name)
+		for event_name in keyboard:
+			_check(InputEventParser.keyboard_event(str(event_name)) != null, "keyboard name '%s' parses" % event_name)
 	_check(InputDefaults.hold_to_confirm_ms() > 0, "holdToConfirmMs is read from data and is positive")
 
 	var before := InputMap.action_get_events(&"end_day").size()
@@ -89,6 +112,15 @@ func _has_joypad_event(action: StringName) -> bool:
 		return false
 	for ev in InputMap.action_get_events(action):
 		if ev is InputEventJoypadButton or ev is InputEventJoypadMotion:
+			return true
+	return false
+
+
+func _has_keyboard_event(action: StringName) -> bool:
+	if not InputMap.has_action(action):
+		return false
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventKey:
 			return true
 	return false
 
@@ -382,6 +414,72 @@ func _check_lobby_and_park(main: Node) -> void:
 	_check(next_kind != null and next_kind.focus_mode != Control.FOCUS_NONE, "the view has a focusable next-kind button")
 
 
+## The shaft car starts at the lobby, visits the floor stops, opens at each, and returns to the lobby. A new day
+## replaces a visit still going, and a day without floors leaves the car idle.
+func _check_elevator_visits() -> void:
+	var shaft := TowerShaft.new()
+	shaft.size = Vector2(60, 603)
+	var dings: Array = []
+	shaft.floor_opened.connect(func() -> void: dings.append(true))
+	var lobby_y := 603.0 - 144.0
+	shaft.run_day(2, [0.0, 144.0])
+	_check(shaft.is_busy(), "a day with trips starts the shaft car")
+	_check(absf(shaft.car_y() - lobby_y) < 0.5, "the shaft car starts at lobby level")
+
+	var reached_top := false
+	var reached_next := false
+	for i in 600:
+		shaft.tick(0.01)
+		if absf(shaft.car_y()) < 0.5:
+			reached_top = true
+		if absf(shaft.car_y() - 144.0) < 0.5:
+			reached_next = true
+	_check(reached_top, "the shaft car visits the top floor")
+	_check(reached_next, "the shaft car visits the next floor")
+	_check(not shaft.is_busy(), "the shaft car finishes its visits")
+	_check(absf(shaft.car_y() - lobby_y) < 0.5, "the shaft car returns to the lobby")
+	_check(shaft.car_frame() == 2, "the shaft car ends with its doors open")
+	_check(dings.size() == 2, "the shaft dings at each floor open, not at the lobby")
+
+	shaft.run_day(3, [0.0, 144.0])
+	shaft.tick(0.4)
+	shaft.run_day(1, [144.0])
+	for i in 300:
+		shaft.tick(0.01)
+	_check(not shaft.is_busy() and absf(shaft.car_y() - lobby_y) < 0.5,
+		"a new day replaces a visit still going and ends at the lobby")
+	_check(dings.size() == 3, "a replaced day dings only for its own floor opens")
+
+	shaft.run_day(0, [])
+	_check(not shaft.is_busy(), "a day without trips leaves the shaft car idle")
+	_check(absf(shaft.car_y() - lobby_y) < 0.5, "a day without trips leaves the car at the lobby")
+	_check(dings.size() == 3, "a day without trips does not ding")
+	shaft.free()
+
+
+## An upgraded elevator reaches the same floor in fewer ticks. The door phase is identical, so the difference is
+## the travel time from the lobby to the top floor.
+func _check_elevator_speed() -> void:
+	var shaft := TowerShaft.new()
+	shaft.size = Vector2(60, 603)
+	shaft.set_speed(3)
+	var slow := _ticks_to_top(shaft)
+	shaft.set_speed(10)
+	var fast := _ticks_to_top(shaft)
+	_check(slow > 0 and fast > 0 and fast < slow,
+		"a faster elevator reaches the top floor sooner (speed 3: %d ticks, speed 10: %d ticks)" % [slow, fast])
+	shaft.free()
+
+
+func _ticks_to_top(shaft: TowerShaft) -> int:
+	shaft.run_day(1, [0.0])
+	for i in 1000:
+		shaft.tick(0.01)
+		if absf(shaft.car_y()) < 0.5:
+			return i + 1
+	return 0
+
+
 func _players_in(node: Node) -> Array[ClipPlayer]:
 	var found: Array[ClipPlayer] = []
 	for child in node.get_children():
@@ -437,8 +535,273 @@ func _check_sound_effects() -> void:
 		_check(sfx.play(sound_name) == true, "%s plays" % sound_name)
 	_check(sfx.play(&"no_such_sound") == false, "an unknown sound name returns false")
 	_check(sfx.has_sound(&"no_such_sound") == false, "an unknown sound name is not loaded")
+
+	sfx.set_volume_percent(50)
+	_check(sfx.volume_percent() == 50, "sound volume can be set")
+	_check(sfx.output_db() < 0.0, "half volume is quieter than unity")
+	sfx.set_muted(true)
+	_check(sfx.is_muted(), "sound can be muted")
+	_check(sfx.output_db() <= -79.0, "mute silences the output")
+	_check(sfx.play(&"ui_move") == false, "a muted player does not start a sound")
+	sfx.set_muted(false)
+	sfx.set_volume_percent(100)
+	_check(is_equal_approx(sfx.output_db(), 0.0), "full volume is unity gain")
+	_check(sfx.play(&"ui_move") == true, "an unmuted player starts a sound")
+
 	root.remove_child(sfx)
 	sfx.free()
+
+
+## Mute and volume round-trip through a settings file, a missing file keeps the defaults, and setting the same
+## value does not signal another save.
+func _check_sound_settings() -> void:
+	var path := "user://smoke_sound_settings.cfg"
+	_remove_saves(path)
+	var first := SfxPlayer.new()
+	root.add_child(first)
+	first.load_settings(path)
+	var changes: Array = []
+	first.changed.connect(func() -> void: changes.append(true))
+	first.set_muted(true)
+	first.set_volume_percent(40)
+	_check(changes.size() == 2, "changing mute and volume signals a save")
+	first.set_volume_percent(40)
+	_check(changes.size() == 2, "setting the same volume does not signal a save")
+	first.save_settings()
+	_check(FileAccess.file_exists(path), "sound settings are written to the settings file")
+	root.remove_child(first)
+	first.free()
+
+	var second := SfxPlayer.new()
+	root.add_child(second)
+	second.load_settings(path)
+	_check(second.is_muted() and second.volume_percent() == 40,
+		"a new sound player loads the saved mute and volume")
+	second.reset_to_defaults()
+	_check(not second.is_muted() and second.volume_percent() == 100,
+		"reset restores the sound defaults")
+	root.remove_child(second)
+	second.free()
+	_remove_saves(path)
+
+	var missing := SfxPlayer.new()
+	root.add_child(missing)
+	missing.load_settings(path)
+	_check(not missing.is_muted() and missing.volume_percent() == 100,
+		"a missing settings file keeps the default mute and volume")
+	root.remove_child(missing)
+	missing.free()
+
+
+## The Settings button opens a modal panel that groups the sound controls. Mute, volume and close all work, and
+## closing with the button or cancel returns focus to Settings.
+func _check_settings_panel(main: Node) -> void:
+	var players := main.find_children("*", "SfxPlayer", true, false)
+	var settings := main.find_child("settings_button", true, false) as Button
+	var layer := main.find_child("settings_layer", true, false) as Control
+	var close := main.find_child("settings_close_button", true, false) as Button
+	var mute := main.find_child("mute_sound_button", true, false) as Button
+	var down := main.find_child("volume_down_button", true, false) as Button
+	var up := main.find_child("volume_up_button", true, false) as Button
+	var reset := main.find_child("settings_reset_button", true, false) as Button
+	var fullscreen := main.find_child("fullscreen_toggle", true, false) as Button
+	var integer := main.find_child("integer_scaling_toggle", true, false) as Button
+	var label := main.find_child("volume_label", true, false) as Label
+	_check(not players.is_empty(), "the view has a sound player")
+	_check(settings != null and layer != null and close != null and mute != null and down != null and up != null
+		and reset != null and fullscreen != null and integer != null and label != null,
+		"the header and settings panel expose their controls")
+	if players.is_empty() or settings == null or layer == null or close == null or mute == null \
+			or down == null or up == null or reset == null or fullscreen == null or integer == null or label == null:
+		return
+
+	_check(players[0].is_muted() and players[0].volume_percent() == 40,
+		"the view loads saved sound settings")
+	_check(label.text == "40%" and mute.text == "Unmute",
+		"the sound controls show the loaded settings")
+
+	_check(_has_joypad_event(&"open_settings") and _has_keyboard_event(&"open_settings"),
+		"Settings has gamepad and keyboard shortcuts")
+	var shortcut := InputDefaults.hint(&"open_settings")
+	_check(shortcut.contains("Start") and shortcut.contains("O"), "the Settings shortcut names Start and O")
+	_check(settings.text.contains(shortcut), "the Settings button shows its shortcut hint")
+
+	_check(not layer.visible, "settings start closed")
+	settings.pressed.emit()
+	_check(layer.visible, "the Settings button opens the panel")
+	_check(mute.has_focus(), "opening settings focuses its first sound control")
+
+	var core: Node = main.get_node("SimCore")
+	core.NewGame(1)
+	var before: Dictionary = core.Snapshot()
+	var day_before: int = before["day"]
+	var floors_before: int = before["floors"].size()
+	var speed_before: int = before["elevator_speed"]
+	var coins_before: int = before["coins"]
+	_press_action(main, &"end_day")
+	_press_action(main, &"place_home")
+	_press_action(main, &"upgrade_elevator")
+	var blocked: Dictionary = core.Snapshot()
+	_check(int(blocked["day"]) == day_before, "End day is blocked while Settings is open")
+	_check(blocked["floors"].size() == floors_before and int(blocked["coins"]) == coins_before,
+		"building a home is blocked while Settings is open")
+	_check(int(blocked["elevator_speed"]) == speed_before and int(blocked["coins"]) == coins_before,
+		"upgrading the elevator is blocked while Settings is open")
+
+	var sfx := players[0] as SfxPlayer
+	sfx.set_muted(false)
+	sfx.set_volume_percent(100)
+	mute.pressed.emit()
+	_check(sfx.is_muted() and mute.text == "Unmute", "the mute button mutes effects and says so")
+	mute.pressed.emit()
+	_check(not sfx.is_muted() and mute.text == "Mute", "the mute button unmutes effects")
+	down.pressed.emit()
+	_check(sfx.volume_percent() == 80 and label.text == "80%", "the volume-down button lowers the level")
+	up.pressed.emit()
+	_check(sfx.volume_percent() == 100 and label.text == "100%", "the volume-up button raises the level")
+	_check(mute.focus_mode != Control.FOCUS_NONE and down.focus_mode != Control.FOCUS_NONE
+		and up.focus_mode != Control.FOCUS_NONE and reset.focus_mode != Control.FOCUS_NONE
+		and fullscreen.focus_mode != Control.FOCUS_NONE and integer.focus_mode != Control.FOCUS_NONE
+		and close.focus_mode != Control.FOCUS_NONE, "the settings controls are focusable")
+	_check(FileAccess.file_exists(String(main.get("settings_path"))),
+		"changing sound settings writes the settings file")
+
+	reset.grab_focus()
+	mute.pressed.emit()
+	down.pressed.emit()
+	reset.pressed.emit()
+	_check(not sfx.is_muted() and sfx.volume_percent() == 100 and label.text == "100%"
+		and mute.text == "Mute", "Reset restores the default mute and volume")
+	_check(reset.has_focus(), "Reset keeps focus on its button")
+
+	close.pressed.emit()
+	_check(not layer.visible and settings.has_focus(),
+		"Close hides the panel and returns focus to Settings")
+	_press_action(main, &"upgrade_elevator")
+	var upgraded: Dictionary = core.Snapshot()
+	_check(int(upgraded["elevator_speed"]) > speed_before,
+		"upgrading the elevator works after Settings closes")
+	_press_action(main, &"place_home")
+	var built: Dictionary = core.Snapshot()
+	_check(built["floors"].size() > floors_before, "building a home works after Settings closes")
+	_press_action(main, &"end_day")
+	_check(int(core.Snapshot()["day"]) == day_before + 1,
+		"End day works again after Settings closes")
+
+	_press_action(main, &"open_settings")
+	_check(layer.visible, "the Settings shortcut opens the panel")
+	_press_action(main, &"open_settings")
+	_check(not layer.visible and settings.has_focus(),
+		"the Settings shortcut toggles the panel closed")
+
+	_press_key(main, KEY_O)
+	_check(layer.visible, "the O key opens Settings")
+	_press_action(main, &"ui_cancel")
+	_check(not layer.visible and settings.has_focus(),
+		"cancel closes settings and returns focus to Settings")
+
+	_press_joy_button(main, JOY_BUTTON_START)
+	_check(layer.visible, "the Start button opens Settings")
+	_press_joy_button(main, JOY_BUTTON_START)
+	_check(not layer.visible and settings.has_focus(),
+		"the Start button toggles Settings closed")
+
+	sfx.set_muted(false)
+	sfx.set_volume_percent(100)
+
+
+## The window size and maximized state share the settings file with sound. Each writer keeps the other section,
+## the view saves its state, and closing maximized keeps the last windowed size.
+func _check_window_settings(main: Node) -> void:
+	var path := "user://smoke_window_settings.cfg"
+	_remove_saves(path)
+	WindowState.save_state(path, Vector2i(1100, 700), false, false, false)
+	var state := WindowState.load_state(path)
+	_check(state["size"] == Vector2i(1100, 700) and not bool(state["maximized"])
+		and not bool(state["fullscreen"]) and not bool(state["integer_scaling"]),
+		"window size and modes round-trip through settings")
+
+	var sfx := SfxPlayer.new()
+	root.add_child(sfx)
+	sfx.load_settings(path)
+	sfx.set_muted(true)
+	sfx.set_volume_percent(40)
+	sfx.save_settings()
+	state = WindowState.load_state(path)
+	_check(state["size"] == Vector2i(1100, 700), "saving sound settings keeps the window size")
+	var stored := ConfigFile.new()
+	stored.load(path)
+	_check(bool(stored.get_value("sound", "muted", false)) and int(stored.get_value("sound", "volume", 0)) == 40,
+		"the sound settings share the settings file")
+	WindowState.save_state(path, Vector2i(1024, 680), true, false, false)
+	stored = ConfigFile.new()
+	stored.load(path)
+	_check(bool(stored.get_value("sound", "muted", false)) and int(stored.get_value("sound", "volume", 0)) == 40,
+		"saving the window state keeps the sound settings")
+	WindowState.save_state(path, Vector2i.ZERO, true, false, false)
+	state = WindowState.load_state(path)
+	_check(state["size"] == Vector2i(1024, 680) and bool(state["maximized"])
+		and not bool(state["fullscreen"]) and not bool(state["integer_scaling"]),
+		"closing maximized keeps the last windowed size")
+	WindowState.save_state(path, Vector2i.ZERO, false, true, false)
+	state = WindowState.load_state(path)
+	_check(state["size"] == Vector2i(1024, 680) and bool(state["fullscreen"])
+		and not bool(state["maximized"]) and not bool(state["integer_scaling"]),
+		"fullscreen is separate and keeps the last windowed size")
+	WindowState.save_state(path, Vector2i.ZERO, false, false, true)
+	state = WindowState.load_state(path)
+	_check(state["size"] == Vector2i(1024, 680) and bool(state["integer_scaling"])
+		and not bool(state["fullscreen"]) and not bool(state["maximized"]),
+		"integer scaling is separate and keeps the last windowed size")
+	var keeper := WindowState.new(path)
+	root.add_child(keeper)
+	_check(root.content_scale_stretch == Window.CONTENT_SCALE_STRETCH_INTEGER
+		and root.min_size == root.content_scale_size,
+		"saved integer scaling is applied on launch")
+	keeper.queue_free()
+	WindowState.apply_integer_scaling(root, false)
+	root.remove_child(sfx)
+	sfx.free()
+	_remove_saves(path)
+	state = WindowState.load_state(path)
+	_check(state["size"] == Vector2i.ZERO and not bool(state["maximized"])
+		and not bool(state["fullscreen"]) and not bool(state["integer_scaling"]),
+		"a missing settings file has no saved window state")
+
+	var view_keeper := main.find_child("window_state", true, false) as WindowState
+	_check(view_keeper != null, "the view has a window-state keeper")
+	if view_keeper != null:
+		view_keeper.save()
+	var view_settings := ConfigFile.new()
+	view_settings.load(String(main.get("settings_path")))
+	_check(view_settings.has_section_key("window", "width") and view_settings.has_section_key("window", "height")
+		and view_settings.has_section_key("window", "maximized")
+		and view_settings.has_section_key("window", "fullscreen")
+		and view_settings.has_section_key("window", "integer_scaling"),
+		"the view saves its window size, modes and scaling")
+	_check(view_settings.has_section_key("sound", "volume"),
+		"saving the window state keeps the sound settings")
+
+
+func _press_action(main: Node, action: StringName) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	main.call("_unhandled_input", event)
+
+
+func _press_key(main: Node, keycode: int) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = keycode
+	event.pressed = true
+	main.call("_unhandled_input", event)
+
+
+func _press_joy_button(main: Node, button: int) -> void:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = true
+	main.call("_unhandled_input", event)
 
 
 func _remove_saves(path: String) -> void:
