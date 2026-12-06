@@ -9,6 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- An env-gated screenshot harness captures twelve game states for visual review. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - A hidden hive network decides whether residents below the leave threshold stay, and learns once a day from satisfaction and income. The hive has no interface yet, and saves now carry its weights (save format version 2; version 1 saves still load). ([#29](https://github.com/ewanc26/tallyhold/pull/29))
 - Sound effects for the buttons, a rejected command, a built floor, the day's income and elevator trips, and save and load. They are generated from `data/audio/sfx.json` the same way as the art. ([#30](https://github.com/ewanc26/tallyhold/pull/31))
 - Build office and Build cafe buttons, a data-driven build-kind picker for all floor and shop types, plus Restock shop and Staff office actions, so the shop and office commands are reachable from the HUD. ([#32](https://github.com/ewanc26/tallyhold/pull/32))
@@ -19,6 +20,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Changed
 
+- The tower view stacks floors vertically above the lobby, with one continuous elevator shaft on the left and the car at lobby level; the controls move to a sidebar and the tower scrolls as it grows. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - Bakery, bookshop, clothing, electronics, florist and pharmacy have their own demand, restock and price numbers instead of the cafe's. Each earns within half to twice the cafe over 30 days, so none is a trap or dominates. ([#26](https://github.com/ewanc26/tallyhold/pull/26))
 - Shopfronts have a width per shop type (cafe and electronics 3 cells, bakery and pharmacy 2, clothing and bookshop 4, florist 3), and the lobby lift car is redrawn larger with a floor display, doors and a button panel. ([#14](https://github.com/ewanc26/tallyhold/pull/14))
 - Placeholder art: the home mirror, gym machines, park fountain, round plants and lobby car are redrawn as clear objects. ([#12](https://github.com/ewanc26/tallyhold/pull/12))
