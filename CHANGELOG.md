@@ -18,6 +18,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 - A Reset display action in Settings returns to a windowed window with fractional scaling at the 1280×720 base size, whatever the current mode or scaling, and saves it immediately. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - A display change in Settings shows a brief Saved confirmation once the window state is written. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - F11 or the gamepad Back button toggles fullscreen without opening Settings, and an open Settings panel follows the change. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
+- A Controls screen in Settings remaps every keyboard and gamepad binding slot, refuses an input already in use, saves changes immediately, updates the header hints, and resets to the defaults. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - Display toggles save as soon as the window mode settles instead of waiting for the window to close. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - Window resizes save once they settle, so a resized window is kept even without closing the game. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - Maximizing the window saves its state immediately, without waiting for the window to close. ([#42](https://github.com/ewanc26/tallyhold/pull/42))

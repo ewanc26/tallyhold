@@ -38,7 +38,7 @@ The tower runs vertically: floors stack upward above the lobby, with one continu
 
 The HUD also includes a data-driven kind picker so any floor or shop type from `data/` can be built from the menu, plus Restock shop and Staff office actions.
 
-The defaults live in `data/input/default_bindings.json`, so changing them needs no code. Remapping is not built yet.
+The defaults live in `data/input/default_bindings.json`, so changing them needs no code. Settings → Remap controls opens a Controls screen that lists every action's keyboard and gamepad bindings. Select a binding and press a key or button; a duplicate is refused, the new binding is installed and saved at once in `user://settings.cfg`, and the header hints update. Reset controls restores the defaults. Escape or cancel stops listening.
 
 ## Layout
 
@@ -64,7 +64,7 @@ godot --headless --path godot -s res://tests/smoke_boundary.gd; echo $?
 
 On macOS, prefix the Godot commands with `DOTNET_ROOT=/usr/local/share/dotnet` (or wherever the official .NET SDK is installed) so the mono editor can find the .NET hostfxr and load `SimCore`. The project-scoped MCP server sets this variable in `.mcp.json`.
 
-The smoke test exits 0 on pass and 1 on fail. It also prints how long a day takes to cross the boundary.
+The smoke test exits 0 on pass and 1 on fail. It also exercises the bindings round trip and the Controls screen, and prints how long a day takes to cross the boundary.
 
 For the windowed window-state check, which needs a display, run `godot/tests/windowed_state.sh` (set `GODOT` to the Godot executable if it is not on `PATH`). It saves maximized and fullscreen windows in separate processes, verifies each restored state in a fresh process, and exercises the in-game Fullscreen and Integer scaling toggles, including their immediate saves, checks a settled resize saves without closing, checks maximizing saves immediately, checks native fullscreen entry and exit save without Settings, and checks the F11 / Back shortcut enters and leaves fullscreen and saves, with Settings closed and open.
 
