@@ -1,0 +1,147 @@
+class_name FloorRoom
+extends HBoxContainer
+## One floor as a room with no text on it. The floor number sits in a narrow gutter outside the art, and everything
+## else shows in the room: the spread itself, staff seated at desks (one per filled job), a shop's shelves dimming as
+## its stock falls behind demand, residents asleep-or-idle by their beds, and residents with a job pacing the floor
+## on their way to work. Presentation only: every number comes from the snapshot, and nothing here changes state.
+
+const TILE := Vector2(96, 48)
+const ROOM_SCALE := 3
+const CARD_HEIGHT := 144
+const GUTTER_WIDTH := 28
+const FIGURE := Vector2(48, 72)
+## The floor line: a figure's feet rest here, a few pixels above the bottom of the room.
+const FEET_Y := 138.0
+## Where the room's pieces sit within one tile, in the spread's own pixels (the art is scaled by ROOM_SCALE).
+const SEAT_X := 42.0
+const BED_X := 18.0
+const PACE_SPEED := 22.0
+## Room styles by kind, as in the lobby template's floor slot: one per kind, and a swap per floor.
+const ROOM_STYLE := {"home": 0, "office": 1, "park": 3}
+const SHOP_ROOM_STYLE := 2
+## The shelves sit in the spread's rows 9 to 31: the band a shop's stock dims.
+const SHELF_TOP := 9.0
+const SHELF_HEIGHT := 22.0
+const SHELF_DIM := 0.6
+
+var _room: Control
+var _shelves: ColorRect
+var _walkers: Array = []
+var _clock := 0.0
+
+
+func _init(floor_data: Dictionary, residents: Array) -> void:
+	var floor_id := int(floor_data.get("id", -1))
+	var kind := str(floor_data.get("kind", "unknown"))
+	var is_shop := bool(floor_data.get("is_shop", kind not in ["home", "office", "park", "unknown"]))
+	name = "floor_%d" % floor_id
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	custom_minimum_size = Vector2(0, CARD_HEIGHT)
+	add_theme_constant_override("separation", 0)
+
+	var gutter := Label.new()
+	gutter.name = "floor_number"
+	gutter.text = str(floor_id)
+	gutter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gutter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	gutter.custom_minimum_size = Vector2(GUTTER_WIDTH, CARD_HEIGHT)
+	gutter.add_theme_color_override("font_color", Color(0.64, 0.663, 0.71, 1))
+	UiText.track(gutter, 13)
+	add_child(gutter)
+
+	_room = Control.new()
+	_room.name = "room"
+	_room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_room.custom_minimum_size = Vector2(0, CARD_HEIGHT)
+	_room.clip_contents = true
+	add_child(_room)
+
+	var style := int(ROOM_STYLE.get(kind, SHOP_ROOM_STYLE if is_shop else -1))
+	if style >= 0:
+		var backdrop := TextureRect.new()
+		backdrop.name = "room_background"
+		backdrop.texture = _scaled_room(style, floor_id % 4)
+		backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		backdrop.stretch_mode = TextureRect.STRETCH_TILE
+		backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_room.add_child(backdrop)
+
+	if is_shop:
+		_add_shelves(floor_data)
+	if bool(floor_data.get("is_office", int(floor_data.get("jobs", 0)) > 0)):
+		_seat_staff(int(floor_data.get("filled", 0)))
+	for r in residents:
+		if int(r.get("home_floor_id", -1)) == floor_id:
+			_place_resident(r)
+	set_process(not _walkers.is_empty())
+
+
+## Dims the shelves in proportion to how far stock falls short of demand, so a shop reads as empty or stocked.
+func _add_shelves(floor_data: Dictionary) -> void:
+	var stock := int(floor_data.get("stock", 0))
+	var demand := maxi(int(floor_data.get("demand", 0)), 1)
+	var short := clampf(1.0 - float(stock) / float(demand), 0.0, 1.0)
+	_shelves = ColorRect.new()
+	_shelves.name = "shelves_short"
+	_shelves.color = Color(0, 0, 0, SHELF_DIM * short)
+	_shelves.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shelves.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_shelves.anchor_top = SHELF_TOP / TILE.y
+	_shelves.anchor_bottom = (SHELF_TOP + SHELF_HEIGHT) / TILE.y
+	_room.add_child(_shelves)
+
+
+## One member of staff at each filled desk, across the room: the desks repeat with every tile.
+func _seat_staff(filled: int) -> void:
+	for i in filled:
+		var figure := _figure("citizen.idle", i)
+		figure.position = Vector2(_tile_x(SEAT_X, i), FEET_Y - FIGURE.y)
+		_room.add_child(figure)
+
+
+## A resident with a job walks the floor; one without stands by the bed.
+func _place_resident(resident: Dictionary) -> void:
+	var resident_id := int(resident.get("id", 0))
+	if int(resident.get("job_floor_id", -1)) >= 0:
+		var walker := _figure("citizen.walk", resident_id)
+		walker.position = Vector2(0, FEET_Y - FIGURE.y)
+		_room.add_child(walker)
+		_walkers.append({"node": walker, "phase": float(_walkers.size()) * 0.37})
+	else:
+		var idle := _figure("citizen.idle", resident_id)
+		idle.position = Vector2(_tile_x(BED_X, resident_id % 3), FEET_Y - FIGURE.y)
+		_room.add_child(idle)
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	var span := maxf(_room.size.x - FIGURE.x, 0.0)
+	for walker in _walkers:
+		var t := _clock * PACE_SPEED / maxf(span, 1.0) + float(walker["phase"])
+		var fraction := absf(fposmod(t, 2.0) - 1.0)
+		(walker["node"] as Control).position.x = span * (1.0 - fraction)
+
+
+static func _figure(clip: String, variation: int) -> ClipPlayer:
+	var figure := ClipPlayer.new()
+	figure.setup(clip, variation)
+	return figure
+
+
+## The x position for a figure centred on a piece, at the nth repeat of the tile across the room.
+static func _tile_x(offset: float, repeat: int) -> float:
+	return offset * ROOM_SCALE - FIGURE.x / 2.0 + float(repeat) * TILE.x * ROOM_SCALE
+
+
+static func _scaled_room(style: int, swap: int) -> Texture2D:
+	var frame := SpriteSheet.static_cell("lobby", "lobby.floor-%02d-%d" % [style, swap]) as AtlasTexture
+	if frame == null or frame.atlas == null:
+		return null
+	var img := frame.atlas.get_image()
+	if img == null:
+		return null
+	img = img.get_region(Rect2i(Vector2i(frame.region.position), Vector2i(frame.region.size)))
+	img.resize(img.get_width() * ROOM_SCALE, img.get_height() * ROOM_SCALE, Image.INTERPOLATE_NEAREST)
+	return ImageTexture.create_from_image(img)

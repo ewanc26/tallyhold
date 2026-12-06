@@ -1,6 +1,6 @@
 class_name LobbyRoom
 extends Control
-## The lobby floor at the bottom of the tower: the lobby room background tiled across the row, with a label.
+## The lobby floor at the bottom of the tower: the lobby room background and furniture tiled across the row, with no text.
 ## The elevator car itself is drawn by TowerShaft, so the shaft stays one column.
 
 const ROOM_SIZE := Vector2i(288, 144)
@@ -13,12 +13,6 @@ func _init() -> void:
 	add_child(_tiled_layer(_scaled_layer("background")))
 	add_child(_tiled_layer(_scaled_layer("furniture")))
 
-	var label := Label.new()
-	label.text = "LOBBY"
-	UiText.track(label, 20)
-	label.add_theme_color_override("font_color", Color(0.24, 0.18, 0.12, 1))
-	label.position = Vector2(16, 10)
-	add_child(label)
 
 
 ## A lobby layer (background or furniture) scaled 3x, so STRETCH_TILE repeats one room-width across the tower.
