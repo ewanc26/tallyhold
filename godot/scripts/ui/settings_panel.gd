@@ -1,0 +1,147 @@
+class_name SettingsPanel
+extends PanelContainer
+## The settings panel content. SettingsLayer owns visibility; this panel owns its focus loop and returns focus
+## to the opener when it closes.
+
+signal closed
+
+var _sfx: SfxPlayer
+var _window_state: WindowState
+var _sound: SoundControls
+var _reset: Button
+var _fullscreen: Button
+var _integer: Button
+var _close: Button
+var _return_focus: Control
+
+
+func _init(sfx: SfxPlayer, window_state: WindowState) -> void:
+	_sfx = sfx
+	_window_state = window_state
+	custom_minimum_size = Vector2(360, 0)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 20)
+	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_right", 20)
+	margin.add_theme_constant_override("margin_bottom", 20)
+	add_child(margin)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	margin.add_child(box)
+
+	var title := Label.new()
+	title.text = "Settings"
+	title.add_theme_font_size_override("font_size", 22)
+	box.add_child(title)
+
+	var section := Label.new()
+	section.text = "Sound effects"
+	section.add_theme_color_override("font_color", Color(0.64, 0.663, 0.71, 1))
+	box.add_child(section)
+
+	_sound = SoundControls.new(sfx)
+	_sound.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(_sound)
+
+	_reset = Button.new()
+	_reset.name = "settings_reset_button"
+	_reset.text = "Reset to defaults"
+	_reset.custom_minimum_size = Vector2(0, 36)
+	_reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_reset.pressed.connect(_sfx.play.bind(&"ui_accept"))
+	_reset.pressed.connect(_sfx.reset_to_defaults)
+	_reset.focus_entered.connect(_sfx.play.bind(&"ui_move"))
+	box.add_child(_reset)
+
+	var display := Label.new()
+	display.text = "Display"
+	display.add_theme_color_override("font_color", Color(0.64, 0.663, 0.71, 1))
+	box.add_child(display)
+
+	_fullscreen = Button.new()
+	_fullscreen.name = "fullscreen_toggle"
+	_fullscreen.text = "Fullscreen: Off"
+	_fullscreen.custom_minimum_size = Vector2(0, 36)
+	_fullscreen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fullscreen.pressed.connect(_sfx.play.bind(&"ui_accept"))
+	_fullscreen.pressed.connect(_toggle_fullscreen)
+	_fullscreen.focus_entered.connect(_sfx.play.bind(&"ui_move"))
+	box.add_child(_fullscreen)
+
+	_integer = Button.new()
+	_integer.name = "integer_scaling_toggle"
+	_integer.text = "Integer scaling: Off"
+	_integer.custom_minimum_size = Vector2(0, 36)
+	_integer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_integer.pressed.connect(_sfx.play.bind(&"ui_accept"))
+	_integer.pressed.connect(_toggle_integer_scaling)
+	_integer.focus_entered.connect(_sfx.play.bind(&"ui_move"))
+	box.add_child(_integer)
+
+	_close = Button.new()
+	_close.name = "settings_close_button"
+	_close.text = "Close"
+	_close.custom_minimum_size = Vector2(0, 36)
+	_close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_close.pressed.connect(_sfx.play.bind(&"ui_accept"))
+	_close.pressed.connect(close)
+	_close.focus_entered.connect(_sfx.play.bind(&"ui_move"))
+	box.add_child(_close)
+
+	var sound_controls := _sound.controls()
+	FocusGrid.link_rows([sound_controls, [_reset], [_fullscreen], [_integer], [_close]])
+	# The action rows each have one control, so every sound control leads down to Reset.
+	for button in sound_controls:
+		button.focus_neighbor_bottom = button.get_path_to(_reset)
+
+
+## Shows the panel's first control. The layer has already made itself visible.
+func open(return_focus: Control) -> void:
+	_return_focus = return_focus
+	_sync_fullscreen()
+	_sync_integer_scaling()
+	_sound.controls()[0].grab_focus()
+
+
+func _toggle_fullscreen() -> void:
+	var fullscreen := not _is_fullscreen(get_window())
+	get_window().mode = Window.MODE_FULLSCREEN if fullscreen else Window.MODE_WINDOWED
+	_set_fullscreen_text(fullscreen)
+	_fullscreen.grab_focus()
+	_window_state.request_save()
+
+
+func _sync_fullscreen() -> void:
+	_set_fullscreen_text(_is_fullscreen(get_window()))
+
+
+func _set_fullscreen_text(fullscreen: bool) -> void:
+	_fullscreen.text = "Fullscreen: On" if fullscreen else "Fullscreen: Off"
+
+
+func _is_fullscreen(window: Window) -> bool:
+	return window.mode == Window.MODE_FULLSCREEN or window.mode == Window.MODE_EXCLUSIVE_FULLSCREEN
+
+
+func _toggle_integer_scaling() -> void:
+	var integer := get_window().content_scale_stretch != Window.CONTENT_SCALE_STRETCH_INTEGER
+	WindowState.apply_integer_scaling(get_window(), integer)
+	_set_integer_text(integer)
+	_integer.grab_focus()
+	_window_state.request_save()
+
+
+func _sync_integer_scaling() -> void:
+	_set_integer_text(get_window().content_scale_stretch == Window.CONTENT_SCALE_STRETCH_INTEGER)
+
+
+func _set_integer_text(integer: bool) -> void:
+	_integer.text = "Integer scaling: On" if integer else "Integer scaling: Off"
+
+
+func close() -> void:
+	closed.emit()
+	if is_instance_valid(_return_focus):
+		_return_focus.grab_focus()
