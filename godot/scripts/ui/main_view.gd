@@ -97,6 +97,7 @@ func _build_ui() -> void:
 	_tower_scroll.add_child(tower)
 
 	_shaft = TowerShaft.new()
+	_shaft.floor_opened.connect(_on_floor_opened)
 	tower.add_child(_shaft)
 
 	_floors = VBoxContainer.new()
@@ -177,12 +178,30 @@ func _on_day_resolved(payload: Dictionary) -> void:
 	_sfx.play(&"day_end")
 	if int(report["income"]) > 0:
 		_sfx.play(&"coin")
-	if int(report["elevator_trips"]) > 0:
-		_sfx.play(&"elevator_ding")
 	print("[Tallyhold] day resolved: day=%d trips=%d arrivals=%d income=%d" % [
 		payload["day"], report["elevator_trips"], report["arrivals"], report["income"]])
 	_refresh(payload["snapshot"])
-	_shaft.run_day(int(report["elevator_trips"]))
+	_start_shaft_day(int(report["elevator_trips"]))
+
+
+## The car dings as its doors start opening at a floor. The lobby does not ding.
+func _on_floor_opened() -> void:
+	_sfx.play(&"elevator_ding")
+
+
+## Refreshing rebuilds the floor rows. Let the containers lay them out before reading their tops, so the car's
+## stops line up with the actual row heights (a park row is taller than a home row).
+func _start_shaft_day(trips: int) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var stops: Array[float] = []
+	for child in _floors.get_children():
+		if child is LobbyRoom:
+			continue
+		stops.append(child.position.y)
+	_shaft.run_day(trips, stops)
 
 
 func _refresh(snapshot: Dictionary) -> void:
