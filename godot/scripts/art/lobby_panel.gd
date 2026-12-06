@@ -51,7 +51,7 @@ func set_speed(speed: int) -> void:
 		_car.setup(OPEN, _variation)
 
 
-## Runs the car for a day's trips. No trips leaves the doors open. A new day replaces any run still going.
+## Runs the car for a day's trips in place. No trips leaves the doors open. A new day replaces any run still going.
 func run_day(trips: int) -> void:
 	if trips <= 0:
 		if is_busy():
@@ -64,6 +64,13 @@ func run_day(trips: int) -> void:
 		{"clip": OPEN, "cycles": 0},
 	]
 	_next()
+
+
+## Plays one clip directly, replacing any sequence still running. Zero cycles means a loop, for a car in motion.
+## TowerShaft uses this to time the doors around its floor visits; run_day keeps the lobby sequence.
+func play_clip(clip: String, cycles: int = 0) -> void:
+	_queue.clear()
+	_car.setup(clip, _variation, cycles)
 
 
 func is_busy() -> bool:
