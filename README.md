@@ -60,6 +60,8 @@ godot --headless --path godot --import
 godot --headless --path godot -s res://tests/smoke_boundary.gd; echo $?
 ```
 
+On macOS, prefix the Godot commands with `DOTNET_ROOT=/usr/local/share/dotnet` (or wherever the official .NET SDK is installed) so the mono editor can find the .NET hostfxr and load `SimCore`. The project-scoped MCP server sets this variable in `.mcp.json`.
+
 The smoke test exits 0 on pass and 1 on fail. It also prints how long a day takes to cross the boundary.
 
 The repo ships a project-scoped Godot MCP server under `.mcp.json` (source in `tools/godot-mcp`, built from the patched upstream). Build it once with `cd tools/godot-mcp && npm install && npm run build`; it lets an MCP client launch Godot and capture debug output. It is developer tooling and is not used by CI.

@@ -34,6 +34,8 @@ godot --headless --path godot --import
 godot --headless --path godot -s res://tests/smoke_boundary.gd   # exit 0 = pass
 ```
 
+On macOS the Godot mono editor cannot find the .NET hostfxr unless `DOTNET_ROOT` is set, so prefix the Godot commands with `DOTNET_ROOT=/usr/local/share/dotnet` (or wherever the official .NET SDK is installed). The same variable is set in `.mcp.json` so the MCP-launched Godot can load `SimCore`.
+
 ## Godot MCP server
 
 The project ships a project-scoped `.mcp.json` that registers the vendored
