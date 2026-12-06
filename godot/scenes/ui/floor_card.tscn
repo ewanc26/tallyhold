@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[node name="root" type="PanelContainer" unique_id=655398338]
+
+[node name="Box" type="VBoxContainer" parent="." unique_id=492276182]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Box" unique_id=2074333134]
+layout_mode = 2
+text = "Floor"
+
+[node name="Stock" type="Label" parent="Box" unique_id=319813094]
+layout_mode = 2
+text = "Stock: 0"
