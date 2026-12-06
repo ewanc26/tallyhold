@@ -4,23 +4,27 @@ extends PanelContainer
 ## to the opener when it closes.
 
 signal closed
+signal remap_requested
 
 var _sfx: SfxPlayer
 var _window_state: WindowState
+var _bindings: InputBindings
 var _sound: SoundControls
 var _reset: Button
 var _fullscreen: Button
 var _integer: Button
 var _display_reset: Button
+var _remap_controls: Button
 var _close: Button
 var _saved: Label
 var _saved_timer: Timer
 var _return_focus: Control
 
 
-func _init(sfx: SfxPlayer, window_state: WindowState) -> void:
+func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings) -> void:
 	_sfx = sfx
 	_window_state = window_state
+	_bindings = bindings
 	_window_state.saved.connect(_on_saved)
 	_saved_timer = Timer.new()
 	_saved_timer.one_shot = true
@@ -111,6 +115,21 @@ func _init(sfx: SfxPlayer, window_state: WindowState) -> void:
 	_display_reset.focus_entered.connect(_sfx.play.bind(&"ui_move"))
 	box.add_child(_display_reset)
 
+	var controls := Label.new()
+	controls.text = "Controls"
+	controls.add_theme_color_override("font_color", Color(0.64, 0.663, 0.71, 1))
+	box.add_child(controls)
+
+	_remap_controls = Button.new()
+	_remap_controls.name = "remap_controls_button"
+	_remap_controls.text = "Remap controls"
+	_remap_controls.custom_minimum_size = Vector2(0, 36)
+	_remap_controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_remap_controls.pressed.connect(_sfx.play.bind(&"ui_accept"))
+	_remap_controls.pressed.connect(_request_remap)
+	_remap_controls.focus_entered.connect(_sfx.play.bind(&"ui_move"))
+	box.add_child(_remap_controls)
+
 	_close = Button.new()
 	_close.name = "settings_close_button"
 	_close.text = "Close"
@@ -122,7 +141,8 @@ func _init(sfx: SfxPlayer, window_state: WindowState) -> void:
 	box.add_child(_close)
 
 	var sound_controls := _sound.controls()
-	FocusGrid.link_rows([sound_controls, [_reset], [_fullscreen], [_integer], [_display_reset], [_close]])
+	FocusGrid.link_rows([sound_controls, [_reset], [_fullscreen], [_integer], [_display_reset],
+		[_remap_controls], [_close]])
 	# The action rows each have one control, so every sound control leads down to Reset.
 	for button in sound_controls:
 		button.focus_neighbor_bottom = button.get_path_to(_reset)
@@ -155,7 +175,7 @@ func _sync_fullscreen() -> void:
 
 func _set_fullscreen_text(fullscreen: bool) -> void:
 	_fullscreen.text = "Fullscreen: %s  [%s]" % [
-		"On" if fullscreen else "Off", InputDefaults.hint(&"toggle_fullscreen")]
+		"On" if fullscreen else "Off", _bindings.hint(&"toggle_fullscreen")]
 
 
 func _is_fullscreen(window: Window) -> bool:
@@ -192,6 +212,10 @@ func _on_saved() -> void:
 
 func _clear_saved() -> void:
 	_saved.text = ""
+
+
+func _request_remap() -> void:
+	remap_requested.emit()
 
 
 func close() -> void:

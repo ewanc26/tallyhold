@@ -37,6 +37,20 @@ const _LABELS := {
 	"right_shoulder": "RB",
 	"start": "Start",
 	"back": "Back",
+	"left_stick": "L3",
+	"right_stick": "R3",
+	"dpad_up": "D-pad Up",
+	"dpad_down": "D-pad Down",
+	"dpad_left": "D-pad Left",
+	"dpad_right": "D-pad Right",
+	"left_x+": "LStick Right",
+	"left_x-": "LStick Left",
+	"left_y+": "LStick Down",
+	"left_y-": "LStick Up",
+	"right_x+": "RStick Right",
+	"right_x-": "RStick Left",
+	"right_y+": "RStick Down",
+	"right_y-": "RStick Up",
 }
 
 
@@ -68,3 +82,47 @@ static func keyboard_event(event_name: String) -> InputEvent:
 
 static func label_for(event_name: String) -> String:
 	return _LABELS.get(event_name, event_name)
+
+
+## The data name for a keyboard event, such as "E" or "F11". An event with no key gives an empty string.
+static func keyboard_name(event: InputEventKey) -> String:
+	var code := event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+	if code == KEY_NONE:
+		return ""
+	return OS.get_keycode_string(code)
+
+
+## The data name for a gamepad button or stick direction, or an empty string when it is not bindable.
+static func gamepad_name(event: InputEvent) -> String:
+	if event is InputEventJoypadButton:
+		return _button_name((event as InputEventJoypadButton).button_index)
+	if event is InputEventJoypadMotion:
+		var motion := event as InputEventJoypadMotion
+		if absf(motion.axis_value) < 0.5:
+			return ""
+		var axis_name := _axis_name(motion.axis)
+		if axis_name.is_empty():
+			return ""
+		return axis_name + ("+" if motion.axis_value > 0.0 else "-")
+	return ""
+
+
+## The data name for a bindable event, of either device.
+static func name_for(event: InputEvent) -> String:
+	if event is InputEventKey:
+		return keyboard_name(event as InputEventKey)
+	return gamepad_name(event)
+
+
+static func _button_name(button_index: int) -> String:
+	for button_name in _BUTTONS:
+		if _BUTTONS[button_name] == button_index:
+			return button_name
+	return ""
+
+
+static func _axis_name(axis: int) -> String:
+	for axis_name in _AXES:
+		if _AXES[axis_name] == axis:
+			return axis_name
+	return ""

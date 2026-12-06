@@ -20,7 +20,10 @@ var _default_focus: Button
 var _sfx: SfxPlayer
 var _settings_button: Button
 var _settings: SettingsLayer
+var _remap: RemapLayer
+var _bindings: InputBindings
 var _window_state: WindowState
+var _hint_buttons := {}
 var _buttons: Array[Button] = []
 var _build_kinds: Array[String] = []
 var _build_kind_index := 0
@@ -28,7 +31,9 @@ var _build_selected_button: Button
 
 
 func _ready() -> void:
-	InputDefaults.install()
+	_bindings = InputBindings.new(settings_path)
+	_bindings.install()
+	_bindings.changed.connect(_refresh_hints)
 	_window_state = WindowState.new(settings_path)
 	add_child(_window_state)
 	_sfx = SfxPlayer.new()
@@ -52,6 +57,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _settings != null and _settings.visible:
 		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("open_settings"):
 			_settings.close()
+		return
+	if _remap != null and _remap.visible:
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("open_settings"):
+			_remap.close()
 		return
 	if event.is_action_pressed("open_settings"):
 		_open_settings()
@@ -77,7 +86,7 @@ func _build_ui() -> void:
 	_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_bar.add_child(_header)
 
-	_settings_button = _make_button("Settings  [%s]" % InputDefaults.hint(&"open_settings"), "settings_button", _open_settings)
+	_settings_button = _make_button("Settings  [%s]" % _bindings.hint(&"open_settings"), "settings_button", _open_settings)
 	_settings_button.custom_minimum_size = Vector2(200, 32)
 	_settings_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_settings_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -116,9 +125,9 @@ func _build_ui() -> void:
 	sidebar.add_theme_constant_override("separation", 4)
 	body.add_child(sidebar)
 
-	var end_day := _make_button("End day  [%s]" % InputDefaults.hint(&"end_day"), "end_day_button",
+	var end_day := _make_button("End day  [%s]" % _bindings.hint(&"end_day"), "end_day_button",
 		func(): _core.EndDay())
-	var build := _make_button("Build home  [%s]" % InputDefaults.hint(&"place_home"), "place_home_button",
+	var build := _make_button("Build home  [%s]" % _bindings.hint(&"place_home"), "place_home_button",
 		func(): _show_result("Build home", _core.PlaceFloor("home"), &"build"))
 	var park := _make_button("Build park", "place_park_button",
 		func(): _show_result("Build park", _core.PlaceFloor("park"), &"build"))
@@ -126,7 +135,7 @@ func _build_ui() -> void:
 		func(): _show_result("Build office", _core.PlaceFloor("office"), &"build"))
 	var cafe := _make_button("Build cafe", "place_cafe_button",
 		func(): _show_result("Build cafe", _core.PlaceFloor("cafe"), &"build"))
-	var upgrade := _make_button("Upgrade elevator  [%s]" % InputDefaults.hint(&"upgrade_elevator"),
+	var upgrade := _make_button("Upgrade elevator  [%s]" % _bindings.hint(&"upgrade_elevator"),
 		"upgrade_elevator_button", func(): _show_result("Upgrade elevator", _core.UpgradeElevator()))
 	var prev_kind := _make_button("< Kind", "prev_build_kind_button", _select_prev_build_kind)
 	_build_selected_button = _make_button("Build selected: %s" % _selected_build_kind(), "build_selected_button", _on_build_selected_pressed)
@@ -139,6 +148,12 @@ func _build_ui() -> void:
 
 	var controls: Array[Button] = [end_day, build, park, office, cafe, upgrade, prev_kind,
 		_build_selected_button, next_kind, restock, staff, save, load_button]
+	_hint_buttons = {
+		&"end_day": end_day,
+		&"place_home": build,
+		&"upgrade_elevator": upgrade,
+		&"open_settings": _settings_button,
+	}
 	var rows: Array = [[_settings_button]]
 	for b in controls:
 		sidebar.add_child(b)
@@ -149,8 +164,13 @@ func _build_ui() -> void:
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_message)
 
-	_settings = SettingsLayer.new(_sfx, _window_state)
+	_settings = SettingsLayer.new(_sfx, _window_state, _bindings)
+	_settings.remap_requested.connect(_open_remap)
 	add_child(_settings)
+
+	_remap = RemapLayer.new(_sfx, _bindings)
+	_remap.closed.connect(_refresh_hints)
+	add_child(_remap)
 
 	# Controller-only play: focus the first action so the d-pad and A reach the menu.
 	_default_focus = end_day
@@ -174,6 +194,22 @@ func _make_button(text: String, node_name: String, on_press: Callable) -> Button
 
 func _open_settings() -> void:
 	_settings.open(_settings_button)
+
+
+## The Controls screen replaces the Settings panel, and closing it returns focus to the Settings button.
+func _open_remap() -> void:
+	_settings.close()
+	_remap.open(_settings_button)
+
+
+## Keeps the header's shortcut hints current after a rebind or a reset.
+func _refresh_hints() -> void:
+	if _bindings == null or _hint_buttons.is_empty():
+		return
+	_hint_buttons[&"end_day"].text = "End day  [%s]" % _bindings.hint(&"end_day")
+	_hint_buttons[&"place_home"].text = "Build home  [%s]" % _bindings.hint(&"place_home")
+	_hint_buttons[&"upgrade_elevator"].text = "Upgrade elevator  [%s]" % _bindings.hint(&"upgrade_elevator")
+	_hint_buttons[&"open_settings"].text = "Settings  [%s]" % _bindings.hint(&"open_settings")
 
 
 func _on_day_resolved(payload: Dictionary) -> void:
@@ -315,39 +351,9 @@ func _pick_floor(snapshot: Dictionary, kind_group: String, by_stock: bool) -> Di
 
 
 func _load_build_kinds() -> void:
-	_build_kinds = _discover_build_kinds()
+	_build_kinds = BuildKinds.discover()
 	_build_kind_index = 0
 	_update_build_selected_button()
-
-
-func _discover_build_kinds() -> Array[String]:
-	var kinds: Array[String] = []
-	var root := ProjectSettings.globalize_path("res://").path_join("../data").simplify_path()
-
-	var balance_path := root.path_join("balance/spike.json")
-	if FileAccess.file_exists(balance_path):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(balance_path))
-		if typeof(parsed) == TYPE_DICTIONARY:
-			var floors: Variant = (parsed as Dictionary).get("floors", {})
-			if typeof(floors) == TYPE_DICTIONARY:
-				var floor_names := (floors as Dictionary).keys()
-				floor_names.sort()
-				for name in floor_names:
-					kinds.append(str(name))
-
-	var shops_dir := root.path_join("shops")
-	var shop_names: Array[String] = []
-	for file_name in DirAccess.get_files_at(shops_dir):
-		if file_name.ends_with(".json"):
-			shop_names.append(file_name.trim_suffix(".json"))
-	shop_names.sort()
-	for name in shop_names:
-		if not kinds.has(name):
-			kinds.append(name)
-
-	if kinds.is_empty():
-		kinds.append("home")
-	return kinds
 
 
 func _selected_build_kind() -> String:
