@@ -83,6 +83,7 @@ func _initialize() -> void:
 	_check_text_scale()
 	_check_room_backgrounds()
 	_check_commute()
+	_check_settings_scroll()
 	_check_resident_mood()
 	_check_settings_panel(main)
 	_check_remap_panel(main)
@@ -1227,6 +1228,21 @@ func _check_room_backgrounds() -> void:
 		var shown := room != null and room.texture != null and room.texture.get_width() == 288
 		_check(shown == cases[kind], "a %s floor %s a full-width room background" % [kind, "gets" if cases[kind] else "gets no"])
 		card.free()
+
+
+## At large text sizes the settings panel is taller than the window, so its content scrolls and Close stays reachable.
+func _check_settings_scroll() -> void:
+	var path := "user://smoke_settings_scroll.cfg"
+	_remove_saves(path)
+	var layer := SettingsLayer.new(SfxPlayer.new(), WindowState.new(path), InputBindings.new(path), AnimationSpeed.new(), UiOptions.new())
+	root.add_child(layer)
+	var scroll := layer.find_child("settings_scroll", true, false) as ScrollContainer
+	var close := layer.find_child("settings_close_button", true, false) as Button
+	_check(scroll != null, "the settings panel's content sits in a scroll container")
+	_check(scroll != null and close != null and scroll.is_ancestor_of(close), "Close sits inside the scrolling content")
+	root.remove_child(layer)
+	layer.free()
+	_remove_saves(path)
 
 
 func _check_text_scale() -> void:
