@@ -56,7 +56,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Changed
 
-- The status line under the tower says "done" when a command goes through, and gives the reason in a sentence when it does not (for example "Not enough coins."), instead of showing internal codes.
+- The status line under the tower says "done" when a command goes through, and gives the reason in a sentence when it does not (for example "Not enough coins."), instead of showing internal codes. ([#59](https://github.com/ewanc26/tallyhold/pull/59))
 - Debug diagnostics text grows when the window is smaller than the 1280×720 base size, so it stays readable, and long lines wrap instead of clipping. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - Save game and Load game open the slot picker instead of reading or writing one save file, and the sidebar's direct Save game and Load game buttons are removed. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - The elevator car now rides the shaft after a day resolves, visiting up to four floors with a ding and its doors opening at each stop before returning to the lobby. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
