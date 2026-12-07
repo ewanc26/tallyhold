@@ -1,7 +1,8 @@
 # Optional screenshot harness. Active only when requested via environment variables.
 # - TALLYHOLD_SCREENSHOT=/path.png : single capture after N frames (TALLYHOLD_SCREENSHOT_FRAMES, default 45).
 # - TALLYHOLD_CAPTURE_STATES=1 : capture day0 / home / park / shop / resident / office / staffed / after-end-day /
-#   second resident / second staffed / restock / restocked-day into TALLYHOLD_SHOT_DIR (default /tmp).
+#   second resident / second staffed / restock / restocked-day, then six commute frames across a day's car run
+#   (13_commute_a to 18_commute_f), into TALLYHOLD_SHOT_DIR (default /tmp).
 # No-op in normal runs.
 extends Node
 
@@ -46,6 +47,13 @@ func _ready() -> void:
 			{"name": "10_after_second_staff", "action": Callable(self, "_act_staff"), "delay": 45},
 			{"name": "11_after_restock", "action": Callable(self, "_act_restock"), "delay": 45},
 			{"name": "12_after_restock_day", "action": Callable(self, "_act_end_day"), "delay": 120},
+			# Mid-day captures across the car's run: commuters should leave home floors and reach their desks.
+			{"name": "13_commute_a", "action": Callable(self, "_act_end_day"), "delay": 12},
+			{"name": "14_commute_b", "action": Callable(self, "_act_none"), "delay": 12},
+			{"name": "15_commute_c", "action": Callable(self, "_act_none"), "delay": 12},
+			{"name": "16_commute_d", "action": Callable(self, "_act_none"), "delay": 12},
+			{"name": "17_commute_e", "action": Callable(self, "_act_none"), "delay": 12},
+			{"name": "18_commute_f", "action": Callable(self, "_act_none"), "delay": 12},
 		]
 		_step_idx = 0
 		_steps[0]["action"].call()
