@@ -83,6 +83,7 @@ func _initialize() -> void:
 	_check_text_scale()
 	_check_room_backgrounds()
 	_check_commute()
+	_check_resident_mood()
 	_check_settings_panel(main)
 	_check_remap_panel(main)
 	_check_window_settings(main)
@@ -1191,6 +1192,26 @@ func _check_commute() -> void:
 	_check(settled.size() >= 1, "an arriving worker settles at their desk")
 	home.free()
 	office.free()
+
+
+## A resident's satisfaction shows in the figure: content residents are full colour at the normal pace, and
+## discontent ones are dimmed and idle slowly.
+func _check_resident_mood() -> void:
+	var home := FloorRoom.new({"id": 1, "kind": "home", "capacity": 2, "occupants": 2}, [
+		{"id": 4, "home_floor_id": 1, "satisfaction": 0, "job_floor_id": -1},
+		{"id": 5, "home_floor_id": 1, "satisfaction": 100, "job_floor_id": -1},
+	])
+	var idle := _players_in(home).filter(func(p: ClipPlayer) -> bool: return p.clip_id() == "citizen.idle")
+	_check(idle.size() == 2, "each resident at home has an idle figure")
+	if idle.size() == 2:
+		var a: ClipPlayer = idle[0]
+		var b: ClipPlayer = idle[1]
+		var low: ClipPlayer = a if a.modulate.r < b.modulate.r else b
+		var high: ClipPlayer = b if low == a else a
+		_check(is_equal_approx(low.time_scale, FloorRoom.MOOD_SLOW), "a resident at 0 satisfaction idles at the slow pace")
+		_check(is_equal_approx(high.time_scale, 1.0), "a resident at 100 satisfaction idles at the normal pace")
+		_check(is_equal_approx(high.modulate.r, 1.0) and low.modulate.r < 1.0, "a discontent resident is dimmed and a content one is in full colour")
+	home.free()
 
 
 func _check_room_backgrounds() -> void:
