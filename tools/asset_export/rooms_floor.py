@@ -123,7 +123,7 @@ def _park(c, row):
     for y in (41,):
         c.rect(0, y, 96, 1, STONE.light)
     palette = row["palette"]
-    stamp(c, piece(amenity_art.amenity, "park_fixture", 2, palette), 20, 0)  # style 2 is the fountain
+    # The fountain is not painted here: FloorRoom plays its animated clip over the bare tile at FOUNTAIN_X.
     stamp(c, piece(furniture_art.paint, "plant", 4, palette), 2, 30)
     stamp(c, piece(furniture_art.paint, "plant", 2, palette), 78, 30)
 
