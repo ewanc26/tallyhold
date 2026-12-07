@@ -899,7 +899,12 @@ func _check_lobby_and_park(main: Node) -> void:
 	car.free()
 
 	var park := FloorPanel.build({"id": 3, "kind": "park", "capacity": 0, "occupants": 0}, [])
-	_check(_players_in(park).is_empty(), "a park draws no floating fountain over its floor")
+	var fountains := _players_in(park).filter(func(p: ClipPlayer) -> bool: return p.clip_id() == "amenity.fountain_water")
+	_check(fountains.size() == FloorRoom.FOUNTAIN_REPEATS, "a park plays its fountain over each tile repeat")
+	_check(not fountains.is_empty() and is_equal_approx(fountains[0].position.x, FloorRoom.FOUNTAIN_X * FloorRoom.ROOM_SCALE) and is_equal_approx(fountains[0].position.y, 0.0), "the fountain sits where the spread's fixture is")
+	if not fountains.is_empty():
+		fountains[0].advance(1.0)
+		_check(fountains[0].current_frame() != 0, "the fountain's water moves: its clip advances to a later frame")
 	park.free()
 
 	var panel := FloorPanel.build({"id": 1, "kind": "home", "capacity": 2, "occupants": 2},

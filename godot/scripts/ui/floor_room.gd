@@ -16,6 +16,11 @@ const FEET_Y := 138.0
 const SEAT_X := 42.0
 const BED_X := 18.0
 const PACE_SPEED := 22.0
+## The park's fountain: the amenity's style 2, drawn over the bare tile at FOUNTAIN_X in the spread's own pixels, and
+## repeated with every tile across the room. The clip plays its frames, so the water moves.
+const FOUNTAIN_STYLE := 2
+const FOUNTAIN_X := 20.0
+const FOUNTAIN_REPEATS := 5
 ## Satisfaction shows in how a resident looks and moves. At 0 a resident is dimmed to MOOD_DIM and idles at MOOD_SLOW
 ## of the normal pace; at 100 they are in full colour at the normal pace.
 const MOOD_DIM := 0.6
@@ -74,6 +79,8 @@ func _init(floor_data: Dictionary, residents: Array) -> void:
 		backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_room.add_child(backdrop)
 
+	if kind == "park":
+		_add_fountains()
 	if is_shop:
 		_add_shelves(floor_data)
 	if bool(floor_data.get("is_office", int(floor_data.get("jobs", 0)) > 0)):
@@ -97,6 +104,21 @@ func _add_shelves(floor_data: Dictionary) -> void:
 	_shelves.anchor_top = SHELF_TOP / TILE.y
 	_shelves.anchor_bottom = (SHELF_TOP + SHELF_HEIGHT) / TILE.y
 	_room.add_child(_shelves)
+
+
+## The fountain plays over each tile repeat. The clip's frames are the tile's fixture size, so each sits at the spread's
+## fountain position, scaled like the spread.
+func _add_fountains() -> void:
+	var clip := SpriteSheet.clip("amenity.fountain_water")
+	var strips: Array = clip.get("strips", [])
+	var row := 0
+	if not strips.is_empty():
+		row = SpriteSheet.row_with_style(strips[0], "amenity", FOUNTAIN_STYLE)
+	for repeat in FOUNTAIN_REPEATS:
+		var fountain := ClipPlayer.new()
+		fountain.setup("amenity.fountain_water", row)
+		fountain.position = Vector2((FOUNTAIN_X + float(repeat) * TILE.x) * ROOM_SCALE, 0.0)
+		_room.add_child(fountain)
 
 
 ## One member of staff at each filled desk, across the room: the desks repeat with every tile.
