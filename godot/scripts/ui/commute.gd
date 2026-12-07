@@ -7,12 +7,18 @@ extends RefCounted
 var _arrived: Dictionary = {}
 
 
-## Where the car stops for each floor room, top floor first: the row tops and the floor ids, in matching order.
-static func stop_plan(rooms: Array) -> Dictionary:
+## Where the car stops for the commute, top floor first: the row tops and the floor ids, in matching order. Only floors
+## where a commuter lives or works, so every commute has a stop to start from. With no employed residents, every room.
+static func stop_plan(rooms: Array, residents: Array) -> Dictionary:
+	var involved := {}
+	for r in residents:
+		if int(r.get("job_floor_id", -1)) >= 0:
+			involved[int(r.get("home_floor_id", -1))] = true
+			involved[int(r.get("job_floor_id", -1))] = true
 	var stops: Array = []
 	var floor_ids: Array = []
 	for child in rooms:
-		if child is FloorRoom:
+		if child is FloorRoom and (involved.is_empty() or involved.has(child.floor_id)):
 			stops.append(child.position.y)
 			floor_ids.append(child.floor_id)
 	return {"stops": stops, "floor_ids": floor_ids}
