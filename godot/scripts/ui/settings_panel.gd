@@ -24,6 +24,10 @@ var _close: Button
 var _saved: Label
 var _saved_timer: Timer
 var _return_focus: Control
+var _scroll: ScrollContainer
+var _margin: MarginContainer
+## Room kept clear above and below the panel, so it never runs off the window.
+const WINDOW_CLEARANCE := 40.0
 
 
 func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings, animation: AnimationSpeed,
@@ -41,16 +45,23 @@ func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings, a
 	add_child(_saved_timer)
 	custom_minimum_size = Vector2(360, 0)
 
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 20)
-	margin.add_theme_constant_override("margin_top", 20)
-	margin.add_theme_constant_override("margin_right", 20)
-	margin.add_theme_constant_override("margin_bottom", 20)
-	add_child(margin)
+	# At large text sizes the content is taller than the window, so the panel scrolls rather than running off it.
+	_scroll = ScrollContainer.new()
+	_scroll.name = "settings_scroll"
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_scroll)
+
+	_margin = MarginContainer.new()
+	_margin.add_theme_constant_override("margin_left", 20)
+	_margin.add_theme_constant_override("margin_top", 20)
+	_margin.add_theme_constant_override("margin_right", 20)
+	_margin.add_theme_constant_override("margin_bottom", 20)
+	_margin.minimum_size_changed.connect(_fit_height)
+	_scroll.add_child(_margin)
 
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
-	margin.add_child(box)
+	_margin.add_child(box)
 
 	var title := Label.new()
 	title.text = "Settings"
@@ -189,6 +200,20 @@ func _init(sfx: SfxPlayer, window_state: WindowState, bindings: InputBindings, a
 
 
 ## Shows the panel's first control. The layer has already made itself visible.
+
+func _ready() -> void:
+	get_viewport().size_changed.connect(_fit_height)
+	_fit_height.call_deferred()
+
+
+## Caps the panel at the window's height, less a clearance, and lets the content scroll past that.
+func _fit_height() -> void:
+	if _scroll == null or not is_inside_tree():
+		return
+	var room := get_viewport_rect().size.y - WINDOW_CLEARANCE
+	_scroll.custom_minimum_size.y = minf(_margin.get_combined_minimum_size().y, room)
+
+
 func open(return_focus: Control) -> void:
 	_return_focus = return_focus
 	_saved.text = ""
