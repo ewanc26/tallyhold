@@ -16,6 +16,10 @@ const FEET_Y := 138.0
 const SEAT_X := 42.0
 const BED_X := 18.0
 const PACE_SPEED := 22.0
+## Satisfaction shows in how a resident looks and moves. At 0 a resident is dimmed to MOOD_DIM and idles at MOOD_SLOW
+## of the normal pace; at 100 they are in full colour at the normal pace.
+const MOOD_DIM := 0.6
+const MOOD_SLOW := 0.5
 ## Room styles by kind, as in the lobby template's floor slot: one per kind, and a swap per floor.
 const ROOM_STYLE := {"home": 0, "office": 1, "park": 3}
 const SHOP_ROOM_STYLE := 2
@@ -111,7 +115,16 @@ func _place_resident(resident: Dictionary) -> void:
 	else:
 		var idle := _figure("citizen.idle", resident_id)
 		idle.position = Vector2(_tile_x(BED_X, resident_id % 3), FEET_Y - FIGURE.y)
+		_apply_mood(idle, int(resident.get("satisfaction", 0)))
 		_room.add_child(idle)
+
+
+## Dims and slows a figure in proportion to its resident's satisfaction, from 0 (discontent) to 100 (content).
+static func _apply_mood(figure: ClipPlayer, satisfaction: int) -> void:
+	var content := clampf(float(satisfaction) / 100.0, 0.0, 1.0)
+	var shade := MOOD_DIM + (1.0 - MOOD_DIM) * content
+	figure.modulate = Color(shade, shade, shade, 1.0)
+	figure.time_scale = MOOD_SLOW + (1.0 - MOOD_SLOW) * content
 
 
 func _add_walker(resident_id: int, mode: String, phase: float, start_x: float) -> Dictionary:

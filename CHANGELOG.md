@@ -9,6 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- Residents show how content they are in the rooms: a resident with low satisfaction is dimmed and idles more slowly, and a content one is in full colour at the normal pace. No text is added.
 - Residents commute through the tower: when the car opens at their home floor, they walk off to work, and workers walk from the shaft to their desks as the car reaches their job floor. The commute plays as the day's trips run, and it changes no numbers. ([#52](https://github.com/ewanc26/tallyhold/pull/52))
 - The hidden hive now gives each resident a shop and a job score. Residents use the nearby shop they score highest, shop demand and empty-shop satisfaction follow those choices, and the Staff office action lets the hive choose both an open office and the unemployed resident with the highest job score. Both heads learn from the day's reward; saves are format version 4, and versions 1 to 3 still load. ([#44](https://github.com/ewanc26/tallyhold/pull/44))
 - The status line under the tower reports each resolved day's elevator trips, arrivals, departures and coins earned, so the day-end and income sounds always have a visual equivalent. ([#43](https://github.com/ewanc26/tallyhold/pull/43))
