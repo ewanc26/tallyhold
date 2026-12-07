@@ -1,3 +1,4 @@
+using Tallyhold.Sim.Core.Economy;
 using Tallyhold.Sim.Core.Floors;
 using Tallyhold.Sim.Core.Tower;
 
@@ -8,6 +9,16 @@ namespace Tallyhold.Sim.Core.Simulation;
 /// Jobs is the office's post count and Filled the posts held, both 0 for floors that are not offices.
 /// </summary>
 public sealed record FloorView(int Id, string Kind, int Capacity, int Occupants, int Stock, int Demand, int Jobs, int Filled, bool IsShop, bool IsOffice);
+
+/// <summary>
+/// What each purchase costs, read from the balance: floor kinds, shop types, the elevator upgrade and a shop restock.
+/// The front-end shows these beside the actions; it does not decide them.
+/// </summary>
+public sealed record CostView(
+    IReadOnlyDictionary<string, long> Floors,
+    IReadOnlyDictionary<string, long> Shops,
+    long ElevatorUpgrade,
+    long Restock);
 
 /// <summary>A resident as the front-end sees them. Satisfaction is the quantised value, never the raw accumulator.</summary>
 /// <summary>JobFloorId is the office the resident works at, or null while unemployed.</summary>
@@ -20,9 +31,10 @@ public sealed record TowerSnapshot(
     int ElevatorSpeed,
     IReadOnlyList<FloorView> Floors,
     IReadOnlyList<ResidentView> Residents,
+    CostView Costs,
     string StateHash)
 {
-    public static TowerSnapshot Of(TowerState s) => new(
+    public static TowerSnapshot Of(TowerState s, Balance b) => new(
         s.Day,
         s.Wallet.Coins,
         s.Elevator.Speed,
@@ -31,5 +43,10 @@ public sealed record TowerSnapshot(
             f.Shop?.Stock.Value ?? 0, f.Shop?.Demand.Value ?? 0,
             f.Jobs, OfficeDay.Filled(s, f), f.IsShop, f.IsOffice)).ToList(),
         s.Residents.Select(r => new ResidentView(r.Id, r.HomeFloorId, r.Satisfaction.Value, r.JobFloorId)).ToList(),
+        new CostView(
+            b.Floors.ToDictionary(kv => kv.Key, kv => kv.Value.Cost, StringComparer.Ordinal),
+            b.Shops.ToDictionary(kv => kv.Key, kv => kv.Value.Cost, StringComparer.Ordinal),
+            b.ElevatorUpgradeCost,
+            b.RestockCost),
         TowerHash.Of(s));
 }

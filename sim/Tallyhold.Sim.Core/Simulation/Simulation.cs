@@ -117,5 +117,5 @@ public sealed class Simulation
 
     public DayReport EndDay() => DayResolver.Resolve(State, _rules, _balance);
 
-    public TowerSnapshot Snapshot() => TowerSnapshot.Of(State);
+    public TowerSnapshot Snapshot() => TowerSnapshot.Of(State, _balance);
 }

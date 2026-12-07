@@ -309,7 +309,23 @@ public partial class SimCore : Node
             ["elevator_speed"] = s.ElevatorSpeed,
             ["floors"] = floors,
             ["residents"] = residents,
+            ["costs"] = CostsToDict(s.Costs),
             ["state_hash"] = s.StateHash,
+        };
+    }
+
+    private static GDict CostsToDict(CostView costs)
+    {
+        var floors = new GDict();
+        foreach (var kv in costs.Floors) floors[kv.Key] = kv.Value;
+        var shops = new GDict();
+        foreach (var kv in costs.Shops) shops[kv.Key] = kv.Value;
+        return new GDict
+        {
+            ["floors"] = floors,
+            ["shops"] = shops,
+            ["elevator_upgrade"] = costs.ElevatorUpgrade,
+            ["restock"] = costs.Restock,
         };
     }
 }
