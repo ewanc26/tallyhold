@@ -390,7 +390,7 @@ func _on_build_selected_pressed() -> void:
 
 
 func _show_result(label: String, result: Dictionary, on_accept: StringName = &"") -> void:
-	_message.text = "%s: %s (%s)" % [label, "accepted" if result["accepted"] else "rejected", result["reason"]]
+	_message.text = ReasonText.message(label, result)
 	if not result["accepted"]:
 		_sfx.play(&"ui_error")
 	else:
