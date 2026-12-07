@@ -313,7 +313,7 @@ func _start_shaft_day(trips: int) -> void:
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return
-	var plan := Commute.stop_plan(_floors.get_children())
+	var plan := Commute.stop_plan(_floors.get_children(), _residents)
 	_commute.start_day()
 	_shaft.run_day(trips, plan["stops"], plan["floor_ids"])
 

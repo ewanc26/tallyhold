@@ -1173,6 +1173,11 @@ func _check_commute() -> void:
 	var home := FloorRoom.new({"id": 1, "kind": "home", "capacity": 2, "occupants": 1},
 		[{"id": 7, "home_floor_id": 1, "satisfaction": 60, "job_floor_id": 2}])
 	var office := FloorRoom.new({"id": 2, "kind": "office", "jobs": 1, "filled": 0}, [])
+	var idle_floor := FloorRoom.new({"id": 3, "kind": "unknown"}, [])
+	var plan := Commute.stop_plan([office, idle_floor, home],
+		[{"id": 7, "home_floor_id": 1, "satisfaction": 60, "job_floor_id": 2}])
+	_check(plan["floor_ids"] == [2, 1], "the car stops at the job and home floors of commuters, top floor first (got %s)" % str(plan["floor_ids"]))
+	idle_floor.free()
 	var commute := Commute.new()
 	var rooms := [home, office]
 	_check(_players_in(home).size() == 1, "a commuter starts on their home floor")
