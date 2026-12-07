@@ -833,6 +833,11 @@ func _check_staffing_boundary() -> void:
 	root.add_child(core)
 	core.NewGame(1)
 	var result: Dictionary = core.StaffOffice()
+	_check(ReasonText.message("Staff office", {"accepted": false, "reason": "no_open_jobs"}) == "Staff office: No office has an open job.",
+		"a rejected office hire says why in a sentence, not a code")
+	_check(ReasonText.message("Build home", {"accepted": true, "reason": "ok"}) == "Build home: done.", "an accepted command says it is done")
+	_check(ReasonText.message("Build home", {"accepted": false, "reason": "made_up_code"}) == "Build home: That can't be done right now.",
+		"an unlisted code still reads as a rejection")
 	_check(result.get("accepted") == false and String(result.get("reason")) == "no_open_jobs",
 		"the boundary exposes hive-wide staffing")
 	root.remove_child(core)
