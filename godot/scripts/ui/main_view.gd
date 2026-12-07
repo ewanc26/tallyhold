@@ -191,7 +191,7 @@ func _build_ui() -> void:
 	}
 	var rows: Array = [[_settings_button]]
 	for b in controls:
-		sidebar.add_child(b)
+		sidebar.add_child(ActionRow.wrap(b))
 		rows.append([b])
 	FocusGrid.link_rows(rows)
 
@@ -322,7 +322,7 @@ func _refresh(snapshot: Dictionary) -> void:
 	_header.text = "Tallyhold  -  Day %d  -  Coins %d  -  Elevator speed %d" % [
 		snapshot["day"], snapshot["coins"], snapshot["elevator_speed"]]
 	_shaft.set_speed(int(snapshot["elevator_speed"]))
-
+	ActionRow.show_costs(snapshot)
 	_residents = snapshot.get("residents", [])
 	var previous: Control = get_viewport().gui_get_focus_owner()
 	var previous_scroll := _tower_scroll.scroll_vertical

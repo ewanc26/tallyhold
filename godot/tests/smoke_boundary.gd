@@ -84,6 +84,7 @@ func _initialize() -> void:
 	_check_room_backgrounds()
 	_check_commute()
 	_check_settings_scroll()
+	_check_action_costs()
 	_check_resident_mood()
 	_check_settings_panel(main)
 	_check_remap_panel(main)
@@ -1238,6 +1239,26 @@ func _check_room_backgrounds() -> void:
 		var shown := room != null and room.texture != null and room.texture.get_width() == 288
 		_check(shown == cases[kind], "a %s floor %s a full-width room background" % [kind, "gets" if cases[kind] else "gets no"])
 		card.free()
+
+
+## A priced sidebar action shows its price from the snapshot and dims while the purse cannot cover it. An unpriced
+## action shows no chip.
+func _check_action_costs() -> void:
+	var button := Button.new()
+	button.name = "place_home_button"
+	var row := ActionRow.wrap(button)
+	root.add_child(row)
+	var costs := {"floors": {"home": 50}, "shops": {}, "elevator_upgrade": 0, "restock": 0}
+	ActionRow.show_costs({"coins": 40, "costs": costs})
+	var chip := row.chip()
+	_check(chip.cost() == 50 and not chip.affordable(), "a home shows its price and is dimmed with too few coins")
+	ActionRow.show_costs({"coins": 60, "costs": costs})
+	_check(chip.cost() == 50 and chip.affordable(), "a home shows full colour once the purse covers it")
+	var plain := ActionRow.wrap(Button.new())
+	_check(not plain.chip().visible, "an unpriced action shows no chip")
+	root.remove_child(row)
+	row.free()
+	plain.free()
 
 
 ## At large text sizes the settings panel is taller than the window, so its content scrolls and Close stays reachable.

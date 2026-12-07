@@ -1,0 +1,60 @@
+class_name ActionRow
+extends HBoxContainer
+## A sidebar action: its button, and a cost chip beside it. Each priced action reads its price from the snapshot
+## under the path in COST_KEYS, so a price change or a short purse shows at once. Presentation only.
+
+## Button node name -> the path to its price in the snapshot's "costs": [floors, kind], [shops, kind], or one key.
+const COST_KEYS := {
+	"place_home_button": ["floors", "home"],
+	"place_park_button": ["floors", "park"],
+	"place_office_button": ["floors", "office"],
+	"place_cafe_button": ["shops", "cafe"],
+	"upgrade_elevator_button": ["elevator_upgrade"],
+	"restock_shop_button": ["restock"],
+}
+
+static var _priced: Array[ActionRow] = []
+var _chip: CostChip
+var _path: Array = []
+
+
+## Puts `button` in a row with its cost chip. Unpriced actions get an empty chip space so the buttons stay aligned.
+static func wrap(button: Button) -> ActionRow:
+	var row := ActionRow.new()
+	row.name = "%s_row" % button.name
+	row.add_theme_constant_override("separation", 6)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(button)
+	row._chip = CostChip.new()
+	row.add_child(row._chip)
+	if COST_KEYS.has(String(button.name)):
+		row._path = COST_KEYS[String(button.name)]
+		_priced.append(row)
+		row.tree_exited.connect(func() -> void: _priced.erase(row))
+	else:
+		row._chip.visible = false
+	return row
+
+
+## Shows each priced action's cost and whether the snapshot's coins cover it.
+static func show_costs(snapshot: Dictionary) -> void:
+	var coins := int(snapshot.get("coins", 0))
+	var costs: Dictionary = snapshot.get("costs", {})
+	for row in _priced.duplicate():
+		if not is_instance_valid(row):
+			continue
+		var cost := _cost_of(costs, row._path)
+		row._chip.set_cost(cost, coins >= cost)
+
+
+func chip() -> CostChip:
+	return _chip
+
+
+static func _cost_of(costs: Dictionary, path: Array) -> int:
+	var node: Variant = costs
+	for key in path:
+		if typeof(node) != TYPE_DICTIONARY:
+			return 0
+		node = (node as Dictionary).get(key, 0)
+	return int(node) if typeof(node) in [TYPE_INT, TYPE_FLOAT] else 0
