@@ -5,6 +5,8 @@ extends Control
 ## returns to the lobby. The car reuses LobbyPanel's clips and speed logic; the travel plan lives here.
 
 signal floor_opened
+## Emitted when the doors open at a visited floor, with that floor's id. The lobby does not emit it.
+signal stop_opened(floor_id: int)
 
 const FRAME := Vector2i(60, 144)
 const CAR_OFFSET := Vector2(-180, 0)
@@ -64,9 +66,10 @@ func set_speed(speed: int) -> void:
 	_car.set_speed(speed)
 
 
-## Runs a day's trips. `stops` are floor-row tops in the shaft's coordinates, top floor first. At most one visit per
-## floor and VISIT_CAP visits, so the day stays legible. No trips, or no floors, leaves the car at the lobby.
-func run_day(trips: int, stops: Array = []) -> void:
+## Runs a day's trips. `stops` are floor-row tops in the shaft's coordinates, top floor first, and `floor_ids` gives
+## each stop's floor id in the same order. At most one visit per floor and VISIT_CAP visits, so the day stays legible.
+## No trips, or no floors, leaves the car at the lobby.
+func run_day(trips: int, stops: Array = [], floor_ids: Array = []) -> void:
 	_plan.clear()
 	_step_kind = ""
 	_step_seconds = 0.0
@@ -83,7 +86,7 @@ func run_day(trips: int, stops: Array = []) -> void:
 	_plan.append({"kind": "close"})
 	for i in visits:
 		_plan.append({"kind": "move", "y": float(stops[i])})
-		_plan.append({"kind": "open", "ding": true})
+		_plan.append({"kind": "open", "ding": true, "floor_id": int(floor_ids[i]) if i < floor_ids.size() else -1})
 		_plan.append({"kind": "dwell"})
 		_plan.append({"kind": "close"})
 	_plan.append({"kind": "move", "y": _lobby_y()})
@@ -134,6 +137,9 @@ func _begin_step() -> void:
 			_step_seconds = _clip_seconds(OPEN_CLIP)
 			if bool(step.get("ding", false)):
 				floor_opened.emit()
+			var floor_id := int(step.get("floor_id", -1))
+			if floor_id >= 0:
+				stop_opened.emit(floor_id)
 		"dwell":
 			_step_seconds = DWELL_SECONDS
 		"move":

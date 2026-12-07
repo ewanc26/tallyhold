@@ -16,6 +16,9 @@ var _shaft: TowerShaft
 var _tower_scroll: ScrollContainer
 var _floors: VBoxContainer
 var _last_floor_count := 0
+## The residents from the last snapshot, and the day's commute.
+var _residents: Array = []
+var _commute := Commute.new()
 var _default_focus: Button
 var _sfx: SfxPlayer
 var _settings_button: Button
@@ -142,6 +145,7 @@ func _build_ui() -> void:
 
 	_shaft = TowerShaft.new()
 	_shaft.floor_opened.connect(_on_floor_opened)
+	_shaft.stop_opened.connect(func(floor_id: int) -> void: _commute.stop_opened(_floors.get_children(), _residents, floor_id))
 	tower.add_child(_shaft)
 
 	_floors = VBoxContainer.new()
@@ -309,12 +313,9 @@ func _start_shaft_day(trips: int) -> void:
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return
-	var stops: Array[float] = []
-	for child in _floors.get_children():
-		if child is LobbyRoom:
-			continue
-		stops.append(child.position.y)
-	_shaft.run_day(trips, stops)
+	var plan := Commute.stop_plan(_floors.get_children())
+	_commute.start_day()
+	_shaft.run_day(trips, plan["stops"], plan["floor_ids"])
 
 
 func _refresh(snapshot: Dictionary) -> void:
@@ -322,6 +323,7 @@ func _refresh(snapshot: Dictionary) -> void:
 		snapshot["day"], snapshot["coins"], snapshot["elevator_speed"]]
 	_shaft.set_speed(int(snapshot["elevator_speed"]))
 
+	_residents = snapshot.get("residents", [])
 	var previous: Control = get_viewport().gui_get_focus_owner()
 	var previous_scroll := _tower_scroll.scroll_vertical
 	# Detach before freeing, so the old panels are gone from the tree at once.
