@@ -9,7 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
-- The park's fountain plays: its water moves over the floor, and the spread no longer paints a still one.
+- The park's fountain plays: its water moves over the floor, and the spread no longer paints a still one. ([#58](https://github.com/ewanc26/tallyhold/pull/58))
 - Residents show how content they are in the rooms: a resident with low satisfaction is dimmed and idles more slowly, and a content one is in full colour at the normal pace. No text is added. ([#53](https://github.com/ewanc26/tallyhold/pull/53))
 - Residents commute through the tower: when the car opens at their home floor, they walk off to work, and workers walk from the shaft to their desks as the car reaches their job floor. The commute plays as the day's trips run, and it changes no numbers. ([#52](https://github.com/ewanc26/tallyhold/pull/52))
 - The hidden hive now gives each resident a shop and a job score. Residents use the nearby shop they score highest, shop demand and empty-shop satisfaction follow those choices, and the Staff office action lets the hive choose both an open office and the unemployed resident with the highest job score. Both heads learn from the day's reward; saves are format version 4, and versions 1 to 3 still load. ([#44](https://github.com/ewanc26/tallyhold/pull/44))
