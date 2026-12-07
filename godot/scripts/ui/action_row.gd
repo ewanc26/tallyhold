@@ -13,6 +13,19 @@ const COST_KEYS := {
 	"restock_shop_button": ["restock"],
 }
 
+## Button node name -> its pixel icon, drawn by tools/asset_export/ui_art.py. Actions without one keep plain text.
+const ICONS := {
+	"place_home_button": "home",
+	"place_park_button": "park",
+	"place_office_button": "office",
+	"place_cafe_button": "cafe",
+	"upgrade_elevator_button": "elevator",
+	"restock_shop_button": "crate",
+	"staff_office_button": "staff",
+	"end_day_button": "hourglass",
+}
+const ICON_SCALE := 2
+
 static var _priced: Array[ActionRow] = []
 var _chip: CostChip
 var _path: Array = []
@@ -24,6 +37,10 @@ static func wrap(button: Button) -> ActionRow:
 	row.name = "%s_row" % button.name
 	row.add_theme_constant_override("separation", 6)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if ICONS.has(String(button.name)):
+		button.icon = icon_texture(ICONS[String(button.name)])
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.expand_icon = false
 	row.add_child(button)
 	row._chip = CostChip.new()
 	row.add_child(row._chip)
@@ -34,6 +51,13 @@ static func wrap(button: Button) -> ActionRow:
 	else:
 		row._chip.visible = false
 	return row
+
+
+## The named icon at ICON_SCALE, with nearest-neighbour filtering so the pixels stay square.
+static func icon_texture(icon_name: String) -> Texture2D:
+	var image := (load("res://assets/ui/icon_%s.png" % icon_name) as Texture2D).get_image()
+	image.resize(image.get_width() * ICON_SCALE, image.get_height() * ICON_SCALE, Image.INTERPOLATE_NEAREST)
+	return ImageTexture.create_from_image(image)
 
 
 ## Shows each priced action's cost and whether the snapshot's coins cover it.

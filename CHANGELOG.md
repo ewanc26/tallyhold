@@ -9,6 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- Sidebar actions wear pixel-art icons: a house for Build home, a tree for park, an office block, a cafe cup, a lift arrow for the elevator, a crate for restock, a figure for staff and an hourglass for End day.
 - Sidebar actions show what they cost: a pixel coin and its price sit beside Build home, park, office and cafe, Upgrade elevator and Restock shop. The price is gold when the coins cover it and dimmed when they do not. ([#60](https://github.com/ewanc26/tallyhold/pull/60))
 - The park's fountain plays: its water moves over the floor, and the spread no longer paints a still one. ([#58](https://github.com/ewanc26/tallyhold/pull/58))
 - Residents show how content they are in the rooms: a resident with low satisfaction is dimmed and idles more slowly, and a content one is in full colour at the normal pace. No text is added. ([#53](https://github.com/ewanc26/tallyhold/pull/53))

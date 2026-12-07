@@ -171,10 +171,63 @@ ASSETS = (
 )
 
 
+## Sidebar action icons: 12 by 12 pixels, drawn from the letters below. A dot is transparent.
+## o outline, w white, b pale blue, B blue, g gold, l gold light, d gold dark, G green, k brown, R red, r dark red, S skin.
+ICON_COLOURS = {
+    "o": NAVY_DEEP, "w": WHITE, "b": BLUE_PALE, "B": 45, "g": GOLD, "l": GOLD_LIGHT, "d": GOLD_DARK,
+    "G": 27, "k": 10, "R": 4, "r": 3, "S": 64, "W": WHITE,
+}
+ICONS = {
+    "home": [
+        "............", ".....oo.....", "....oRRo....", "...oRRRRo...", "..oRRRRRRo..", ".oRRRRRRRRo.",
+        ".oWWWWWWWWo.", ".oWWWkkWWWo.", ".oWWWkkWWWo.", ".oWWWkkWWWo.", ".oooooooooo.", "............",
+    ],
+    "park": [
+        "............", "....oooo....", "...oGGGGo...", "..oGGGGGGo..", "..oGGGGGGo..", "...oGGGGo...",
+        "....oooo....", ".....kk.....", ".....kk.....", ".....kk.....", "....kkkk....", "............",
+    ],
+    "office": [
+        "............", "..oooooooo..", "..oBwBwBBo..", "..oBBBBBwo..", "..oBwBwBBo..", "..oBBBBBwo..",
+        "..oBwBwBBo..", "..oBBBBBwo..", "..oBwBwBBo..", "..oddddddo..", "..oddddddo..", "..oooooooo..",
+    ],
+    "cafe": [
+        "............", "....w..w....", "...w..w.....", "....w..w....", "..oooooooo..", "..oWWWWWWoo.",
+        "..oWWWWWWWo.", "..oWWWWWWoo.", "...oWWWWo...", "....oooo....", "............", "............",
+    ],
+    "elevator": [
+        "............", ".....oo.....", "....olgo....", "...olllo....", "..ollllllo..", "....oggo....",
+        "....oggo....", "....oggo....", "....oggo....", "....oggo....", "....oooo....", "............",
+    ],
+    "crate": [
+        "............", "..oooooooo..", "..okkkkkko..", "..okkkkkko..", "..oooooooo..", "..okkkkkko..",
+        "..okkkkkko..", "..okkkkkko..", "..oooooooo..", "............", "............", "............",
+    ],
+    "staff": [
+        "............", "....oooo....", "...oSSSSo...", "...oSSSSo...", "....oooo....", "...oBBBBo...",
+        "..oBBBBBBo..", "..oBBBBBBo..", "..oBBBBBBo..", "..oooooooo..", "............", "............",
+    ],
+    "hourglass": [
+        "............", ".oooooooooo.", ".oWWWWWWWWo.", "..oWWWWWWo..", "...oWWWWo...", "....oWWo....",
+        "....oggo....", "...oggggo...", "..oggggggo..", "..oooooooo..", "............", "............",
+    ],
+}
+
+
+def _icon(rows):
+    pixels = _canvas(12, 12)
+    for y, row in enumerate(rows):
+        for x, letter in enumerate(row):
+            if letter != ".":
+                _put(pixels, 12, x, y, ICON_COLOURS[letter])
+    return pixels
+
+
 def add_outputs(outputs, palette):
     """Add every interface texture and its index to the build outputs."""
     global _PALETTE
     _PALETTE = palette
+    for name, rows in ICONS.items():
+        outputs["ui/icon_%s.png" % name] = png.encode_rgba(12, 12, bytes(_icon(rows)))
     entries = []
     for name, width, height, margin, paint, transparent_center in ASSETS:
         pixels = paint()
