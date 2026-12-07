@@ -24,14 +24,16 @@ const SHELF_TOP := 9.0
 const SHELF_HEIGHT := 22.0
 const SHELF_DIM := 0.6
 
+var floor_id := -1
 var _room: Control
 var _shelves: ColorRect
+## Commuters on this floor: each is {node, id, mode, phase, target}. Modes: pace, leave, arrive, stand.
 var _walkers: Array = []
 var _clock := 0.0
 
 
 func _init(floor_data: Dictionary, residents: Array) -> void:
-	var floor_id := int(floor_data.get("id", -1))
+	floor_id = int(floor_data.get("id", -1))
 	var kind := str(floor_data.get("kind", "unknown"))
 	var is_shop := bool(floor_data.get("is_shop", kind not in ["home", "office", "park", "unknown"]))
 	name = "floor_%d" % floor_id
@@ -105,23 +107,65 @@ func _seat_staff(filled: int) -> void:
 func _place_resident(resident: Dictionary) -> void:
 	var resident_id := int(resident.get("id", 0))
 	if int(resident.get("job_floor_id", -1)) >= 0:
-		var walker := _figure("citizen.walk", resident_id)
-		walker.position = Vector2(0, FEET_Y - FIGURE.y)
-		_room.add_child(walker)
-		_walkers.append({"node": walker, "phase": float(_walkers.size()) * 0.37})
+		_add_walker(resident_id, "pace", float(_walkers.size()) * 0.37, 0.0)
 	else:
 		var idle := _figure("citizen.idle", resident_id)
 		idle.position = Vector2(_tile_x(BED_X, resident_id % 3), FEET_Y - FIGURE.y)
 		_room.add_child(idle)
 
 
+func _add_walker(resident_id: int, mode: String, phase: float, start_x: float) -> Dictionary:
+	var walker := _figure("citizen.walk", resident_id)
+	walker.position = Vector2(start_x, FEET_Y - FIGURE.y)
+	_room.add_child(walker)
+	var entry := {"node": walker, "id": resident_id, "mode": mode, "phase": phase, "target": 0.0}
+	_walkers.append(entry)
+	set_process(true)
+	return entry
+
+
+## A commuter leaves for work: the doors of the floor they live on opened for the car. They walk to the shaft and go.
+func commute_out(resident_id: int) -> bool:
+	for walker in _walkers:
+		if int(walker["id"]) == resident_id and walker["mode"] == "pace":
+			walker["mode"] = "leave"
+			return true
+	return false
+
+
+## A worker arrives at their job: they come in from the shaft and walk to the desk for their place in the room.
+func commute_in(resident_id: int, seat_index: int) -> void:
+	var entry := _add_walker(resident_id, "arrive", 0.0, -FIGURE.x)
+	entry["target"] = _tile_x(SEAT_X, seat_index)
+
+
 func _process(delta: float) -> void:
 	_clock += delta
 	var span := maxf(_room.size.x - FIGURE.x, 0.0)
+	var keep: Array = []
 	for walker in _walkers:
-		var t := _clock * PACE_SPEED / maxf(span, 1.0) + float(walker["phase"])
-		var fraction := absf(fposmod(t, 2.0) - 1.0)
-		(walker["node"] as Control).position.x = span * (1.0 - fraction)
+		var node := walker["node"] as Control
+		match walker["mode"]:
+			"pace":
+				var t := _clock * PACE_SPEED / maxf(span, 1.0) + float(walker["phase"])
+				var fraction := absf(fposmod(t, 2.0) - 1.0)
+				node.position.x = span * (1.0 - fraction)
+			"leave":
+				node.position.x -= PACE_SPEED * 2.0 * delta
+				if node.position.x < -FIGURE.x:
+					if node.get_parent():
+						node.get_parent().remove_child(node)
+					node.free()
+					continue
+			"arrive":
+				var target: float = walker["target"]
+				node.position.x = move_toward(node.position.x, target, PACE_SPEED * 2.0 * delta)
+				if is_equal_approx(node.position.x, target):
+					walker["mode"] = "stand"
+					(node as ClipPlayer).setup("citizen.idle", int(walker["id"]))
+		keep.append(walker)
+	_walkers = keep
+	set_process(not _walkers.is_empty())
 
 
 static func _figure(clip: String, variation: int) -> ClipPlayer:

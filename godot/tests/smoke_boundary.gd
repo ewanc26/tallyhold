@@ -82,6 +82,7 @@ func _initialize() -> void:
 	_check_hold_to_confirm_option()
 	_check_text_scale()
 	_check_room_backgrounds()
+	_check_commute()
 	_check_settings_panel(main)
 	_check_remap_panel(main)
 	_check_window_settings(main)
@@ -1151,6 +1152,45 @@ func _check_hold_to_confirm_option() -> void:
 	root.remove_child(layer)
 	layer.free()
 	_remove_saves(path)
+
+
+## The car reports each floor it stops at, in order. Commuters leave their home floor and arrive at their job floor,
+## and a worker arrives only once a day.
+func _check_commute() -> void:
+	var shaft := TowerShaft.new()
+	shaft.size = Vector2(60, 603)
+	var reported: Array = []
+	shaft.stop_opened.connect(func(id: int) -> void: reported.append(id))
+	shaft.run_day(2, [400.0, 200.0], [7, 3])
+	var guard := 0
+	while shaft.is_busy() and guard < 100000:
+		shaft.tick(0.05)
+		guard += 1
+	_check(reported == [7, 3], "the car reports the floors it stops at, in order (got %s)" % str(reported))
+	shaft.free()
+
+	var home := FloorRoom.new({"id": 1, "kind": "home", "capacity": 2, "occupants": 1},
+		[{"id": 7, "home_floor_id": 1, "satisfaction": 60, "job_floor_id": 2}])
+	var office := FloorRoom.new({"id": 2, "kind": "office", "jobs": 1, "filled": 0}, [])
+	var commute := Commute.new()
+	var rooms := [home, office]
+	_check(_players_in(home).size() == 1, "a commuter starts on their home floor")
+	commute.stop_opened(rooms, [{"id": 7, "home_floor_id": 1, "job_floor_id": 2}], 1)
+	_check(home.commute_out(7) == false, "a commuter who has already left cannot leave again")
+	for i in 40:
+		home._process(0.1)
+	_check(_players_in(home).is_empty(), "a commuter walks off the floor they live on")
+
+	commute.stop_opened(rooms, [{"id": 7, "home_floor_id": 1, "job_floor_id": 2}], 2)
+	commute.stop_opened(rooms, [{"id": 7, "home_floor_id": 1, "job_floor_id": 2}], 2)
+	var walkers := _players_in(office).filter(func(p: ClipPlayer) -> bool: return p.clip_id() == "citizen.walk")
+	_check(walkers.size() == 1, "a worker arrives at their job once a day, however many stops there are")
+	for i in 40:
+		office._process(0.1)
+	var settled := _players_in(office).filter(func(p: ClipPlayer) -> bool: return p.clip_id() == "citizen.idle")
+	_check(settled.size() >= 1, "an arriving worker settles at their desk")
+	home.free()
+	office.free()
 
 
 func _check_room_backgrounds() -> void:
