@@ -14,5 +14,6 @@ public sealed record DayReport(
     long Income,
     long Expenses,
     long Shortfall,
+    int ResidentsWithoutRent,
     IReadOnlyList<string> RuleFirings,
     IReadOnlyList<SimEvent> Events);

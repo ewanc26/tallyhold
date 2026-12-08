@@ -68,6 +68,12 @@ func _initialize() -> void:
 	_check(DaySummary.format({"elevator_trips": 1, "arrivals": 0, "departures": 0, "income": 0,
 			"expenses": 5, "shortfall": 2}, 4).ends_with("residents are less content."),
 		"the day summary warns when upkeep was not fully paid")
+	_check(DaySummary.format({"elevator_trips": 1, "arrivals": 0, "departures": 0, "income": 0,
+			"residents_without_rent": 2}, 4).ends_with("2 residents paid no rent: they are below the rent threshold."),
+		"the day summary says how many residents paid no rent")
+	_check(DaySummary.format({"elevator_trips": 1, "arrivals": 0, "departures": 0, "income": 0,
+			"residents_without_rent": 1}, 4).ends_with("1 resident paid no rent: they are below the rent threshold."),
+		"the day summary names a single resident who paid no rent")
 
 	_check_rent_command(core)
 	_check_debug_diagnostics(main, core)

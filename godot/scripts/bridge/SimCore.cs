@@ -275,6 +275,7 @@ public partial class SimCore : Node
             ["income"] = r.Income,
             ["expenses"] = r.Expenses,
             ["shortfall"] = r.Shortfall,
+            ["residents_without_rent"] = r.ResidentsWithoutRent,
             ["rule_firings"] = firings,
             ["events"] = events,
         };

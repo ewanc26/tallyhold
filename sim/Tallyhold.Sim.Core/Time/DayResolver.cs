@@ -40,9 +40,11 @@ public static class DayResolver
         // 5: income from residents who are content enough to pay rent, and from stocked shops.
         long income = 0;
         long rent = b.RentFor(s.RentLevel);
+        int withoutRent = 0;
         foreach (var r in s.Residents)
         {
             if (r.Satisfaction.Value >= b.RentSatisfactionThreshold) income += rent;
+            else withoutRent++;
         }
         income += ShopDay.Income(s, b, shopChoices) + OfficeDay.Income(s, b);
         s.Wallet.Earn(income);
@@ -73,7 +75,7 @@ public static class DayResolver
         HiveLearning.Apply(s.Hive, decisions, reward);
 
         s.Day++;
-        return new DayReport(day, trips, arrivals, departures, income, expenses, shortfall, firings, events);
+        return new DayReport(day, trips, arrivals, departures, income, expenses, shortfall, withoutRent, firings, events);
     }
 
     private static int TryArrive(TowerState s, Balance b)
