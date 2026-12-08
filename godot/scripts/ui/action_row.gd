@@ -24,7 +24,6 @@ const ICONS := {
 	"staff_office_button": "staff",
 	"end_day_button": "hourglass",
 }
-const ICON_SCALE := 2
 
 static var _priced: Array[ActionRow] = []
 var _chip: CostChip
@@ -38,7 +37,7 @@ static func wrap(button: Button) -> ActionRow:
 	row.add_theme_constant_override("separation", 6)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if ICONS.has(String(button.name)):
-		button.icon = icon_texture(ICONS[String(button.name)])
+		button.icon = UiIcon.texture(ICONS[String(button.name)])
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.expand_icon = false
 	row.add_child(button)
@@ -51,13 +50,6 @@ static func wrap(button: Button) -> ActionRow:
 	else:
 		row._chip.visible = false
 	return row
-
-
-## The named icon at ICON_SCALE, with nearest-neighbour filtering so the pixels stay square.
-static func icon_texture(icon_name: String) -> Texture2D:
-	var image := (load("res://assets/ui/icon_%s.png" % icon_name) as Texture2D).get_image()
-	image.resize(image.get_width() * ICON_SCALE, image.get_height() * ICON_SCALE, Image.INTERPOLATE_NEAREST)
-	return ImageTexture.create_from_image(image)
 
 
 ## Shows each priced action's cost and whether the snapshot's coins cover it.

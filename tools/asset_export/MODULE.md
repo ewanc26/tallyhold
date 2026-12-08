@@ -43,7 +43,7 @@ The rules below follow the pixel-art references listed at the end. Each is appli
 - `rooms_public.py`: lobby (backgrounds, shaft, ten car designs). The floor and furniture slots are handed to `rooms_floor.py`.
 - `rooms_floor.py`: the interiors. Each floor spread is a 96 by 48 tile per kind of room: a ceiling with lights, then a wall and floor (home wallpaper, bed and rug; office glass partitions, desk bay and carpet; shop shelves, counter and chequered floor; park glass roof, hedge, fountain and tiled path). The lobby's ceiling and its furniture layer (reception desk, lounge fixture, plants) come from the same file. Furniture is stamped in from the furniture, room and amenity painters, so it keeps their outlines. Every pixel of a spread is painted and every pattern divides 96, so the tile repeats with no gap.
 - `amenity_art.py`: amenity (gym equipment, park and lounge fixtures).
-- `ui_art.py`: the interface art. Nine-slice frames and the menu backdrop, plus eight 12 by 12 sidebar icons (`ui/icon_<name>.png`) drawn from letters in `ICONS`.
+- `ui_art.py`: the interface art. Nine-slice frames and the menu backdrop, plus 10 twelve-by-twelve pixel icons (`ui/icon_<name>.png`: sidebar actions, the coin, calendar and elevator in the top bar) drawn from letters in `ICONS`.
 - `render.py`: packs frames into strips and grids.
 - `build.py`: builds all output bytes and the JSON indexes.
 - `png.py`: a stdlib PNG encoder and decoder (8-bit RGB or RGBA, non-interlaced).
