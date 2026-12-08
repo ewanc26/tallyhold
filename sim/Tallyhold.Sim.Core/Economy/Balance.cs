@@ -64,8 +64,15 @@ public sealed record Balance
     public required int MaxLandmarks { get; init; }
     public required int LandmarkSatisfaction { get; init; }
 
-    /// <summary>Price of the next landmark when `built` are already standing.</summary>
-    public long LandmarkCost(int built) => LandmarkBaseCost * (built + 1);
+    /// <summary>
+    /// Floors per price step. The price rises by one base price for every full step of floors above the first, so the
+    /// sink grows with the tower's income. A tower under one step pays the base price.
+    /// </summary>
+    public required int LandmarkFloorsPerStep { get; init; }
+
+    /// <summary>Price of the next landmark when `built` are standing and the tower has `floors` floors.</summary>
+    public long LandmarkCost(int built, int floors) =>
+        LandmarkBaseCost * (built + 1) * Math.Max(1, floors / LandmarkFloorsPerStep);
 
     /// <summary>Rent a resident pays a day at a rent level. Exact, because FromJson rejects levels that do not divide evenly.</summary>
     public long RentFor(int level) => RentPerResident * RentLevels[level].Percent / 100;
@@ -130,6 +137,8 @@ public sealed record Balance
         }
         if (JsonFields.Int(r, "maxLandmarks") < 0 || JsonFields.Int(r, "landmarkSatisfaction") < 0)
             throw new InvalidDataException("maxLandmarks and landmarkSatisfaction must not be negative");
+        if (JsonFields.Int(r, "landmarkFloorsPerStep") < 1)
+            throw new InvalidDataException("landmarkFloorsPerStep must be at least 1");
         int startingRentLevel = JsonFields.Int(r, "startingRentLevel");
         if (startingRentLevel < 0 || startingRentLevel >= rentLevels.Count)
             throw new InvalidDataException("startingRentLevel must index rentLevels");
@@ -165,6 +174,7 @@ public sealed record Balance
             LandmarkBaseCost = JsonFields.Long(r, "landmarkBaseCost"),
             MaxLandmarks = JsonFields.Int(r, "maxLandmarks"),
             LandmarkSatisfaction = JsonFields.Int(r, "landmarkSatisfaction"),
+            LandmarkFloorsPerStep = JsonFields.Int(r, "landmarkFloorsPerStep"),
         };
     }
 }

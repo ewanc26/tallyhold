@@ -27,6 +27,7 @@
   "landmarkBaseCost": 4000,
   "maxLandmarks": 6,
   "landmarkSatisfaction": 1,
+  "landmarkFloorsPerStep": 10,
   "rentLevels": [
     { "percent": 60, "satisfaction": 3 },
     { "percent": 100, "satisfaction": 0 },

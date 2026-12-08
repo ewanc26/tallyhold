@@ -69,6 +69,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Changed
 
+- Landmarks cost more as the tower grows. The price rises by one base price for every ten floors above the first ten, so the late-game sink keeps pace with a large tower's income. Towers under ten floors pay the same as before.
 - The "Upgrade elevator" button is now "Upgrade elevator speed", so it reads apart from the new capacity button. ([#75](https://github.com/ewanc26/tallyhold/pull/75))
 - The build-kind picker in the sidebar reads "Build park" rather than "Build selected: park", wears the kind's pixel icon where it has one, and its cycle buttons name the kinds either side ("< pharmacy", "office >"). ([#65](https://github.com/ewanc26/tallyhold/pull/65))
 - The top bar shows the tower's name, then the coins, the day and the elevator's speed, each with a pixel icon, instead of one line of text. ([#63](https://github.com/ewanc26/tallyhold/pull/63))
