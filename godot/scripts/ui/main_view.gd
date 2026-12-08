@@ -11,6 +11,7 @@ var save_path := "user://save.json"
 @onready var _core: Node = $SimCore
 
 var _header: TowerHeader
+var _demand: DemandReadout
 var _message: StatusLine
 var _shaft: TowerShaft
 var _tower_scroll: ScrollContainer
@@ -111,6 +112,8 @@ func _build_ui() -> void:
 	var top_bar := HBoxContainer.new()
 	top_bar.add_theme_constant_override("separation", 6)
 	column.add_child(top_bar)
+	_demand = DemandReadout.new()
+	column.add_child(_demand)
 
 	_header = TowerHeader.new()
 	_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -319,6 +322,7 @@ func _start_shaft_day(trips: int) -> void:
 
 func _refresh(snapshot: Dictionary) -> void:
 	_header.show_snapshot(snapshot)
+	_demand.show_snapshot(snapshot)
 	_shaft.set_speed(int(snapshot["elevator_speed"]))
 	ActionRow.show_costs(snapshot)
 	_levers.show(snapshot)

@@ -317,6 +317,9 @@ public partial class SimCore : Node
             ["upkeep_per_day"] = s.UpkeepPerDay,
             ["rent_level"] = s.RentLevel,
             ["rent_levels"] = RentLevelsToArray(s.RentLevels),
+            ["open_jobs"] = s.OpenJobs,
+            ["unemployed"] = s.Unemployed,
+            ["free_rooms"] = s.FreeRooms,
             ["state_hash"] = s.StateHash,
         };
     }

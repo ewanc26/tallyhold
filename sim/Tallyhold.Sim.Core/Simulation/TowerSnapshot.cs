@@ -38,6 +38,9 @@ public sealed record TowerSnapshot(
     long UpkeepPerDay,
     int RentLevel,
     IReadOnlyList<RentLevelView> RentLevels,
+    int OpenJobs,
+    int Unemployed,
+    int FreeRooms,
     string StateHash)
 {
     public static TowerSnapshot Of(TowerState s, Balance b) => new(
@@ -57,5 +60,8 @@ public sealed record TowerSnapshot(
         Upkeep.PerDay(s, b),
         s.RentLevel,
         b.RentLevels.Select((level, i) => new RentLevelView(b.RentFor(i), level.Satisfaction)).ToList(),
+        s.Floors.Where(f => f.IsOffice).Sum(f => Math.Max(0, f.Jobs - OfficeDay.Filled(s, f))),
+        s.Residents.Count(r => r.JobFloorId is null),
+        Math.Max(0, s.TotalCapacity - s.Residents.Count),
         TowerHash.Of(s));
 }
