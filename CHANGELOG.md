@@ -9,6 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- The build-kind picker shows the selected kind's price beside its button, floor or shop, and a pharmacy has a pixel cross. Choosing a kind now shows what it costs before it is built.
 - Pause and Settings wear pixel icons: two bars for Pause and a gear for Settings, in the top bar and the sidebar. ([#66](https://github.com/ewanc26/tallyhold/pull/66))
 - The status line under the tower marks its messages: a check for a finished command, a warning for a refused one, and no icon for a day's summary. The words are unchanged. ([#64](https://github.com/ewanc26/tallyhold/pull/64))
 - Sidebar actions wear pixel-art icons: a house for Build home, a tree for park, an office block, a cafe cup, a lift arrow for the elevator, a crate for restock, a figure for staff and an hourglass for End day. ([#61](https://github.com/ewanc26/tallyhold/pull/61))

@@ -45,3 +45,6 @@ func apply(buttons: Array[Button]) -> void:
 		buttons[1].icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	else:
 		buttons[1].icon = null
+	var row := buttons[1].get_parent() as ActionRow
+	if row != null:
+		row.set_price_path(["build", selected()])
