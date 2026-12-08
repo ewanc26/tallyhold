@@ -81,6 +81,7 @@ func _initialize() -> void:
 	_check_animation_clips()
 	_check_lobby_and_park(main)
 	_check_elevator_visits()
+	_check_elevator_no_jump()
 	_check_elevator_speed()
 	_check_save_and_load(main)
 	_check_sound_effects()
@@ -1014,6 +1015,43 @@ func _check_elevator_visits() -> void:
 	_check(absf(shaft.car_y() - lobby_y) < 0.5, "a day without trips leaves the car at the lobby")
 	_check(dings.size() == 3, "a day without trips does not ding")
 	shaft.free()
+
+
+## The car keeps its height when a new day, an empty day or a resize arrives mid-trip, so it never jumps: each tick
+## moves it a short way, and it still ends at the lobby with its doors open.
+func _check_elevator_no_jump() -> void:
+	for scenario in ["new_day", "empty_day", "resize"]:
+		var shaft := TowerShaft.new()
+		shaft.size = Vector2(60, 603)
+		shaft.run_day(2, [0.0, 144.0])
+		var guard := 0
+		while shaft.car_y() > 603.0 - 144.0 - 200.0 and guard < 10000:
+			shaft.tick(0.01)
+			guard += 1
+		var mid_trip := shaft.car_y()
+		var largest := 0.0
+		var previous := mid_trip
+		match scenario:
+			"new_day":
+				shaft.run_day(1, [144.0])
+			"empty_day":
+				shaft.run_day(0, [])
+			"resize":
+				shaft.size = Vector2(60, 747)
+		largest = absf(shaft.car_y() - previous)
+		previous = shaft.car_y()
+		guard = 0
+		while shaft.is_busy() and guard < 100000:
+			shaft.tick(0.01)
+			largest = maxf(largest, absf(shaft.car_y() - previous))
+			previous = shaft.car_y()
+			guard += 1
+		var lobby_y := shaft.size.y - 144.0
+		_check(mid_trip < lobby_y - 200.0 and largest < 20.0,
+			"the shaft car does not jump on %s mid-trip (largest step %.1f px)" % [scenario, largest])
+		_check(absf(shaft.car_y() - lobby_y) < 0.5 and shaft.car_frame() == 2,
+			"the shaft car ends at the lobby with its doors open after %s" % scenario)
+		shaft.free()
 
 
 ## An upgraded elevator reaches the same floor in fewer ticks. The door phase is identical, so the difference is
