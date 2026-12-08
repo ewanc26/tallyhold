@@ -85,7 +85,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Fixed
 
-- A tall tower's elevator car moves smoothly on its longest trips. Past eight floors, each extra floor lengthens the trip, so a car crossing a tower of over a hundred floors no longer flashes past the rows.
+- A tall tower's elevator car moves smoothly on its longest trips. Past eight floors, each extra floor lengthens the trip, so a car crossing a tower of over a hundred floors no longer flashes past the rows. ([#80](https://github.com/ewanc26/tallyhold/pull/80))
 - Residents stop moving in once the elevator cannot carry them all in a day. A tower that filled past its shaft used to lose most of its residents within days, as each one took the commute and congestion penalties. ([#78](https://github.com/ewanc26/tallyhold/pull/78))
 - The elevator car no longer drops to the lobby when a day ends while it is still on its way up. It carries on from where it is and travels down to the lobby, and a floor built mid-trip no longer resets it. ([#76](https://github.com/ewanc26/tallyhold/pull/76))
 - Shorts and sandals follow each citizen's skin tone; before, they showed one fixed skin colour. ([#23](https://github.com/ewanc26/tallyhold/pull/23))
