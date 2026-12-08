@@ -102,7 +102,7 @@ public class RentLevelTests
         string v5 = SaveFormat.Write(sim);
         // Rebuild the same tower as a version 4 file: no rent level, and the hash that version carried.
         string v4 = WithoutElevatorFields(v5)
-            .Replace("\"schemaVersion\": 6", "\"schemaVersion\": 4")
+            .Replace("\"schemaVersion\": 7", "\"schemaVersion\": 4")
             .Replace($"  \"rentLevel\": {b.StartingRentLevel},\n", string.Empty)
             .Replace(TowerHash.Of(sim.State), TowerHash.OfV4(sim.State));
 

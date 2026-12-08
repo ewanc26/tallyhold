@@ -9,6 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- The tower has a late-game coin sink: landmarks. The sidebar's landmark button builds the next one for a price that rises with each (4,000, then 8,000, and so on, up to six). Each landmark adds one contentment to every resident a day, which lets a tower charge a dearer rent and keep its residents. Saves are format version 7, and older saves load with none.
 - The elevator can carry more. The player can add capacity, one resident more per trip for each upgrade (up to four), and up to two extra cars. Each car makes its own trips and costs upkeep. A full shaft carries 120 residents a day. The commute and the congestion penalty both follow what the shaft can carry, so a tower no longer tops out at ten residents. Saves are format version 6, and older saves load with the starting capacity and one car. ([#75](https://github.com/ewanc26/tallyhold/pull/75))
 - A row under the top bar shows how the last day paid for itself: income, upkeep and net, and it names any upkeep that went unpaid. It is empty until a day has ended, and a new game or a loaded save clears it. ([#74](https://github.com/ewanc26/tallyhold/pull/74))
 - A line under the top bar says what the tower needs: open jobs, residents out of work and free rooms. Each count is in words, so it reads without colour. ([#73](https://github.com/ewanc26/tallyhold/pull/73))

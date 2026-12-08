@@ -1372,7 +1372,8 @@ func _check_rent_command(core: Node) -> void:
 
 
 ## The rent button names the rent it charges and the mood change it brings each day, with a sign on a change.
-## The sidebar's levers include the two elevator purchases, after the rent button.
+## The sidebar's levers include the two elevator purchases and the landmark, after the rent button. The landmark names
+## its count of the most, so the player sees how many are left.
 func _check_elevator_levers() -> void:
 	var levers := SidebarLevers.new(null, Callable(), Callable())
 	var buttons := levers.make_buttons(func(_text: String, node_name: String, _press: Callable) -> Button:
@@ -1382,7 +1383,10 @@ func _check_elevator_levers() -> void:
 	)
 	var names := buttons.map(func(b: Button) -> String: return String(b.name))
 	_check(names == ["prev_build_kind_button", "build_selected_button", "next_build_kind_button", "rent_button",
-		"elevator_capacity_button", "elevator_car_button"], "the levers include the elevator capacity and car (got %s)" % str(names))
+		"elevator_capacity_button", "elevator_car_button", "landmark_button"],
+		"the levers include the elevator capacity, car and landmark (got %s)" % str(names))
+	levers.show({"max_landmarks": 6, "landmarks": 2})
+	_check(buttons[6].text == "Landmark 2 of 6", "the landmark button counts the landmarks built (got '%s')" % buttons[6].text)
 	for b in buttons:
 		b.free()
 

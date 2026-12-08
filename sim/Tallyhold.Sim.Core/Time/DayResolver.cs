@@ -59,6 +59,7 @@ public static class DayResolver
             // The commute is met when the shaft can carry every resident in a day (brief 6.6).
             r.Satisfaction.Add(s.Elevator.DailyCapacity >= s.Residents.Count ? b.CommuteGain : -b.CommuteLoss);
             r.Satisfaction.Add(b.RentLevels[s.RentLevel].Satisfaction);
+            r.Satisfaction.Add(s.Landmarks * b.LandmarkSatisfaction);
         }
         if (shortfall > 0)
         {

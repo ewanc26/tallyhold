@@ -51,7 +51,7 @@ public class HiveSaveTests
         var game = Loaded(Fixture("save_v1.json"), out _);
         string resaved = SaveFormat.Write(game);
 
-        Assert.Contains("\"schemaVersion\": 6", resaved);
+        Assert.Contains("\"schemaVersion\": 7", resaved);
         var again = Loaded(resaved, out _);
         Assert.Equal(TowerHash.Of(game.State), TowerHash.Of(again.State));
     }

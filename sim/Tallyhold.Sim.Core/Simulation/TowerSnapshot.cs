@@ -20,7 +20,8 @@ public sealed record CostView(
     long ElevatorUpgrade,
     long Restock,
     long ElevatorCapacity,
-    long ElevatorCar);
+    long ElevatorCar,
+    long Landmark);
 
 /// <summary>A rent level as the player sees it: the rent a resident pays at it, and the satisfaction change each day.</summary>
 public sealed record RentLevelView(long Rent, int Satisfaction);
@@ -46,6 +47,8 @@ public sealed record TowerSnapshot(
     int ElevatorCapacity,
     int ElevatorCars,
     int DailyCapacity,
+    int Landmarks,
+    int MaxLandmarks,
     string StateHash)
 {
     public static TowerSnapshot Of(TowerState s, Balance b) => new(
@@ -63,7 +66,8 @@ public sealed record TowerSnapshot(
             b.ElevatorUpgradeCost,
             b.RestockCost,
             b.ElevatorCapacityUpgradeCost,
-            b.ElevatorCarCost),
+            b.ElevatorCarCost,
+            b.LandmarkCost(s.Landmarks)),
         Upkeep.PerDay(s, b),
         s.RentLevel,
         b.RentLevels.Select((level, i) => new RentLevelView(b.RentFor(i), level.Satisfaction)).ToList(),
@@ -73,5 +77,7 @@ public sealed record TowerSnapshot(
         s.Elevator.Capacity,
         s.Elevator.Cars,
         s.Elevator.DailyCapacity,
+        s.Landmarks,
+        b.MaxLandmarks,
         TowerHash.Of(s));
 }

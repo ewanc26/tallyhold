@@ -161,7 +161,7 @@ public class ElevatorCapacityTests
         var sim = Sim();
         string v6 = SaveFormat.Write(sim);
         string v5 = RentLevelTests.WithoutElevatorFields(v6)
-            .Replace("\"schemaVersion\": 6", "\"schemaVersion\": 5")
+            .Replace("\"schemaVersion\": 7", "\"schemaVersion\": 5")
             .Replace(TowerHash.Of(sim.State), TowerHash.OfV5(sim.State));
 
         var loaded = SaveReader.Read(v5, b, r);
