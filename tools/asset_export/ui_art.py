@@ -206,6 +206,14 @@ ICONS = {
         "............", "....oooo....", "...oSSSSo...", "...oSSSSo...", "....oooo....", "...oBBBBo...",
         "..oBBBBBBo..", "..oBBBBBBo..", "..oBBBBBBo..", "..oooooooo..", "............", "............",
     ],
+    "coin": [
+        "............", "...oooooo...", "..oggggggo..", "..ogllllgo..", "..oglggggo..", "..ogggggdo..",
+        "..ogggggdo..", "..ogggggdo..", "..oddddddo..", "...oooooo...", "............", "............",
+    ],
+    "calendar": [
+        "............", "..k.k..k.k..", "..oooooooo..", "..oRRRRRRo..", "..oWWWWWWo..", "..oWWWWWWo..",
+        "..oWWWWWWo..", "..oWWWWWWo..", "..oWWWWWWo..", "..oooooooo..", "............", "............",
+    ],
     "hourglass": [
         "............", ".oooooooooo.", ".oWWWWWWWWo.", "..oWWWWWWo..", "...oWWWWo...", "....oWWo....",
         "....oggo....", "...oggggo...", "..oggggggo..", "..oooooooo..", "............", "............",

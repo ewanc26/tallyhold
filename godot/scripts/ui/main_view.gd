@@ -10,7 +10,7 @@ var save_path := "user://save.json"
 
 @onready var _core: Node = $SimCore
 
-var _header: Label
+var _header: TowerHeader
 var _message: Label
 var _shaft: TowerShaft
 var _tower_scroll: ScrollContainer
@@ -114,8 +114,7 @@ func _build_ui() -> void:
 	top_bar.add_theme_constant_override("separation", 6)
 	column.add_child(top_bar)
 
-	_header = Label.new()
-	UiText.track(_header, 28)
+	_header = TowerHeader.new()
 	_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_bar.add_child(_header)
 
@@ -319,8 +318,7 @@ func _start_shaft_day(trips: int) -> void:
 
 
 func _refresh(snapshot: Dictionary) -> void:
-	_header.text = "Tallyhold  -  Day %d  -  Coins %d  -  Elevator speed %d" % [
-		snapshot["day"], snapshot["coins"], snapshot["elevator_speed"]]
+	_header.show_snapshot(snapshot)
 	_shaft.set_speed(int(snapshot["elevator_speed"]))
 	ActionRow.show_costs(snapshot)
 	_residents = snapshot.get("residents", [])

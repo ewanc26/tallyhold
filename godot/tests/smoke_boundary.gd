@@ -85,6 +85,7 @@ func _initialize() -> void:
 	_check_commute()
 	_check_settings_scroll()
 	_check_action_costs()
+	_check_header_readout()
 	_check_resident_mood()
 	_check_settings_panel(main)
 	_check_remap_panel(main)
@@ -1239,6 +1240,16 @@ func _check_room_backgrounds() -> void:
 		var shown := room != null and room.texture != null and room.texture.get_width() == 288
 		_check(shown == cases[kind], "a %s floor %s a full-width room background" % [kind, "gets" if cases[kind] else "gets no"])
 		card.free()
+
+
+## The top bar shows the coins, the day and the elevator's speed from the snapshot, each beside its icon.
+func _check_header_readout() -> void:
+	var header := TowerHeader.new()
+	root.add_child(header)
+	header.show_snapshot({"coins": 70, "day": 3, "elevator_speed": 2})
+	_check(header.readout() == ["70", "Day 3", "Speed 2"], "the top bar reads the coins, day and speed (got %s)" % str(header.readout()))
+	root.remove_child(header)
+	header.free()
 
 
 ## A priced sidebar action shows its price from the snapshot and dims while the purse cannot cover it. An unpriced
