@@ -17,6 +17,10 @@ static func format(report: Dictionary, day: int) -> String:
 	if expenses > 0:
 		text += ", %s upkeep" % _count(expenses, "coin")
 	text += "."
+	# Residents below the rent threshold pay nothing, so the status line says how many paid no rent.
+	var without_rent := int(report.get("residents_without_rent", 0))
+	if without_rent > 0:
+		text += " %s paid no rent: they are below the rent threshold." % _count(without_rent, "resident")
 	# Unpaid upkeep costs every resident satisfaction, so the status line says so in words.
 	if int(report.get("shortfall", 0)) > 0:
 		text += " Upkeep was not fully paid: residents are less content."

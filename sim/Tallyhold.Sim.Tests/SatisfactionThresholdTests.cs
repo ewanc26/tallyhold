@@ -49,4 +49,17 @@ public class SatisfactionThresholdTests
         // Rent is collected before the day's satisfaction change, so no rent comes in and only upkeep is paid.
         Assert.Equal(before - upkeep, sim.State.Wallet.Coins);
     }
+
+    [Fact]
+    public void The_day_report_counts_the_residents_who_paid_no_rent()
+    {
+        var (b, _) = TestData.Load();
+        var sim = Sim(satisfaction: b.RentSatisfactionThreshold - 10, residents: 2, rentLevel: 1);
+        sim.State.Residents.Add(new Resident(sim.State.NextResidentId++, 1, b.RentSatisfactionThreshold));
+
+        var report = sim.EndDay();
+
+        // Two residents are under the threshold, and the third at the threshold pays.
+        Assert.Equal(2, report.ResidentsWithoutRent);
+    }
 }
