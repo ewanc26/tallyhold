@@ -96,6 +96,7 @@ func _initialize() -> void:
 	_check_rent_lever()
 	_check_header_readout()
 	_check_demand_readout()
+	_check_budget_readout()
 	_check_status_tone()
 	_check_resident_mood()
 	_check_floor_edges()
@@ -1282,6 +1283,19 @@ func _check_status_tone() -> void:
 
 
 ## The top bar shows the coins, the day and the elevator's speed from the snapshot, each beside its icon.
+## The budget line names the last day's income, upkeep and net, and says so when upkeep went unpaid.
+func _check_budget_readout() -> void:
+	var line := BudgetReadout.new()
+	root.add_child(line)
+	_check(line.text == BudgetReadout.EMPTY, "the budget line starts empty")
+	line.show_day({"income": 12, "expenses": 8, "shortfall": 0})
+	_check(line.text == "Last day: 12 in, 8 upkeep, net +4", "the budget line shows a surplus (got '%s')" % line.text)
+	line.show_day({"income": 5, "expenses": 8, "shortfall": 3})
+	_check(line.text == "Last day: 5 in, 8 upkeep, net -3. Upkeep was not fully paid", "the budget line names a shortfall (got '%s')" % line.text)
+	root.remove_child(line)
+	line.free()
+
+
 ## The demand line names open jobs, unemployed residents and free rooms, in words.
 func _check_demand_readout() -> void:
 	var line := DemandReadout.new()
