@@ -120,6 +120,84 @@ public class ReplayTests
     }
 
     [Fact]
+    public void A_replay_runs_the_rent_capacity_car_and_landmark_commands()
+    {
+        var (b0, r) = Data();
+        var b = b0 with { StartingCoins = 1_000_000 };
+        string replay = "{\"schemaVersion\":1,\"seed\":\"42\",\"commands\":[" +
+            "{\"type\":\"place_floor\",\"kind\":\"home\"}," +
+            "{\"type\":\"set_rent_level\",\"level\":2}," +
+            "{\"type\":\"end_day\"}," +
+            "{\"type\":\"upgrade_elevator_capacity\"}," +
+            "{\"type\":\"add_elevator_car\"}," +
+            "{\"type\":\"build_landmark\"}," +
+            "{\"type\":\"end_day\"}]}";
+
+        var result = Replay.Run(replay, null, b, r);
+
+        Assert.True(result.Accepted, result.Detail);
+        Assert.Equal(new[] { "place_floor", "set_rent_level", "end_day", "upgrade_elevator_capacity",
+            "add_elevator_car", "build_landmark", "end_day" }, result.Commands.Select(c => c.Type).ToArray());
+        Assert.True(result.Commands.All(c => c.Accepted), string.Join(", ", result.Commands.Select(c => c.Reason)));
+    }
+
+    [Fact]
+    public void A_replay_of_the_new_commands_matches_the_same_run_saved()
+    {
+        var (b0, r) = Data();
+        var b = b0 with { StartingCoins = 1_000_000 };
+        var sim = new CoreSim(42, b, r);
+        sim.PlaceFloor("home");
+        sim.SetRentLevel(2);
+        sim.EndDay();
+        sim.UpgradeElevatorCapacity();
+        sim.AddElevatorCar();
+        sim.BuildLandmark();
+        sim.EndDay();
+        string save = SaveFormat.Write(sim);
+        string replay = "{\"schemaVersion\":1,\"seed\":\"42\",\"commands\":[" +
+            "{\"type\":\"place_floor\",\"kind\":\"home\"}," +
+            "{\"type\":\"set_rent_level\",\"level\":2}," +
+            "{\"type\":\"end_day\"}," +
+            "{\"type\":\"upgrade_elevator_capacity\"}," +
+            "{\"type\":\"add_elevator_car\"}," +
+            "{\"type\":\"build_landmark\"}," +
+            "{\"type\":\"end_day\"}]}";
+
+        var result = Replay.Run(replay, save, b, r);
+
+        Assert.True(result.Accepted, result.Detail);
+        Assert.True(result.Compared);
+        Assert.True(result.Match, result.Detail);
+    }
+
+    [Fact]
+    public void A_refused_landmark_replay_command_is_recorded_with_its_reason()
+    {
+        var (b, r) = Data();
+        string replay = "{\"schemaVersion\":1,\"seed\":\"42\",\"commands\":[{\"type\":\"build_landmark\"}]}";
+
+        var result = Replay.Run(replay, null, b, r);
+
+        Assert.True(result.Accepted, result.Detail);
+        Assert.False(result.Commands[0].Accepted);
+        Assert.Equal(ReasonCodes.InsufficientCoins, result.Commands[0].Reason);
+    }
+
+    [Fact]
+    public void A_set_rent_level_command_needs_an_integer_level()
+    {
+        var (b, r) = Data();
+        string replay = "{\"schemaVersion\":1,\"seed\":\"42\",\"commands\":[{\"type\":\"set_rent_level\"}]}";
+
+        var result = Replay.Run(replay, null, b, r);
+
+        Assert.False(result.Accepted);
+        Assert.Equal(SaveFormat.Reasons.Invalid, result.Reason);
+        Assert.Contains("needs an integer 'level'", result.Detail);
+    }
+
+    [Fact]
     public void An_unknown_command_is_rejected()
     {
         var (b, r) = Data();
