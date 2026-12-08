@@ -214,6 +214,14 @@ ICONS = {
         "............", "..k.k..k.k..", "..oooooooo..", "..oRRRRRRo..", "..oWWWWWWo..", "..oWWWWWWo..",
         "..oWWWWWWo..", "..oWWWWWWo..", "..oWWWWWWo..", "..oooooooo..", "............", "............",
     ],
+    "check": [
+        "............", "...........o", "..........oG", ".........oGG", "........oGG.", ".o.....oGG..",
+        ".oG...oGG...", ".oGG.oGG....", "..oGGGG.....", "...oGG......", "............", "............",
+    ],
+    "warning": [
+        "............", ".....oo.....", ".....oRo....", "....oRRo....", "....oRRo....", "...oRRRRo...",
+        "...oRRRRo...", "..oRRRRRRo..", "..oRRoRRo...", "..oRRRRRRo..", "..oooooooo..", "............",
+    ],
     "hourglass": [
         "............", ".oooooooooo.", ".oWWWWWWWWo.", "..oWWWWWWo..", "...oWWWWo...", "....oWWo....",
         "....oggo....", "...oggggo...", "..oggggggo..", "..oooooooo..", "............", "............",

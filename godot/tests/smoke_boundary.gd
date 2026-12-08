@@ -53,11 +53,11 @@ func _initialize() -> void:
 			"payload has day, report and snapshot")
 		_check(payload["snapshot"]["day"] == 1, "snapshot shows day 1 after one day")
 
-	var summary := main.find_child("message_label", true, false) as Label
-	_check(summary != null and summary.text.begins_with("Day 1 ended:"),
+	var summary := main.find_child("message_label", true, false) as StatusLine
+	_check(summary != null and summary.text().begins_with("Day 1 ended:"),
 		"a resolved day shows a status summary")
-	_check(summary != null and summary.text.contains("elevator trip")
-		and summary.text.contains("coins earned"),
+	_check(summary != null and summary.text().contains("elevator trip")
+		and summary.text().contains("coins earned"),
 		"the day summary names trips and income")
 	_check(DaySummary.format({"elevator_trips": 1, "arrivals": 1, "departures": 0, "income": 1}, 4)
 		== "Day 4 ended: 1 elevator trip, 1 arrival, 0 departures, 1 coin earned.",
@@ -86,6 +86,7 @@ func _initialize() -> void:
 	_check_settings_scroll()
 	_check_action_costs()
 	_check_header_readout()
+	_check_status_tone()
 	_check_resident_mood()
 	_check_settings_panel(main)
 	_check_remap_panel(main)
@@ -1240,6 +1241,20 @@ func _check_room_backgrounds() -> void:
 		var shown := room != null and room.texture != null and room.texture.get_width() == 288
 		_check(shown == cases[kind], "a %s floor %s a full-width room background" % [kind, "gets" if cases[kind] else "gets no"])
 		card.free()
+
+
+## The status line shows a check for a done command, a warning for a refusal, and no icon for a plain note.
+func _check_status_tone() -> void:
+	var line := StatusLine.new()
+	root.add_child(line)
+	line.show_message("Build home: done.", "done")
+	_check(line.icon_visible() and line.text() == "Build home: done.", "a done command shows its check")
+	line.show_message("Staff office: No office has an open job.", "refused")
+	_check(line.icon_visible(), "a refusal shows its warning")
+	line.show_message("Day 3 ended.")
+	_check(not line.icon_visible(), "a plain note shows no icon")
+	root.remove_child(line)
+	line.free()
 
 
 ## The top bar shows the coins, the day and the elevator's speed from the snapshot, each beside its icon.
