@@ -16,6 +16,9 @@ const VISIT_CAP := 4
 const DWELL_SECONDS := 0.18
 const MIN_TRAVEL_SECONDS := 0.18
 const MAX_TRAVEL_SECONDS := 0.85
+## Past LONG_TRIP_FLOORS, each further floor adds this much to the longest trip, so a 40-floor shaft still moves smoothly.
+const LONG_TRIP_FLOORS := 8.0
+const EXTRA_SECONDS_PER_FLOOR := 0.05
 
 const CLOSE_CLIP := "lobby.doors_close"
 const OPEN_CLIP := "lobby.doors_open"
@@ -192,7 +195,9 @@ func _advance_plan(delta: float) -> void:
 func _travel_seconds(from_y: float, to_y: float) -> float:
 	var floors := absf(to_y - from_y) / float(FRAME.y)
 	var seconds := (0.22 + 0.10 * floors) * (3.0 / float(maxi(_speed, 1)))
-	return clampf(seconds, MIN_TRAVEL_SECONDS, MAX_TRAVEL_SECONDS)
+	# The longest trip grows past the first floors, so a tall shaft's car never has to cross it in a flash.
+	var longest := MAX_TRAVEL_SECONDS + EXTRA_SECONDS_PER_FLOOR * maxf(floors - LONG_TRIP_FLOORS, 0.0)
+	return clampf(seconds, MIN_TRAVEL_SECONDS, longest)
 
 
 ## The clip player finishes a once clip on its last frame, after (frames - 1) / fps seconds.
