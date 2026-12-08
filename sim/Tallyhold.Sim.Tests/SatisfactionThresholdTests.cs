@@ -1,0 +1,52 @@
+using Tallyhold.Sim.Core.Residents;
+using Xunit;
+using CoreSim = Tallyhold.Sim.Core.Simulation.Simulation;
+
+namespace Tallyhold.Sim.Tests;
+
+/// <summary>The rent threshold: a resident pays rent only while content enough, so a dear rent can starve a tower.</summary>
+public class SatisfactionThresholdTests
+{
+    private static CoreSim Sim(int satisfaction, int residents, int rentLevel)
+    {
+        var (b, r) = TestData.Load();
+        var sim = new CoreSim(1, b with
+        {
+            ArrivalChancePercent = 0,
+            StartingCoins = 1_000_000,
+            RentPerResident = 5,
+            StartingRentLevel = rentLevel,
+        }, r);
+        for (int i = 0; i < residents; i++) sim.State.Residents.Add(new Resident(sim.State.NextResidentId++, 1, satisfaction));
+        return sim;
+    }
+
+    [Fact]
+    public void A_resident_at_the_rent_threshold_pays_rent()
+    {
+        var (b, _) = TestData.Load();
+        var sim = Sim(satisfaction: b.RentSatisfactionThreshold, residents: 3, rentLevel: 1);
+        long before = sim.State.Wallet.Coins;
+        long upkeep = sim.Snapshot().UpkeepPerDay;
+
+        sim.EndDay();
+
+        // Three residents at the base rent of 5 each, less the day's upkeep.
+        Assert.Equal(before + 3 * 5 - upkeep, sim.State.Wallet.Coins);
+    }
+
+    [Fact]
+    public void A_resident_below_the_rent_threshold_pays_no_rent()
+    {
+        // Satisfaction shows on a base-ten scale, so 30 is well clear of the threshold of 40 in both raw and shown value.
+        var (b, _) = TestData.Load();
+        var sim = Sim(satisfaction: b.RentSatisfactionThreshold - 10, residents: 3, rentLevel: 3);
+        long before = sim.State.Wallet.Coins;
+        long upkeep = sim.Snapshot().UpkeepPerDay;
+
+        sim.EndDay();
+
+        // Rent is collected before the day's satisfaction change, so no rent comes in and only upkeep is paid.
+        Assert.Equal(before - upkeep, sim.State.Wallet.Coins);
+    }
+}
