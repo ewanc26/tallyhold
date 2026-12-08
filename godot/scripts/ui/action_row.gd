@@ -13,6 +13,7 @@ const COST_KEYS := {
 	"restock_shop_button": ["restock"],
 	"elevator_capacity_button": ["elevator_capacity"],
 	"elevator_car_button": ["elevator_car"],
+	"landmark_button": ["landmark"],
 	"build_selected_button": ["build", "home"],
 }
 

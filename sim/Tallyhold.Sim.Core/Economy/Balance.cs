@@ -56,6 +56,17 @@ public sealed record Balance
     /// <summary>The level a new tower starts at, an index into RentLevels.</summary>
     public required int StartingRentLevel { get; init; }
 
+    /// <summary>
+    /// Landmarks are the tower's late-game coin sink. The next one costs the base price times the number already built,
+    /// up to MaxLandmarks, and each built landmark adds LandmarkSatisfaction to every resident each day.
+    /// </summary>
+    public required long LandmarkBaseCost { get; init; }
+    public required int MaxLandmarks { get; init; }
+    public required int LandmarkSatisfaction { get; init; }
+
+    /// <summary>Price of the next landmark when `built` are already standing.</summary>
+    public long LandmarkCost(int built) => LandmarkBaseCost * (built + 1);
+
     /// <summary>Rent a resident pays a day at a rent level. Exact, because FromJson rejects levels that do not divide evenly.</summary>
     public long RentFor(int level) => RentPerResident * RentLevels[level].Percent / 100;
 
@@ -117,6 +128,8 @@ public sealed record Balance
             if (start < 1 || max < start)
                 throw new InvalidDataException($"{name}: the starting value must be at least 1 and no more than the maximum");
         }
+        if (JsonFields.Int(r, "maxLandmarks") < 0 || JsonFields.Int(r, "landmarkSatisfaction") < 0)
+            throw new InvalidDataException("maxLandmarks and landmarkSatisfaction must not be negative");
         int startingRentLevel = JsonFields.Int(r, "startingRentLevel");
         if (startingRentLevel < 0 || startingRentLevel >= rentLevels.Count)
             throw new InvalidDataException("startingRentLevel must index rentLevels");
@@ -149,6 +162,9 @@ public sealed record Balance
             UnpaidSatisfactionLoss = JsonFields.Int(r, "unpaidSatisfactionLoss"),
             RentLevels = rentLevels,
             StartingRentLevel = startingRentLevel,
+            LandmarkBaseCost = JsonFields.Long(r, "landmarkBaseCost"),
+            MaxLandmarks = JsonFields.Int(r, "maxLandmarks"),
+            LandmarkSatisfaction = JsonFields.Int(r, "landmarkSatisfaction"),
         };
     }
 }

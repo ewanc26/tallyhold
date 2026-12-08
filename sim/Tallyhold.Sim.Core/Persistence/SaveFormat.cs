@@ -14,13 +14,13 @@ namespace Tallyhold.Sim.Core.Persistence;
 /// (brief 7.5). Version 4 adds the shop and job output heads. Versions 1 to 3 still load; older versions get zero
 /// choice weights, and versions 1 and 2 also lack the tag, which defaults to off. Version 5 adds the rent level the
 /// player chose; versions 1 to 4 load at the balance's starting rent level. Version 6 adds the elevator's capacity and
-/// cars; versions 1 to 5 load at the starting values.
+/// cars; versions 1 to 5 load at the starting values. Version 7 adds the landmarks built; versions 1 to 6 load with none.
 /// Writing is deterministic: fixed field order, fixed indentation, lists in their stored order. Saving a loaded
 /// game again gives the same bytes.
 /// </summary>
 public static class SaveFormat
 {
-    public const int Version = 6;
+    public const int Version = 7;
 
     /// <summary>The version before the hive. It can be read, but it is never written.</summary>
     public const int LegacyVersion = 1;
@@ -51,6 +51,7 @@ public static class SaveFormat
             w.WriteNumber("elevatorSpeed", s.Elevator.Speed);
             w.WriteNumber("elevatorCapacity", s.Elevator.Capacity);
             w.WriteNumber("elevatorCars", s.Elevator.Cars);
+            w.WriteNumber("landmarks", s.Landmarks);
             w.WriteNumber("rentLevel", s.RentLevel);
             w.WriteString("rng", s.Rng.State.ToString(CultureInfo.InvariantCulture));
             w.WriteNumber("nextFloorId", s.NextFloorId);

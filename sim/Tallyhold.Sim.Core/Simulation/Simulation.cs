@@ -97,6 +97,19 @@ public sealed class Simulation
         return CommandResult.Ok();
     }
 
+    /// <summary>Builds the next landmark. The price rises with each one, and the tower holds MaxLandmarks at most.</summary>
+    public CommandResult BuildLandmark()
+    {
+        if (State.Landmarks >= _balance.MaxLandmarks)
+            return CommandResult.Reject(ReasonCodes.LandmarkAtMax);
+        if (!State.Wallet.TrySpend(_balance.LandmarkCost(State.Landmarks)))
+            return CommandResult.Reject(ReasonCodes.InsufficientCoins);
+
+        State.Landmarks++;
+        State.Raise("landmark_built");
+        return CommandResult.Ok();
+    }
+
     public CommandResult UpgradeElevator()
     {
         if (!State.Elevator.CanUpgrade)

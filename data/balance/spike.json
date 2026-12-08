@@ -24,6 +24,9 @@
   "shopUpkeep": 2,
   "unpaidSatisfactionLoss": 5,
   "startingRentLevel": 1,
+  "landmarkBaseCost": 4000,
+  "maxLandmarks": 6,
+  "landmarkSatisfaction": 1,
   "rentLevels": [
     { "percent": 60, "satisfaction": 3 },
     { "percent": 100, "satisfaction": 0 },

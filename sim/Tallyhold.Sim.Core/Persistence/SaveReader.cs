@@ -81,6 +81,8 @@ public static class SaveReader
             NextResidentId = Int(root, "nextResidentId", 1, int.MaxValue),
             // Versions 1 to 4 predate the rent lever, so they load at the balance's starting level.
             RentLevel = version >= 5 ? Int(root, "rentLevel", 0, balance.RentLevels.Count - 1) : balance.StartingRentLevel,
+            // Versions 1 to 6 predate landmarks, so they load with none.
+            Landmarks = version >= 7 ? Int(root, "landmarks", 0, balance.MaxLandmarks) : 0,
         };
 
         foreach (var e in Array(root, "pendingEvents"))
@@ -96,7 +98,8 @@ public static class SaveReader
                 ? TowerHash.OfLegacy(state)
                 : choiceless ? TowerHash.OfV3(state)
                 : version == 4 ? TowerHash.OfV4(state)
-                : version == 5 ? TowerHash.OfV5(state) : TowerHash.Of(state);
+                : version == 5 ? TowerHash.OfV5(state)
+                : version == 6 ? TowerHash.OfV6(state) : TowerHash.Of(state);
             if (stored != actual)
                 throw new SaveInvalidException(SaveFormat.Reasons.HashMismatch,
                     $"stored hash {stored} does not match the state {actual}");

@@ -33,6 +33,9 @@ public sealed class TowerState
     /// <summary>The rent level the player chose, an index into the balance's RentLevels. It is part of the hash and of every save.</summary>
     public int RentLevel { get; set; }
 
+    /// <summary>Landmarks the player has built, at most the balance's MaxLandmarks. It is part of the hash and of every save.</summary>
+    public int Landmarks { get; set; }
+
     /// <summary>True when a debug save editor wrote this state. The tag is kept in every later save (brief 7.5).</summary>
     public bool Edited { get; set; }
     public Wallet Wallet { get; }

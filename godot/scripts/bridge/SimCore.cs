@@ -47,6 +47,8 @@ public partial class SimCore : Node
 
     public GDict AddElevatorCar() => ToDict(Sim().AddElevatorCar());
 
+    public GDict BuildLandmark() => ToDict(Sim().BuildLandmark());
+
     public GDict RestockShop(long floorId) => ToDict(Sim().RestockShop((int)floorId));
 
     public GDict StaffOffice() => ToDict(Sim().StaffOffice());
@@ -323,6 +325,8 @@ public partial class SimCore : Node
             ["elevator_capacity"] = s.ElevatorCapacity,
             ["elevator_cars"] = s.ElevatorCars,
             ["daily_capacity"] = s.DailyCapacity,
+            ["landmarks"] = s.Landmarks,
+            ["max_landmarks"] = s.MaxLandmarks,
             ["rent_levels"] = RentLevelsToArray(s.RentLevels),
             ["open_jobs"] = s.OpenJobs,
             ["unemployed"] = s.Unemployed,
@@ -351,6 +355,7 @@ public partial class SimCore : Node
             ["elevator_upgrade"] = costs.ElevatorUpgrade,
             ["elevator_capacity"] = costs.ElevatorCapacity,
             ["elevator_car"] = costs.ElevatorCar,
+            ["landmark"] = costs.Landmark,
             ["restock"] = costs.Restock,
         };
     }
