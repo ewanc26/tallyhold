@@ -58,7 +58,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Changed
 
-- The top bar shows the tower's name, then the coins, the day and the elevator's speed, each with a pixel icon, instead of one line of text.
+- The top bar shows the tower's name, then the coins, the day and the elevator's speed, each with a pixel icon, instead of one line of text. ([#63](https://github.com/ewanc26/tallyhold/pull/63))
 - The status line under the tower says "done" when a command goes through, and gives the reason in a sentence when it does not (for example "Not enough coins."), instead of showing internal codes. ([#59](https://github.com/ewanc26/tallyhold/pull/59))
 - Debug diagnostics text grows when the window is smaller than the 1280×720 base size, so it stays readable, and long lines wrap instead of clipping. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
 - Save game and Load game open the slot picker instead of reading or writing one save file, and the sidebar's direct Save game and Load game buttons are removed. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
