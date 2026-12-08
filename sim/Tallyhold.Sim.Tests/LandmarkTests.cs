@@ -129,4 +129,18 @@ public class LandmarkTests
         Assert.True(loaded.Accepted, loaded.Detail);
         Assert.Equal(0, loaded.Game!.State.Landmarks);
     }
+
+    [Fact]
+    public void Each_built_landmark_adds_its_upkeep_to_the_daily_cost()
+    {
+        // Landmarks are an ongoing sink: each one costs upkeep every day, so a bigger collection drains more income.
+        var (b, _) = TestData.Load();
+        var sim = Sim(coins: 1_000_000);
+        long before = sim.Snapshot().UpkeepPerDay;
+
+        Assert.True(sim.BuildLandmark().Accepted);
+        Assert.True(sim.BuildLandmark().Accepted);
+
+        Assert.Equal(before + 2 * b.LandmarkUpkeep, sim.Snapshot().UpkeepPerDay);
+    }
 }

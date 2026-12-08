@@ -11,7 +11,7 @@ public static class Upkeep
 {
     public static long PerDay(TowerState s, Balance b)
     {
-        long total = s.Elevator.Speed * s.Elevator.Cars * b.ElevatorRunningCostPerSpeed;
+        long total = s.Elevator.Speed * s.Elevator.Cars * b.ElevatorRunningCostPerSpeed + s.Landmarks * b.LandmarkUpkeep;
         foreach (var floor in s.Floors)
         {
             if (floor.IsShop)
