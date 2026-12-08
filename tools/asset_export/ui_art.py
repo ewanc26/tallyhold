@@ -230,6 +230,10 @@ ICONS = {
         "............", "............", "..oooo.oooo.", "..oWWo.oWWo.", "..oWWo.oWWo.", "..oWWo.oWWo.",
         "..oWWo.oWWo.", "..oWWo.oWWo.", "..oWWo.oWWo.", "..oooo.oooo.", "............", "............",
     ],
+    "pharmacy": [
+        "............", "....oooo....", "....oRRo....", "....oRRo....", ".oooRRRRooo.", ".oRRRRRRRRo.",
+        ".oRRRRRRRRo.", ".oooRRRRooo.", "....oRRo....", "....oRRo....", "....oooo....", "............",
+    ],
     "gear": [
         "............", ".....oo.....", "..oooggooo..", "..oggggggo..", "..oggooggo..", ".oggo..oggo.",
         ".oggo..oggo.", "..oggooggo..", "..oggggggo..", "..oooggooo..", ".....oo.....", "............",

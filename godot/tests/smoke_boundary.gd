@@ -1286,6 +1286,18 @@ func _check_build_picker() -> void:
 	picker.move(1)
 	picker.apply(buttons)
 	_check(buttons[1].text == "Build %s" % kinds[1], "moving the selection changes the build button")
+	var priced := Button.new()
+	priced.name = "build_selected_button"
+	var row := ActionRow.wrap(priced)
+	root.add_child(row)
+	row.set_price_path(["build", "pharmacy"])
+	ActionRow.show_costs({"coins": 0, "costs": {"floors": {"home": 30}, "shops": {"pharmacy": 50}}})
+	_check(row.chip().cost() == 50, "the build button prices the selected kind, here a shop")
+	row.set_price_path(["build", "home"])
+	ActionRow.show_costs({"coins": 0, "costs": {"floors": {"home": 30}, "shops": {"pharmacy": 50}}})
+	_check(row.chip().cost() == 30, "the build button prices a floor kind too")
+	root.remove_child(row)
+	row.free()
 	for b in buttons:
 		b.free()
 

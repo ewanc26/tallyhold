@@ -11,6 +11,7 @@ const COST_KEYS := {
 	"place_cafe_button": ["shops", "cafe"],
 	"upgrade_elevator_button": ["elevator_upgrade"],
 	"restock_shop_button": ["restock"],
+	"build_selected_button": ["build", "home"],
 }
 
 ## Button node name -> its pixel icon, drawn by tools/asset_export/ui_art.py. Actions without one keep plain text.
@@ -68,7 +69,18 @@ func chip() -> CostChip:
 	return _chip
 
 
+## Points a priced row at another price, such as the kind the build picker has selected. The next show_costs uses it.
+func set_price_path(path: Array) -> void:
+	_path = path
+
+
 static func _cost_of(costs: Dictionary, path: Array) -> int:
+	# ["build", kind] is the price of a kind, whether it is a floor or a shop.
+	if path.size() == 2 and path[0] == "build":
+		for group in ["floors", "shops"]:
+			if (costs.get(group, {}) as Dictionary).has(path[1]):
+				return _cost_of(costs, [group, path[1]])
+		return 0
 	var node: Variant = costs
 	for key in path:
 		if typeof(node) != TYPE_DICTIONARY:

@@ -180,7 +180,6 @@ func _build_ui() -> void:
 	_build_selected_button = _make_button("", "build_selected_button", _on_build_selected_pressed)
 	var next_kind := _make_button("", "next_build_kind_button", _move_build_kind.bind(1))
 	_kind_buttons = [prev_kind, _build_selected_button, next_kind]
-	_picker.apply(_kind_buttons)
 	var restock := _make_button("Restock shop", "restock_shop_button", _on_restock_pressed)
 	var staff := _make_button("Staff office", "staff_office_button", _on_staff_pressed)
 
@@ -198,6 +197,8 @@ func _build_ui() -> void:
 		sidebar.add_child(ActionRow.wrap(b))
 		rows.append([b])
 	FocusGrid.link_rows(rows)
+	# After wrapping, so the build button's row exists to carry the selected kind's price.
+	_picker.apply(_kind_buttons)
 
 	_message = StatusLine.new()
 	column.add_child(_message)
@@ -380,6 +381,7 @@ func _on_staff_pressed() -> void:
 func _move_build_kind(step: int) -> void:
 	_picker.move(step)
 	_picker.apply(_kind_buttons)
+	_refresh(_core.Snapshot())
 
 
 func _on_build_selected_pressed() -> void:
