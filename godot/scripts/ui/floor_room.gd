@@ -32,6 +32,9 @@ const SHOP_ROOM_STYLE := 2
 const SHELF_TOP := 9.0
 const SHELF_HEIGHT := 22.0
 const SHELF_DIM := 0.6
+## Each floor's bottom edge: a thin dark rule so a new floor reads as a slab, not one tall room.
+const EDGE_HEIGHT := 3.0
+const EDGE_COLOUR := Color(0.05, 0.06, 0.09, 0.6)
 
 var floor_id := -1
 var _room: Control
@@ -78,6 +81,7 @@ func _init(floor_data: Dictionary, residents: Array) -> void:
 		backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_room.add_child(backdrop)
+	_room.add_child(_floor_edge())
 
 	if kind == "park":
 		_add_fountains()
@@ -89,6 +93,17 @@ func _init(floor_data: Dictionary, residents: Array) -> void:
 		if int(r.get("home_floor_id", -1)) == floor_id:
 			_place_resident(r)
 	set_process(not _walkers.is_empty())
+
+
+## The floor's bottom rule. It sits over the art and under the figures, and ignores the mouse.
+static func _floor_edge() -> ColorRect:
+	var edge := ColorRect.new()
+	edge.name = "floor_edge"
+	edge.color = EDGE_COLOUR
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	edge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	edge.offset_top = -EDGE_HEIGHT * ROOM_SCALE
+	return edge
 
 
 ## Dims the shelves in proportion to how far stock falls short of demand, so a shop reads as empty or stocked.

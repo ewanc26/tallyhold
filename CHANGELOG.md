@@ -9,6 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- Each floor ends in a thin dark rule along its bottom edge, so a new floor reads as its own slab rather than one tall room.
 - The build-kind picker shows the selected kind's price beside its button, floor or shop, and a pharmacy has a pixel cross. Choosing a kind now shows what it costs before it is built. ([#67](https://github.com/ewanc26/tallyhold/pull/67))
 - Pause and Settings wear pixel icons: two bars for Pause and a gear for Settings, in the top bar and the sidebar. ([#66](https://github.com/ewanc26/tallyhold/pull/66))
 - The status line under the tower marks its messages: a check for a finished command, a warning for a refused one, and no icon for a day's summary. The words are unchanged. ([#64](https://github.com/ewanc26/tallyhold/pull/64))
