@@ -69,6 +69,7 @@ func _initialize() -> void:
 			"expenses": 5, "shortfall": 2}, 4).ends_with("residents are less content."),
 		"the day summary warns when upkeep was not fully paid")
 
+	_check_rent_command(core)
 	_check_debug_diagnostics(main, core)
 	await _check_debug_editing(main, core)
 	_check(main.is_inside_tree(), "scene is in the tree")
@@ -92,6 +93,7 @@ func _initialize() -> void:
 	_check_settings_scroll()
 	_check_action_costs()
 	_check_build_picker()
+	_check_rent_lever()
 	_check_header_readout()
 	_check_status_tone()
 	_check_resident_mood()
@@ -1284,6 +1286,8 @@ func _check_header_readout() -> void:
 	root.add_child(header)
 	header.show_snapshot({"coins": 70, "day": 3, "elevator_speed": 2})
 	_check(header.readout() == ["70", "Day 3", "Speed 2"], "the top bar reads the coins, day and speed (got %s)" % str(header.readout()))
+	header.show_snapshot({"coins": 70, "day": 3, "elevator_speed": 2, "upkeep_per_day": 9})
+	_check(header.upkeep_text() == "Upkeep 9 a day", "the top bar shows the day's upkeep (got '%s')" % header.upkeep_text())
 	root.remove_child(header)
 	header.free()
 
@@ -1291,6 +1295,35 @@ func _check_header_readout() -> void:
 ## A priced sidebar action shows its price from the snapshot and dims while the purse cannot cover it. An unpriced
 ## action shows no chip.
 ## The kind picker names the kind it will build, and its cycle buttons name the kinds either side of it.
+## The rent command reaches the core: a level off the list is rejected, a level on it is accepted, and the tower is
+## restored to the level it started at, so the checks after this one see the shipped economy.
+func _check_rent_command(core: Node) -> void:
+	var start: int = int(core.Snapshot()["rent_level"])
+	var bad: Dictionary = core.SetRentLevel(99)
+	_check(not bool(bad["accepted"]) and bad["reason"] == "invalid_rent_level", "the core rejects a rent level off the list")
+	var good: Dictionary = core.SetRentLevel(0)
+	_check(bool(good["accepted"]) and int(core.Snapshot()["rent_level"]) == 0, "the core accepts a rent level on the list")
+	core.SetRentLevel(start)
+	_check(int(core.Snapshot()["rent_level"]) == start, "the tower is restored to its starting rent level")
+
+
+## The rent button names the rent it charges and the mood change it brings each day, with a sign on a change.
+func _check_rent_lever() -> void:
+	var levers := SidebarLevers.new(null, Callable(), Callable())
+	var rent := levers.make_buttons(func(_text: String, node_name: String, _press: Callable) -> Button:
+		var b := Button.new()
+		b.name = node_name
+		return b
+	)[3]
+	levers.show({"rent_levels": [{"rent": 3, "satisfaction": 3}, {"rent": 5, "satisfaction": 0},
+		{"rent": 10, "satisfaction": -6}], "rent_level": 1})
+	_check(rent.text == "Rent 5 each, mood 0 a day", "the rent button names its rent and a zero mood change (got '%s')" % rent.text)
+	levers.show({"rent_levels": [{"rent": 3, "satisfaction": 3}, {"rent": 5, "satisfaction": 0},
+		{"rent": 10, "satisfaction": -6}], "rent_level": 2})
+	_check(rent.text == "Rent 10 each, mood -6 a day", "the rent button shows a negative mood change (got '%s')" % rent.text)
+	rent.free()
+
+
 func _check_build_picker() -> void:
 	var picker := BuildPicker.new()
 	var buttons: Array[Button] = [Button.new(), Button.new(), Button.new()]

@@ -6,6 +6,7 @@ extends HBoxContainer
 var _coins: Label
 var _day: Label
 var _speed: Label
+var _upkeep: Label
 
 
 func _init() -> void:
@@ -18,12 +19,22 @@ func _init() -> void:
 	_coins = _stat("coin")
 	_day = _stat("calendar")
 	_speed = _stat("elevator")
+	_upkeep = Label.new()
+	_upkeep.name = "upkeep_readout"
+	UiText.track(_upkeep, 24)
+	add_child(_upkeep)
 
 
 func show_snapshot(snapshot: Dictionary) -> void:
 	_coins.text = str(int(snapshot.get("coins", 0)))
 	_day.text = "Day %d" % int(snapshot.get("day", 0))
 	_speed.text = "Speed %d" % int(snapshot.get("elevator_speed", 0))
+	_upkeep.text = "Upkeep %d a day" % int(snapshot.get("upkeep_per_day", 0))
+
+
+## The upkeep line as shown, for the budget: what the tower costs to run each day.
+func upkeep_text() -> String:
+	return _upkeep.text
 
 
 ## The three readouts as shown: coins, day and speed.
