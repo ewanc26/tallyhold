@@ -59,22 +59,32 @@ public class SimulationTests
     [Fact]
     public void Congestion_rule_fires_once_residents_outnumber_the_elevator()
     {
+        // Arrivals stop at the shaft's daily capacity, so over-capacity residents can only come from a save edit.
+        // This puts them there directly and checks the rule still fires.
         var (b, r) = TestData.Load();
-        var setup = b with { ArrivalChancePercent = 100, StartingElevatorSpeed = 1, StartingCoins = 1_000 };
+        var setup = b with { ArrivalChancePercent = 0, StartingElevatorSpeed = 1, StartingCoins = 1_000 };
         var sim = NewSim(3, setup, r);
         sim.PlaceFloor("home");
-        sim.PlaceFloor("home");
-        sim.PlaceFloor("home");
 
-        // Rules see residents before arrivals. Day 1: 0 residents. Day 2: 1 resident, speed 1, no fire.
-        // Day 3: 2 residents against speed 1, so the rule fires.
+        sim.State.Residents.Add(new Tallyhold.Sim.Core.Residents.Resident(sim.State.NextResidentId++, 1, 50));
         var day1 = sim.EndDay();
-        var day2 = sim.EndDay();
-        var day3 = sim.EndDay();
-
         Assert.DoesNotContain(day1.RuleFirings, f => f.Contains("congestion_penalty"));
-        Assert.DoesNotContain(day2.RuleFirings, f => f.Contains("congestion_penalty"));
-        Assert.Contains(day3.RuleFirings, f => f.Contains("congestion_penalty"));
+
+        sim.State.Residents.Add(new Tallyhold.Sim.Core.Residents.Resident(sim.State.NextResidentId++, 1, 50));
+        var day2 = sim.EndDay();
+        Assert.Contains(day2.RuleFirings, f => f.Contains("congestion_penalty"));
+    }
+
+    [Fact]
+    public void Arrivals_stop_once_the_shaft_carries_every_resident_it_can()
+    {
+        var (b, r) = TestData.Load();
+        var sim = NewSim(5, b with { ArrivalChancePercent = 100, StartingElevatorSpeed = 1, StartingCoins = 100_000 }, r);
+        for (int i = 0; i < 10; i++) sim.PlaceFloor("home");
+
+        for (int day = 0; day < 30; day++) sim.EndDay();
+
+        Assert.Equal(sim.State.Elevator.DailyCapacity, sim.State.Residents.Count);
     }
 
     [Fact]

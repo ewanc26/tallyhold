@@ -139,9 +139,19 @@ public class HiveLearningTests
         Assert.All(net.HiddenWeights, w => Assert.InRange(w, -spec.WeightLimit, spec.WeightLimit));
     }
 
+    /// <summary>The balance the scenario runs on. A save taken from it must be read back with the same balance.</summary>
+    private static Balance ScenarioBalance(Balance b) => b with
+    {
+        StartingCoins = 10_000,
+        StartingSatisfaction = 15,
+        StartingRentLevel = b.RentLevels.Count - 1,
+    };
+
     private static CoreSim Scenario(Balance b, RuleEngine r, ulong seed)
     {
-        var sim = new CoreSim(seed, b with { StartingCoins = 10_000 }, r);
+        // Residents start below the leave threshold and pay the dearest rent, so the hive makes departure decisions
+        // and the day's falling satisfaction gives the learning a reward.
+        var sim = new CoreSim(seed, ScenarioBalance(b), r);
         sim.PlaceFloor("home");
         sim.PlaceFloor("home");
         sim.PlaceFloor("office");
@@ -177,7 +187,7 @@ public class HiveLearningTests
         var initial = HiveNetwork.Initial(b.Hive!);
         Assert.NotEqual(initial.OutputWeights.ToArray(), sim.State.Hive.OutputWeights.ToArray());
 
-        var result = SaveReader.Read(SaveFormat.Write(sim), b, r);
+        var result = SaveReader.Read(SaveFormat.Write(sim), ScenarioBalance(b), r);
         Assert.True(result.Accepted, result.Reason + ": " + result.Detail);
         var loaded = result.Game!;
 

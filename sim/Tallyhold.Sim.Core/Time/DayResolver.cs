@@ -78,7 +78,9 @@ public static class DayResolver
 
     private static int TryArrive(TowerState s, Balance b)
     {
-        if (s.Residents.Count >= s.TotalCapacity) return 0;
+        // Nobody moves in past what the shaft can carry in a day: a tower over that line puts every resident on the
+        // congestion penalty, and they leave (brief 6.6).
+        if (s.Residents.Count >= s.TotalCapacity || s.Residents.Count >= s.Elevator.DailyCapacity) return 0;
         if (s.Rng.Below(100) >= b.ArrivalChancePercent) return 0;
 
         foreach (var floor in s.Floors)
