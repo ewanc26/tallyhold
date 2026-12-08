@@ -46,10 +46,20 @@ public static class DayResolver
         income += ShopDay.Income(s, b, shopChoices) + OfficeDay.Income(s, b);
         s.Wallet.Earn(income);
 
+        // 5b: upkeep is paid from the day's coins. Whatever cannot be paid is a shortfall, which costs satisfaction.
+        long expenses = Upkeep.PerDay(s, b);
+        long paid = Math.Min(expenses, s.Wallet.Coins);
+        s.Wallet.TrySpend(paid);
+        long shortfall = expenses - paid;
+
         // 6: satisfaction moves with commute time and with the empty shops residents chose.
         foreach (var r in s.Residents)
         {
             r.Satisfaction.Add(trips >= s.Residents.Count ? b.CommuteGain : -b.CommuteLoss);
+        }
+        if (shortfall > 0)
+        {
+            foreach (var r in s.Residents) r.Satisfaction.Add(-b.UnpaidSatisfactionLoss);
         }
         ShopDay.Satisfaction(s, b, shopChoices);
         OfficeDay.Satisfaction(s, b);
@@ -59,7 +69,7 @@ public static class DayResolver
         HiveLearning.Apply(s.Hive, decisions, reward);
 
         s.Day++;
-        return new DayReport(day, trips, arrivals, departures, income, firings, events);
+        return new DayReport(day, trips, arrivals, departures, income, expenses, shortfall, firings, events);
     }
 
     private static int TryArrive(TowerState s, Balance b)

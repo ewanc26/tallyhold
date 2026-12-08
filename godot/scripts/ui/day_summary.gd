@@ -6,13 +6,21 @@ extends RefCounted
 
 static func format(report: Dictionary, day: int) -> String:
 	var income := int(report.get("income", 0))
-	return "Day %d ended: %s, %s, %s, %s." % [
+	var text := "Day %d ended: %s, %s, %s, %s" % [
 		day,
 		_count(int(report.get("elevator_trips", 0)), "elevator trip"),
 		_count(int(report.get("arrivals", 0)), "arrival"),
 		_count(int(report.get("departures", 0)), "departure"),
 		"%s earned" % _count(income, "coin"),
 	]
+	var expenses := int(report.get("expenses", 0))
+	if expenses > 0:
+		text += ", %s upkeep" % _count(expenses, "coin")
+	text += "."
+	# Unpaid upkeep costs every resident satisfaction, so the status line says so in words.
+	if int(report.get("shortfall", 0)) > 0:
+		text += " Upkeep was not fully paid: residents are less content."
+	return text
 
 
 static func _count(value: int, noun: String) -> String:

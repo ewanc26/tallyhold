@@ -32,6 +32,7 @@ public sealed record TowerSnapshot(
     IReadOnlyList<FloorView> Floors,
     IReadOnlyList<ResidentView> Residents,
     CostView Costs,
+    long UpkeepPerDay,
     string StateHash)
 {
     public static TowerSnapshot Of(TowerState s, Balance b) => new(
@@ -48,5 +49,6 @@ public sealed record TowerSnapshot(
             b.Shops.ToDictionary(kv => kv.Key, kv => kv.Value.Cost, StringComparer.Ordinal),
             b.ElevatorUpgradeCost,
             b.RestockCost),
+        Upkeep.PerDay(s, b),
         TowerHash.Of(s));
 }

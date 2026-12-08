@@ -62,6 +62,12 @@ func _initialize() -> void:
 	_check(DaySummary.format({"elevator_trips": 1, "arrivals": 1, "departures": 0, "income": 1}, 4)
 		== "Day 4 ended: 1 elevator trip, 1 arrival, 0 departures, 1 coin earned.",
 		"the day summary pluralises its counts")
+	_check(DaySummary.format({"elevator_trips": 1, "arrivals": 0, "departures": 0, "income": 9,
+			"expenses": 5, "shortfall": 0}, 4) == "Day 4 ended: 1 elevator trip, 0 arrivals, 0 departures, 9 coins earned, 5 coins upkeep.",
+		"the day summary names the day's upkeep")
+	_check(DaySummary.format({"elevator_trips": 1, "arrivals": 0, "departures": 0, "income": 0,
+			"expenses": 5, "shortfall": 2}, 4).ends_with("residents are less content."),
+		"the day summary warns when upkeep was not fully paid")
 
 	_check_debug_diagnostics(main, core)
 	await _check_debug_editing(main, core)

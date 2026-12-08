@@ -14,9 +14,12 @@
   "commuteLoss": 5,
   "jobSatisfactionGain": 5,
   "officeIncomePerJob": 8,
+  "elevatorRunningCostPerSpeed": 1,
+  "shopUpkeep": 2,
+  "unpaidSatisfactionLoss": 5,
   "floors": {
-    "home": { "cost": 30, "capacity": 2, "jobs": 0 },
-    "office": { "cost": 30, "capacity": 0, "jobs": 2 },
-    "park": { "cost": 20, "capacity": 0, "jobs": 0 }
+    "home": { "cost": 30, "capacity": 2, "jobs": 0, "upkeep": 2 },
+    "office": { "cost": 30, "capacity": 0, "jobs": 2, "upkeep": 3 },
+    "park": { "cost": 20, "capacity": 0, "jobs": 0, "upkeep": 1 }
   }
 }
