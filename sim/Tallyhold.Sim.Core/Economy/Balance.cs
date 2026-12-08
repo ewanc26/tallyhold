@@ -28,6 +28,15 @@ public sealed record Balance
     public required long OfficeIncomePerJob { get; init; }
     public required IReadOnlyDictionary<string, FloorSpec> Floors { get; init; }
 
+    /// <summary>Coins a day for each elevator speed tier. The car costs its tier times this, every day.</summary>
+    public required long ElevatorRunningCostPerSpeed { get; init; }
+
+    /// <summary>Coins a day for each shop, whatever its type. Floors of a kind pay the upkeep in their FloorSpec.</summary>
+    public required long ShopUpkeep { get; init; }
+
+    /// <summary>Satisfaction each resident loses on a day when upkeep could not be paid in full.</summary>
+    public required int UnpaidSatisfactionLoss { get; init; }
+
     /// <summary>Shop types from data/shops. Filled by ContentLoader, which reads one file per type.</summary>
     public IReadOnlyDictionary<string, ShopSpec> Shops { get; init; } = new Dictionary<string, ShopSpec>(StringComparer.Ordinal);
 
@@ -38,7 +47,7 @@ public sealed record Balance
     public HiveSpec RequireHive() =>
         Hive ?? throw new InvalidOperationException("the balance has no hive spec; load it with ContentLoader");
 
-    public sealed record FloorSpec(long Cost, int Capacity, int Jobs);
+    public sealed record FloorSpec(long Cost, int Capacity, int Jobs, long Upkeep);
 
     public static Balance FromJson(string json)
     {
@@ -55,7 +64,8 @@ public sealed record Balance
             floors[prop.Name] = new FloorSpec(
                 JsonFields.Long(prop.Value, "cost"),
                 JsonFields.Int(prop.Value, "capacity"),
-                JsonFields.Int(prop.Value, "jobs"));
+                JsonFields.Int(prop.Value, "jobs"),
+                JsonFields.Long(prop.Value, "upkeep"));
         }
 
         return new Balance
@@ -75,6 +85,9 @@ public sealed record Balance
             JobSatisfactionGain = JsonFields.Int(r, "jobSatisfactionGain"),
             OfficeIncomePerJob = JsonFields.Long(r, "officeIncomePerJob"),
             Floors = floors,
+            ElevatorRunningCostPerSpeed = JsonFields.Long(r, "elevatorRunningCostPerSpeed"),
+            ShopUpkeep = JsonFields.Long(r, "shopUpkeep"),
+            UnpaidSatisfactionLoss = JsonFields.Int(r, "unpaidSatisfactionLoss"),
         };
     }
 }

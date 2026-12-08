@@ -50,7 +50,7 @@ public class ShopTests
         var report = sim.EndDay();
 
         Assert.True(report.Income > 0);
-        Assert.Equal(coinsBefore + report.Income, sim.State.Wallet.Coins);
+        Assert.Equal(coinsBefore + report.Income - report.Expenses, sim.State.Wallet.Coins);
         Assert.True(Shop(sim).Shop!.Stock.Raw < stockBefore);
     }
 
@@ -72,7 +72,8 @@ public class ShopTests
         stocked.EndDay();
 
         Assert.Equal(0, emptyReport.Income);
-        Assert.Equal(emptyCoinsBefore, empty.State.Wallet.Coins);
+        // An empty shop earns nothing, so the only change to its coins is the day's upkeep.
+        Assert.Equal(emptyCoinsBefore - emptyReport.Expenses, empty.State.Wallet.Coins);
         Assert.True(empty.State.Residents[0].Satisfaction.Value < stocked.State.Residents[0].Satisfaction.Value);
     }
 

@@ -265,6 +265,8 @@ public partial class SimCore : Node
             ["arrivals"] = r.Arrivals,
             ["departures"] = r.Departures,
             ["income"] = r.Income,
+            ["expenses"] = r.Expenses,
+            ["shortfall"] = r.Shortfall,
             ["rule_firings"] = firings,
             ["events"] = events,
         };
@@ -310,6 +312,7 @@ public partial class SimCore : Node
             ["floors"] = floors,
             ["residents"] = residents,
             ["costs"] = CostsToDict(s.Costs),
+            ["upkeep_per_day"] = s.UpkeepPerDay,
             ["state_hash"] = s.StateHash,
         };
     }

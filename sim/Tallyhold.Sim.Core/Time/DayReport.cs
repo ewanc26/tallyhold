@@ -12,5 +12,7 @@ public sealed record DayReport(
     int Arrivals,
     int Departures,
     long Income,
+    long Expenses,
+    long Shortfall,
     IReadOnlyList<string> RuleFirings,
     IReadOnlyList<SimEvent> Events);
