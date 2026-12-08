@@ -36,6 +36,7 @@ var _buttons: Array[Button] = []
 var _picker: BuildPicker
 var _debug: DebugOverlay
 var _build_selected_button: Button
+var _kind_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -173,9 +174,11 @@ func _build_ui() -> void:
 		func(): _show_result("Build cafe", _core.PlaceFloor("cafe"), &"build"))
 	var upgrade := _make_button("Upgrade elevator  [%s]" % _bindings.hint(&"upgrade_elevator"),
 		"upgrade_elevator_button", func(): _show_result("Upgrade elevator", _core.UpgradeElevator()))
-	var prev_kind := _make_button("< Kind", "prev_build_kind_button", _select_prev_build_kind)
-	_build_selected_button = _make_button(_picker.text(), "build_selected_button", _on_build_selected_pressed)
-	var next_kind := _make_button("Kind >", "next_build_kind_button", _select_next_build_kind)
+	var prev_kind := _make_button("", "prev_build_kind_button", _move_build_kind.bind(-1))
+	_build_selected_button = _make_button("", "build_selected_button", _on_build_selected_pressed)
+	var next_kind := _make_button("", "next_build_kind_button", _move_build_kind.bind(1))
+	_kind_buttons = [prev_kind, _build_selected_button, next_kind]
+	_picker.apply(_kind_buttons)
 	var restock := _make_button("Restock shop", "restock_shop_button", _on_restock_pressed)
 	var staff := _make_button("Staff office", "staff_office_button", _on_staff_pressed)
 
@@ -372,12 +375,9 @@ func _on_staff_pressed() -> void:
 	_show_result("Staff office", _core.StaffOffice())
 
 
-func _select_prev_build_kind() -> void:
-	_build_selected_button.text = _picker.select_previous()
-
-
-func _select_next_build_kind() -> void:
-	_build_selected_button.text = _picker.select_next()
+func _move_build_kind(step: int) -> void:
+	_picker.move(step)
+	_picker.apply(_kind_buttons)
 
 
 func _on_build_selected_pressed() -> void:

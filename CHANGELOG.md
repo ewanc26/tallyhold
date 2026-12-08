@@ -59,6 +59,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Changed
 
+- The build-kind picker in the sidebar reads "Build park" rather than "Build selected: park", wears the kind's pixel icon where it has one, and its cycle buttons name the kinds either side ("< pharmacy", "office >").
 - The top bar shows the tower's name, then the coins, the day and the elevator's speed, each with a pixel icon, instead of one line of text. ([#63](https://github.com/ewanc26/tallyhold/pull/63))
 - The status line under the tower says "done" when a command goes through, and gives the reason in a sentence when it does not (for example "Not enough coins."), instead of showing internal codes. ([#59](https://github.com/ewanc26/tallyhold/pull/59))
 - Debug diagnostics text grows when the window is smaller than the 1280×720 base size, so it stays readable, and long lines wrap instead of clipping. ([#42](https://github.com/ewanc26/tallyhold/pull/42))
