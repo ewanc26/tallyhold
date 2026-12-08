@@ -9,7 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
-- The tower now has running costs. Each day it pays upkeep for its floors (homes 2, offices 3, parks 1), 2 for each shop, and 1 for each elevator speed tier, after the day's income. The day summary shows the upkeep, and a day that cannot pay it in full says so, and residents lose satisfaction.
+- The tower now has running costs. Each day it pays upkeep for its floors (homes 2, offices 3, parks 1), 2 for each shop, and 1 for each elevator speed tier, after the day's income. The day summary shows the upkeep, and a day that cannot pay it in full says so, and residents lose satisfaction. ([#70](https://github.com/ewanc26/tallyhold/pull/70))
 - Each floor ends in a thin dark rule along its bottom edge, so a new floor reads as its own slab rather than one tall room. ([#69](https://github.com/ewanc26/tallyhold/pull/69))
 - The build-kind picker shows the selected kind's price beside its button, floor or shop, and a pharmacy has a pixel cross. Choosing a kind now shows what it costs before it is built. ([#67](https://github.com/ewanc26/tallyhold/pull/67))
 - Pause and Settings wear pixel icons: two bars for Pause and a gear for Settings, in the top bar and the sidebar. ([#66](https://github.com/ewanc26/tallyhold/pull/66))
