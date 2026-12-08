@@ -83,6 +83,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Fixed
 
+- The elevator car no longer drops to the lobby when a day ends while it is still on its way up. It carries on from where it is and travels down to the lobby, and a floor built mid-trip no longer resets it.
 - Shorts and sandals follow each citizen's skin tone; before, they showed one fixed skin colour. ([#23](https://github.com/ewanc26/tallyhold/pull/23))
 - Citizen layers draw in a data-driven order, so hats sit over hair. ([#10](https://github.com/ewanc26/tallyhold/pull/10))
 
