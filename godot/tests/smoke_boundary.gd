@@ -82,6 +82,7 @@ func _initialize() -> void:
 	_check_lobby_and_park(main)
 	_check_elevator_visits()
 	_check_elevator_no_jump()
+	_check_tall_shaft_travel()
 	_check_elevator_speed()
 	_check_save_and_load(main)
 	_check_sound_effects()
@@ -1052,6 +1053,27 @@ func _check_elevator_no_jump() -> void:
 		_check(absf(shaft.car_y() - lobby_y) < 0.5 and shaft.car_frame() == 2,
 			"the shaft car ends at the lobby with its doors open after %s" % scenario)
 		shaft.free()
+
+
+## A tall shaft's longest trip, from the top floor to the lobby, moves the car at a steady pace. The travel time must grow
+## with the distance, so no tick moves the car more than a fraction of a tall shaft.
+func _check_tall_shaft_travel() -> void:
+	var shaft := TowerShaft.new()
+	shaft.size = Vector2(60, 167 * 144)
+	var lobby_y := shaft.size.y - 144.0
+	shaft.run_day(1, [0.0])
+	var largest := 0.0
+	var previous := shaft.car_y()
+	var guard := 0
+	while shaft.is_busy() and guard < 100000:
+		shaft.tick(0.01)
+		largest = maxf(largest, absf(shaft.car_y() - previous))
+		previous = shaft.car_y()
+		guard += 1
+	_check(largest < 50.0, "a 167-floor trip never moves the car more than 50 px a tick (largest %.1f px)" % largest)
+	_check(absf(shaft.car_y() - lobby_y) < 0.5 and shaft.car_frame() == 2,
+		"a 167-floor trip ends at the lobby with its doors open")
+	shaft.free()
 
 
 ## An upgraded elevator reaches the same floor in fewer ticks. The door phase is identical, so the difference is
