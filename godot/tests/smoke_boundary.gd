@@ -89,6 +89,7 @@ func _initialize() -> void:
 	_check_header_readout()
 	_check_status_tone()
 	_check_resident_mood()
+	_check_floor_edges()
 	_check_settings_panel(main)
 	_check_remap_panel(main)
 	_check_window_settings(main)
@@ -1216,6 +1217,19 @@ func _check_commute() -> void:
 
 ## A resident's satisfaction shows in the figure: content residents are full colour at the normal pace, and
 ## discontent ones are dimmed and idle slowly.
+## Every floor has a bottom rule along its room, so each floor reads as its own slab.
+func _check_floor_edges() -> void:
+	var floor_room := FloorRoom.new({"id": 1, "kind": "home", "capacity": 2, "occupants": 0}, [])
+	root.add_child(floor_room)
+	var edge := floor_room.find_child("floor_edge", true, false) as ColorRect
+	_check(edge != null, "each floor has a bottom edge rule")
+	if edge != null:
+		_check(edge.size.y == FloorRoom.EDGE_HEIGHT * FloorRoom.ROOM_SCALE and edge.position.y > 0,
+			"the edge rule sits along the bottom of the room")
+	root.remove_child(floor_room)
+	floor_room.free()
+
+
 func _check_resident_mood() -> void:
 	var home := FloorRoom.new({"id": 1, "kind": "home", "capacity": 2, "occupants": 2}, [
 		{"id": 4, "home_floor_id": 1, "satisfaction": 0, "job_floor_id": -1},
