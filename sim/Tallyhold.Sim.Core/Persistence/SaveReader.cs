@@ -72,7 +72,7 @@ public static class SaveReader
         var state = new TowerState(
             DeterministicRng.FromState(ParseRng(root)),
             new Wallet(Long(root, "coins", 0, long.MaxValue)),
-            new Elevator(Int(root, "elevatorSpeed", 1, balance.MaxElevatorSpeed), balance.MaxElevatorSpeed),
+            ReadElevator(root, version, balance),
             hive)
         {
             Day = Int(root, "day", 0, int.MaxValue),
@@ -95,13 +95,26 @@ public static class SaveReader
             string actual = legacy
                 ? TowerHash.OfLegacy(state)
                 : choiceless ? TowerHash.OfV3(state)
-                : version == 4 ? TowerHash.OfV4(state) : TowerHash.Of(state);
+                : version == 4 ? TowerHash.OfV4(state)
+                : version == 5 ? TowerHash.OfV5(state) : TowerHash.Of(state);
             if (stored != actual)
                 throw new SaveInvalidException(SaveFormat.Reasons.HashMismatch,
                     $"stored hash {stored} does not match the state {actual}");
         }
 
         return new LoadResult(true, SaveFormat.Reasons.Ok, string.Empty, string.Empty, new CoreSim(state, balance, rules));
+    }
+
+    /// <summary>Versions 1 to 5 predate the capacity and cars, so they load with the balance's starting values.</summary>
+    private static Elevator ReadElevator(JsonElement root, int version, Balance balance)
+    {
+        bool current = version >= 6;
+        return new Elevator(
+            Int(root, "elevatorSpeed", 1, balance.MaxElevatorSpeed), balance.MaxElevatorSpeed,
+            current ? Int(root, "elevatorCapacity", 1, balance.MaxElevatorCapacity) : balance.StartingElevatorCapacity,
+            balance.MaxElevatorCapacity,
+            current ? Int(root, "elevatorCars", 1, balance.MaxElevatorCars) : balance.StartingElevatorCars,
+            balance.MaxElevatorCars);
     }
 
     private static Dictionary<int, Floor> ReadFloors(JsonElement root, TowerState state, Balance balance)

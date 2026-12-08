@@ -13,7 +13,7 @@ public static class RuleParser
 
     public static readonly IReadOnlySet<string> Values = new HashSet<string>(StringComparer.Ordinal)
     {
-        "residents.count", "floors.count", "elevator.speed", "coins",
+        "residents.count", "floors.count", "elevator.speed", "elevator.daily_capacity", "coins",
         "shops.count", "shops.out_of_stock", "jobs.filled",
     };
 

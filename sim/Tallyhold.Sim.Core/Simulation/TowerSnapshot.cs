@@ -18,7 +18,9 @@ public sealed record CostView(
     IReadOnlyDictionary<string, long> Floors,
     IReadOnlyDictionary<string, long> Shops,
     long ElevatorUpgrade,
-    long Restock);
+    long Restock,
+    long ElevatorCapacity,
+    long ElevatorCar);
 
 /// <summary>A rent level as the player sees it: the rent a resident pays at it, and the satisfaction change each day.</summary>
 public sealed record RentLevelView(long Rent, int Satisfaction);
@@ -41,6 +43,9 @@ public sealed record TowerSnapshot(
     int OpenJobs,
     int Unemployed,
     int FreeRooms,
+    int ElevatorCapacity,
+    int ElevatorCars,
+    int DailyCapacity,
     string StateHash)
 {
     public static TowerSnapshot Of(TowerState s, Balance b) => new(
@@ -56,12 +61,17 @@ public sealed record TowerSnapshot(
             b.Floors.ToDictionary(kv => kv.Key, kv => kv.Value.Cost, StringComparer.Ordinal),
             b.Shops.ToDictionary(kv => kv.Key, kv => kv.Value.Cost, StringComparer.Ordinal),
             b.ElevatorUpgradeCost,
-            b.RestockCost),
+            b.RestockCost,
+            b.ElevatorCapacityUpgradeCost,
+            b.ElevatorCarCost),
         Upkeep.PerDay(s, b),
         s.RentLevel,
         b.RentLevels.Select((level, i) => new RentLevelView(b.RentFor(i), level.Satisfaction)).ToList(),
         s.Floors.Where(f => f.IsOffice).Sum(f => Math.Max(0, f.Jobs - OfficeDay.Filled(s, f))),
         s.Residents.Count(r => r.JobFloorId is null),
         Math.Max(0, s.TotalCapacity - s.Residents.Count),
+        s.Elevator.Capacity,
+        s.Elevator.Cars,
+        s.Elevator.DailyCapacity,
         TowerHash.Of(s));
 }

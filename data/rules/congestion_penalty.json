@@ -2,7 +2,7 @@
   "id": "congestion_penalty",
   "trigger": "day_started",
   "when": [
-    { "left": "residents.count", "op": "gt", "right": "elevator.speed" }
+    { "left": "residents.count", "op": "gt", "right": "elevator.daily_capacity" }
   ],
   "then": [
     { "target": "residents.satisfaction", "add": -10 }

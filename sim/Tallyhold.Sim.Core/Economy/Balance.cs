@@ -16,6 +16,16 @@ public sealed record Balance
     public required int StartingElevatorSpeed { get; init; }
     public required int MaxElevatorSpeed { get; init; }
     public required long ElevatorUpgradeCost { get; init; }
+
+    /// <summary>Passengers a car carries on each trip at the start, the most it can carry, and the price of one more.</summary>
+    public required int StartingElevatorCapacity { get; init; }
+    public required int MaxElevatorCapacity { get; init; }
+    public required long ElevatorCapacityUpgradeCost { get; init; }
+
+    /// <summary>Cars at the start, the most the shaft can run, and the price of one more.</summary>
+    public required int StartingElevatorCars { get; init; }
+    public required int MaxElevatorCars { get; init; }
+    public required long ElevatorCarCost { get; init; }
     public required long RestockCost { get; init; }
     public required int StartingSatisfaction { get; init; }
     public required int ArrivalChancePercent { get; init; }
@@ -98,6 +108,15 @@ public sealed record Balance
             if (basePerResident * level.Percent % 100 != 0)
                 throw new InvalidDataException($"rent level {level.Percent}% of {basePerResident} is not a whole number of coins");
         }
+        foreach (var (name, start, max) in new[]
+        {
+            ("elevatorCapacity", JsonFields.Int(r, "startingElevatorCapacity"), JsonFields.Int(r, "maxElevatorCapacity")),
+            ("elevatorCars", JsonFields.Int(r, "startingElevatorCars"), JsonFields.Int(r, "maxElevatorCars")),
+        })
+        {
+            if (start < 1 || max < start)
+                throw new InvalidDataException($"{name}: the starting value must be at least 1 and no more than the maximum");
+        }
         int startingRentLevel = JsonFields.Int(r, "startingRentLevel");
         if (startingRentLevel < 0 || startingRentLevel >= rentLevels.Count)
             throw new InvalidDataException("startingRentLevel must index rentLevels");
@@ -108,6 +127,12 @@ public sealed record Balance
             StartingElevatorSpeed = JsonFields.Int(r, "startingElevatorSpeed"),
             MaxElevatorSpeed = JsonFields.Int(r, "maxElevatorSpeed"),
             ElevatorUpgradeCost = JsonFields.Long(r, "elevatorUpgradeCost"),
+            StartingElevatorCapacity = JsonFields.Int(r, "startingElevatorCapacity"),
+            MaxElevatorCapacity = JsonFields.Int(r, "maxElevatorCapacity"),
+            ElevatorCapacityUpgradeCost = JsonFields.Long(r, "elevatorCapacityUpgradeCost"),
+            StartingElevatorCars = JsonFields.Int(r, "startingElevatorCars"),
+            MaxElevatorCars = JsonFields.Int(r, "maxElevatorCars"),
+            ElevatorCarCost = JsonFields.Long(r, "elevatorCarCost"),
             RestockCost = JsonFields.Long(r, "restockCost"),
             StartingSatisfaction = JsonFields.Int(r, "startingSatisfaction"),
             ArrivalChancePercent = JsonFields.Int(r, "arrivalChancePercent"),

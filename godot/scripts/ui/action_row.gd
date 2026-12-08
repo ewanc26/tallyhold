@@ -11,6 +11,8 @@ const COST_KEYS := {
 	"place_cafe_button": ["shops", "cafe"],
 	"upgrade_elevator_button": ["elevator_upgrade"],
 	"restock_shop_button": ["restock"],
+	"elevator_capacity_button": ["elevator_capacity"],
+	"elevator_car_button": ["elevator_car"],
 	"build_selected_button": ["build", "home"],
 }
 

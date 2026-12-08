@@ -19,7 +19,7 @@ const ACTION_LABELS := {
 	"ui_down": "Move down",
 	"end_day": "End day",
 	"place_home": "Build home",
-	"upgrade_elevator": "Upgrade elevator",
+	"upgrade_elevator": "Upgrade elevator speed",
 	"open_settings": "Open settings",
 	"toggle_fullscreen": "Toggle fullscreen",
 	"toggle_debug": "Toggle debug",

@@ -21,15 +21,17 @@ func _init(core: Node, on_result: Callable, on_changed: Callable) -> void:
 	_on_changed = on_changed
 
 
-## The four buttons in sidebar order: the kind cycle back, the build, the kind cycle forward, and the rent.
-## `make_button` is the view's button factory, so these join its focus and sound handling.
+## The six buttons in sidebar order: the kind cycle back, the build, the kind cycle forward, the rent, and the two
+## elevator purchases. `make_button` is the view's button factory, so these join its focus and sound handling.
 func make_buttons(make_button: Callable) -> Array[Button]:
 	var prev_kind: Button = make_button.call("", "prev_build_kind_button", _move_build_kind.bind(-1))
 	var build: Button = make_button.call("", "build_selected_button", _on_build_selected_pressed)
 	var next_kind: Button = make_button.call("", "next_build_kind_button", _move_build_kind.bind(1))
 	_rent_button = make_button.call("", "rent_button", _on_rent_pressed)
+	var capacity: Button = make_button.call("Upgrade elevator capacity", "elevator_capacity_button", _on_capacity_pressed)
+	var car: Button = make_button.call("Add elevator car", "elevator_car_button", _on_car_pressed)
 	_kind_buttons = [prev_kind, build, next_kind]
-	return [prev_kind, build, next_kind, _rent_button]
+	return [prev_kind, build, next_kind, _rent_button, capacity, car]
 
 
 ## Writes the kind labels, and the rent label when the snapshot has rent levels. Call after the buttons are in the
@@ -66,3 +68,11 @@ func _on_rent_pressed() -> void:
 		return
 	var next := posmod(_rent_level + 1, _rent_levels.size())
 	_on_result.call("Rent %d each" % int(_rent_levels[next]["rent"]), _core.SetRentLevel(next))
+
+
+func _on_capacity_pressed() -> void:
+	_on_result.call("Elevator capacity", _core.UpgradeElevatorCapacity())
+
+
+func _on_car_pressed() -> void:
+	_on_result.call("Elevator car", _core.AddElevatorCar())
