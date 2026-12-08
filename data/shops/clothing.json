@@ -11,5 +11,6 @@
   "pricePerUnit": 5,
   "restockAmount": 40,
   "nearbyFloorRange": 2,
-  "outOfStockSatisfactionLoss": 6
+  "outOfStockSatisfactionLoss": 6,
+  "upkeep": 2
 }

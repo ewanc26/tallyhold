@@ -14,7 +14,14 @@ public static class Upkeep
         long total = s.Elevator.Speed * s.Elevator.Cars * b.ElevatorRunningCostPerSpeed;
         foreach (var floor in s.Floors)
         {
-            total += floor.IsShop ? b.ShopUpkeep : (b.Floors.TryGetValue(floor.Kind, out var spec) ? spec.Upkeep : 0);
+            if (floor.IsShop)
+            {
+                total += b.Shops.TryGetValue(floor.Kind, out var shop) ? shop.Upkeep : 0;
+            }
+            else
+            {
+                total += b.Floors.TryGetValue(floor.Kind, out var spec) ? spec.Upkeep : 0;
+            }
         }
         return total;
     }
