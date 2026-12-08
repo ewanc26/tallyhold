@@ -33,4 +33,5 @@
 - `reason_text.gd`: `ReasonText`, the status line's sentence for a command result. Maps the sim's reason codes to plain sentences; a code it does not know still reads as a rejection.
 - `action_row.gd` (`ActionRow`) and `cost_chip.gd` (`CostChip`): each priced sidebar action sits in a row with a pixel coin and its price, read from the snapshot's `costs`. Gold when the coins cover it, dimmed when they do not.
 - Each sidebar action with an icon wears its 12 pixel icon at 2x (`ActionRow.ICONS`), on the left of its text.
+- `status_line.gd` (`StatusLine`): the line under the tower. `show_message(text, tone)` adds a check for "done", a warning for "refused", and no icon otherwise.
 - `tower_header.gd` (`TowerHeader`): the top bar. The tower's name, then coins, day and elevator speed, each with a pixel icon. `ui_icon.gd` (`UiIcon`) loads an exported icon at a whole-number scale; the sidebar and the header both use it.

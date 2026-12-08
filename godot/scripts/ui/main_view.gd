@@ -11,7 +11,7 @@ var save_path := "user://save.json"
 @onready var _core: Node = $SimCore
 
 var _header: TowerHeader
-var _message: Label
+var _message: StatusLine
 var _shaft: TowerShaft
 var _tower_scroll: ScrollContainer
 var _floors: VBoxContainer
@@ -194,9 +194,7 @@ func _build_ui() -> void:
 		rows.append([b])
 	FocusGrid.link_rows(rows)
 
-	_message = Label.new()
-	_message.name = "message_label"
-	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_message = StatusLine.new()
 	column.add_child(_message)
 
 	_menus = MenuController.new(_core, _sfx, _open_settings, _open_remap, save_path, _ui_options)
@@ -290,7 +288,7 @@ func _refresh_hints() -> void:
 func _on_day_resolved(payload: Dictionary) -> void:
 	var report: Dictionary = payload["report"]
 	# The last command's feedback belongs to the day it was issued; replace it with the day's summary.
-	_message.text = DaySummary.format(report, int(payload["snapshot"]["day"]))
+	_message.show_message(DaySummary.format(report, int(payload["snapshot"]["day"])))
 	_sfx.play(&"day_end")
 	if int(report["income"]) > 0:
 		_sfx.play(&"coin")
@@ -364,7 +362,7 @@ func _on_restock_pressed() -> void:
 	var snapshot: Dictionary = _core.Snapshot()
 	var target := FloorActions.pick(snapshot, "shop", true)
 	if target.is_empty():
-		_message.text = "Restock shop: no shop to restock"
+		_message.show_message("Restock shop: no shop to restock", "refused")
 		return
 	_show_result("Restock shop (floor %d)" % int(target["id"]), _core.RestockShop(int(target["id"])))
 
@@ -388,7 +386,7 @@ func _on_build_selected_pressed() -> void:
 
 
 func _show_result(label: String, result: Dictionary, on_accept: StringName = &"") -> void:
-	_message.text = ReasonText.message(label, result)
+	_message.show_message(ReasonText.message(label, result), "done" if result["accepted"] else "refused")
 	if not result["accepted"]:
 		_sfx.play(&"ui_error")
 	else:
