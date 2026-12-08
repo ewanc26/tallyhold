@@ -37,6 +37,18 @@ public sealed record Balance
     /// <summary>Satisfaction each resident loses on a day when upkeep could not be paid in full.</summary>
     public required int UnpaidSatisfactionLoss { get; init; }
 
+    /// <summary>
+    /// The rent levels the player can choose (brief 6.2, 6.4). Each sets rent as a percentage of rentPerResident and
+    /// moves every resident's satisfaction by a fixed amount each day.
+    /// </summary>
+    public required IReadOnlyList<RentLevel> RentLevels { get; init; }
+
+    /// <summary>The level a new tower starts at, an index into RentLevels.</summary>
+    public required int StartingRentLevel { get; init; }
+
+    /// <summary>Rent a resident pays a day at a rent level. Exact, because FromJson rejects levels that do not divide evenly.</summary>
+    public long RentFor(int level) => RentPerResident * RentLevels[level].Percent / 100;
+
     /// <summary>Shop types from data/shops. Filled by ContentLoader, which reads one file per type.</summary>
     public IReadOnlyDictionary<string, ShopSpec> Shops { get; init; } = new Dictionary<string, ShopSpec>(StringComparer.Ordinal);
 
@@ -48,6 +60,9 @@ public sealed record Balance
         Hive ?? throw new InvalidOperationException("the balance has no hive spec; load it with ContentLoader");
 
     public sealed record FloorSpec(long Cost, int Capacity, int Jobs, long Upkeep);
+
+    /// <summary>A rent level: rent as a whole percentage of the base rent, and the satisfaction change each day.</summary>
+    public sealed record RentLevel(int Percent, int Satisfaction);
 
     public static Balance FromJson(string json)
     {
@@ -67,6 +82,25 @@ public sealed record Balance
                 JsonFields.Int(prop.Value, "jobs"),
                 JsonFields.Long(prop.Value, "upkeep"));
         }
+
+        var rentLevels = new List<RentLevel>();
+        foreach (var e in JsonFields.Array(r, "rentLevels").EnumerateArray())
+        {
+            rentLevels.Add(new RentLevel(JsonFields.Int(e, "percent"), JsonFields.Int(e, "satisfaction")));
+        }
+        if (rentLevels.Count == 0)
+            throw new InvalidDataException("rentLevels must list at least one level");
+        long basePerResident = JsonFields.Long(r, "rentPerResident");
+        foreach (var level in rentLevels)
+        {
+            if (level.Percent <= 0)
+                throw new InvalidDataException("every rent level percent must be positive");
+            if (basePerResident * level.Percent % 100 != 0)
+                throw new InvalidDataException($"rent level {level.Percent}% of {basePerResident} is not a whole number of coins");
+        }
+        int startingRentLevel = JsonFields.Int(r, "startingRentLevel");
+        if (startingRentLevel < 0 || startingRentLevel >= rentLevels.Count)
+            throw new InvalidDataException("startingRentLevel must index rentLevels");
 
         return new Balance
         {
@@ -88,6 +122,8 @@ public sealed record Balance
             ElevatorRunningCostPerSpeed = JsonFields.Long(r, "elevatorRunningCostPerSpeed"),
             ShopUpkeep = JsonFields.Long(r, "shopUpkeep"),
             UnpaidSatisfactionLoss = JsonFields.Int(r, "unpaidSatisfactionLoss"),
+            RentLevels = rentLevels,
+            StartingRentLevel = startingRentLevel,
         };
     }
 }

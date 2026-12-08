@@ -15,6 +15,13 @@ public static class JsonFields
         return v;
     }
 
+    public static JsonElement Array(JsonElement e, string name)
+    {
+        if (!e.TryGetProperty(name, out var v) || v.ValueKind != JsonValueKind.Array)
+            throw new InvalidDataException($"field '{name}' must be an array");
+        return v;
+    }
+
     public static int Int(JsonElement e, string name)
     {
         if (!e.TryGetProperty(name, out var v) || !v.TryGetInt32(out int i))

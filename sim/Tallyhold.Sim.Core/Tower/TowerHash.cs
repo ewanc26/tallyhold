@@ -12,7 +12,10 @@ namespace Tallyhold.Sim.Core.Tower;
 public static class TowerHash
 {
     /// <summary>The hash of a current state, which includes all three hive output heads.</summary>
-    public static string Of(TowerState s) => Hash(Canonical(s));
+    public static string Of(TowerState s) => Hash(CanonicalV5(s));
+
+    /// <summary>The hash version 4 saves carry: the state before the rent level. Only the save reader uses it.</summary>
+    public static string OfV4(TowerState s) => Hash(Canonical(s));
 
     /// <summary>
     /// The hash that version 1 saves carry. It was written before the hive existed, so it has no hive part.
@@ -27,6 +30,8 @@ public static class TowerHash
     public static string OfV3(TowerState s) => Hash(CanonicalV3(s));
 
     public static string Canonical(TowerState s) => LegacyCanonical(s) + ";hive=" + HivePart(s);
+
+    public static string CanonicalV5(TowerState s) => Canonical(s) + ";rent=" + s.RentLevel;
 
     public static string CanonicalV3(TowerState s) => LegacyCanonical(s) + ";hive=" + HivePartV3(s);
 

@@ -58,6 +58,19 @@ public sealed class Simulation
         return CommandResult.Ok();
     }
 
+    /// <summary>Sets the rent level. Levels are indices into the balance's RentLevels; a level off the list is rejected.</summary>
+    public CommandResult SetRentLevel(int level)
+    {
+        if (level < 0 || level >= _balance.RentLevels.Count)
+            return CommandResult.Reject(ReasonCodes.InvalidRentLevel);
+        if (level != State.RentLevel)
+        {
+            State.RentLevel = level;
+            State.Raise("rent_changed");
+        }
+        return CommandResult.Ok();
+    }
+
     public CommandResult UpgradeElevator()
     {
         if (!State.Elevator.CanUpgrade)

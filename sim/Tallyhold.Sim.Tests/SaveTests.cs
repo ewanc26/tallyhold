@@ -113,7 +113,7 @@ public class SaveTests
     {
         string json = SaveFormat.Write(PlayedGame(out _, out _));
 
-        Assert.Contains("\"schemaVersion\": 4", json);
+        Assert.Contains("\"schemaVersion\": 5", json);
         Assert.Contains("\"edited\": false", json);
         Assert.Matches("\"rng\": \"[0-9]+\"", json);
         Assert.DoesNotMatch("\\d\\.\\d", json);
@@ -124,7 +124,7 @@ public class SaveTests
     [InlineData("satisfaction", "150", "'satisfaction'")]
     [InlineData("elevatorSpeed", "99", "'elevatorSpeed'")]
     [InlineData("coins", "1.5", "'coins'")]
-    [InlineData("schemaVersion", "5", "")]
+    [InlineData("schemaVersion", "6", "")]
     [InlineData("rng", "\"0\"", "'rng'")]
     public void A_bad_field_is_rejected_with_its_name(string key, string value, string named)
     {
