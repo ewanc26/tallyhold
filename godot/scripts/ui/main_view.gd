@@ -33,10 +33,8 @@ var _bindings: InputBindings
 var _window_state: WindowState
 var _hint_buttons := {}
 var _buttons: Array[Button] = []
-var _picker: BuildPicker
+var _levers: SidebarLevers
 var _debug: DebugOverlay
-var _build_selected_button: Button
-var _kind_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -53,7 +51,6 @@ func _ready() -> void:
 	_ui_options.load_settings(settings_path)
 	UiText.bind(self, _ui_options)
 	_sfx.changed.connect(_sfx.save_settings)
-	_picker = BuildPicker.new()
 	_build_ui()
 	_core.DayResolved.connect(_on_day_resolved)
 	_core.NewGame(SEED)
@@ -176,15 +173,14 @@ func _build_ui() -> void:
 		func(): _show_result("Build cafe", _core.PlaceFloor("cafe"), &"build"))
 	var upgrade := _make_button("Upgrade elevator  [%s]" % _bindings.hint(&"upgrade_elevator"),
 		"upgrade_elevator_button", func(): _show_result("Upgrade elevator", _core.UpgradeElevator()))
-	var prev_kind := _make_button("", "prev_build_kind_button", _move_build_kind.bind(-1))
-	_build_selected_button = _make_button("", "build_selected_button", _on_build_selected_pressed)
-	var next_kind := _make_button("", "next_build_kind_button", _move_build_kind.bind(1))
-	_kind_buttons = [prev_kind, _build_selected_button, next_kind]
+	_levers = SidebarLevers.new(_core, _show_result, _refresh)
+	var levers := _levers.make_buttons(_make_button)
 	var restock := _make_button("Restock shop", "restock_shop_button", _on_restock_pressed)
 	var staff := _make_button("Staff office", "staff_office_button", _on_staff_pressed)
 
-	var controls: Array[Button] = [pause, end_day, build, park, office, cafe, upgrade, prev_kind,
-		_build_selected_button, next_kind, restock, staff]
+	var controls: Array[Button] = [pause, end_day, build, park, office, cafe, upgrade]
+	controls.append_array(levers)
+	controls.append_array([restock, staff])
 	_hint_buttons = {
 		&"pause": pause,
 		&"end_day": end_day,
@@ -198,7 +194,7 @@ func _build_ui() -> void:
 		rows.append([b])
 	FocusGrid.link_rows(rows)
 	# After wrapping, so the build button's row exists to carry the selected kind's price.
-	_picker.apply(_kind_buttons)
+	_levers.label_kinds()
 
 	_message = StatusLine.new()
 	column.add_child(_message)
@@ -325,6 +321,7 @@ func _refresh(snapshot: Dictionary) -> void:
 	_header.show_snapshot(snapshot)
 	_shaft.set_speed(int(snapshot["elevator_speed"]))
 	ActionRow.show_costs(snapshot)
+	_levers.show(snapshot)
 	_residents = snapshot.get("residents", [])
 	var previous: Control = get_viewport().gui_get_focus_owner()
 	var previous_scroll := _tower_scroll.scroll_vertical
@@ -376,17 +373,6 @@ func _on_restock_pressed() -> void:
 ## Lets the hive choose an office with an open post and the resident to fill it. The command checks the rest.
 func _on_staff_pressed() -> void:
 	_show_result("Staff office", _core.StaffOffice())
-
-
-func _move_build_kind(step: int) -> void:
-	_picker.move(step)
-	_picker.apply(_kind_buttons)
-	_refresh(_core.Snapshot())
-
-
-func _on_build_selected_pressed() -> void:
-	var kind := _picker.selected()
-	_show_result("Build %s" % kind, _core.PlaceFloor(kind), &"build")
 
 
 func _show_result(label: String, result: Dictionary, on_accept: StringName = &"") -> void:

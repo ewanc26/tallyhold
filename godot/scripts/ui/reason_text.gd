@@ -12,6 +12,7 @@ const SENTENCES := {
 	"not_an_office": "That floor isn't an office.",
 	"no_open_jobs": "No office has an open job.",
 	"no_unemployed_residents": "Nobody is out of work.",
+	"invalid_rent_level": "That rent isn't on the list.",
 }
 
 
