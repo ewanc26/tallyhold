@@ -71,6 +71,32 @@ public sealed class Simulation
         return CommandResult.Ok();
     }
 
+    /// <summary>Lets each car carry one more resident on every trip.</summary>
+    public CommandResult UpgradeElevatorCapacity()
+    {
+        if (!State.Elevator.CanUpgradeCapacity)
+            return CommandResult.Reject(ReasonCodes.ElevatorAtMaxCapacity);
+        if (!State.Wallet.TrySpend(_balance.ElevatorCapacityUpgradeCost))
+            return CommandResult.Reject(ReasonCodes.InsufficientCoins);
+
+        State.Elevator.UpgradeCapacity();
+        State.Raise("elevator_capacity_upgraded");
+        return CommandResult.Ok();
+    }
+
+    /// <summary>Adds a car to the shaft. Each car makes its own trips and costs upkeep at the speed tier.</summary>
+    public CommandResult AddElevatorCar()
+    {
+        if (!State.Elevator.CanAddCar)
+            return CommandResult.Reject(ReasonCodes.ElevatorAtMaxCars);
+        if (!State.Wallet.TrySpend(_balance.ElevatorCarCost))
+            return CommandResult.Reject(ReasonCodes.InsufficientCoins);
+
+        State.Elevator.AddCar();
+        State.Raise("elevator_car_added");
+        return CommandResult.Ok();
+    }
+
     public CommandResult UpgradeElevator()
     {
         if (!State.Elevator.CanUpgrade)

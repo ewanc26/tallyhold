@@ -63,6 +63,7 @@ public sealed class RuleEngine
         "residents.count" => s.Residents.Count,
         "floors.count" => s.Floors.Count,
         "elevator.speed" => s.Elevator.Speed,
+        "elevator.daily_capacity" => s.Elevator.DailyCapacity,
         "coins" => s.Wallet.Coins,
         "shops.count" => s.Floors.Count(f => f.IsShop),
         "shops.out_of_stock" => s.Floors.Count(f => f.IsShop && f.Shop!.Stock.Value == 0),

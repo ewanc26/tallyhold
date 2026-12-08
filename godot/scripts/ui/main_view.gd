@@ -101,7 +101,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("place_home"):
 		_show_result("Place home", _core.PlaceFloor("home"), &"build")
 	elif event.is_action_pressed("upgrade_elevator"):
-		_show_result("Upgrade elevator", _core.UpgradeElevator())
+		_show_result("Upgrade elevator speed", _core.UpgradeElevator())
 
 
 func _build_ui() -> void:
@@ -163,10 +163,15 @@ func _build_ui() -> void:
 	_floors.add_theme_constant_override("separation", 0)
 	tower.add_child(_floors)
 
+	# The sidebar scrolls, so every action stays reachable on a short window. 312 is 300 plus the scrollbar.
+	var sidebar_scroll := ScrollContainer.new()
+	sidebar_scroll.custom_minimum_size = Vector2(312, 0)
+	sidebar_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sidebar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(sidebar_scroll)
 	var sidebar := VBoxContainer.new()
-	sidebar.custom_minimum_size = Vector2(300, 0)
 	sidebar.add_theme_constant_override("separation", 4)
-	body.add_child(sidebar)
+	sidebar_scroll.add_child(sidebar)
 
 	var pause := _make_button("Pause  [%s]" % _bindings.hint(&"ui_cancel"), "pause_button",
 		func(): _menus.open_pause(_pause_button))
@@ -181,12 +186,13 @@ func _build_ui() -> void:
 		func(): _show_result("Build office", _core.PlaceFloor("office"), &"build"))
 	var cafe := _make_button("Build cafe", "place_cafe_button",
 		func(): _show_result("Build cafe", _core.PlaceFloor("cafe"), &"build"))
-	var upgrade := _make_button("Upgrade elevator  [%s]" % _bindings.hint(&"upgrade_elevator"),
-		"upgrade_elevator_button", func(): _show_result("Upgrade elevator", _core.UpgradeElevator()))
+	var upgrade := _make_button("Upgrade elevator speed  [%s]" % _bindings.hint(&"upgrade_elevator"),
+		"upgrade_elevator_button", func(): _show_result("Upgrade elevator speed", _core.UpgradeElevator()))
 	_levers = SidebarLevers.new(_core, _show_result, _refresh)
 	var levers := _levers.make_buttons(_make_button)
 	var restock := _make_button("Restock shop", "restock_shop_button", _on_restock_pressed)
-	var staff := _make_button("Staff office", "staff_office_button", _on_staff_pressed)
+	# The hive chooses an office with an open post and the resident to fill it; the command checks the rest.
+	var staff := _make_button("Staff office", "staff_office_button", func(): _show_result("Staff office", _core.StaffOffice()))
 
 	var controls: Array[Button] = [pause, end_day, build, park, office, cafe, upgrade]
 	controls.append_array(levers)
@@ -205,7 +211,6 @@ func _build_ui() -> void:
 	FocusGrid.link_rows(rows)
 	# After wrapping, so the build button's row exists to carry the selected kind's price.
 	_levers.label_kinds()
-
 	_message = StatusLine.new()
 	column.add_child(_message)
 
@@ -295,7 +300,7 @@ func _refresh_hints() -> void:
 	_hint_buttons[&"pause"].text = "Pause  [%s]" % _bindings.hint(&"ui_cancel")
 	_hint_buttons[&"end_day"].text = "End day  [%s]" % _bindings.hint(&"end_day")
 	_hint_buttons[&"place_home"].text = "Build home  [%s]" % _bindings.hint(&"place_home")
-	_hint_buttons[&"upgrade_elevator"].text = "Upgrade elevator  [%s]" % _bindings.hint(&"upgrade_elevator")
+	_hint_buttons[&"upgrade_elevator"].text = "Upgrade elevator speed  [%s]" % _bindings.hint(&"upgrade_elevator")
 	_hint_buttons[&"open_settings"].text = "Settings  [%s]" % _bindings.hint(&"open_settings")
 
 
@@ -382,11 +387,6 @@ func _on_restock_pressed() -> void:
 		_message.show_message("Restock shop: no shop to restock", "refused")
 		return
 	_show_result("Restock shop (floor %d)" % int(target["id"]), _core.RestockShop(int(target["id"])))
-
-
-## Lets the hive choose an office with an open post and the resident to fill it. The command checks the rest.
-func _on_staff_pressed() -> void:
-	_show_result("Staff office", _core.StaffOffice())
 
 
 func _show_result(label: String, result: Dictionary, on_accept: StringName = &"") -> void:

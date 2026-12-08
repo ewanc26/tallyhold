@@ -43,6 +43,10 @@ public partial class SimCore : Node
 
     public GDict SetRentLevel(long level) => ToDict(Sim().SetRentLevel((int)level));
 
+    public GDict UpgradeElevatorCapacity() => ToDict(Sim().UpgradeElevatorCapacity());
+
+    public GDict AddElevatorCar() => ToDict(Sim().AddElevatorCar());
+
     public GDict RestockShop(long floorId) => ToDict(Sim().RestockShop((int)floorId));
 
     public GDict StaffOffice() => ToDict(Sim().StaffOffice());
@@ -316,6 +320,9 @@ public partial class SimCore : Node
             ["costs"] = CostsToDict(s.Costs),
             ["upkeep_per_day"] = s.UpkeepPerDay,
             ["rent_level"] = s.RentLevel,
+            ["elevator_capacity"] = s.ElevatorCapacity,
+            ["elevator_cars"] = s.ElevatorCars,
+            ["daily_capacity"] = s.DailyCapacity,
             ["rent_levels"] = RentLevelsToArray(s.RentLevels),
             ["open_jobs"] = s.OpenJobs,
             ["unemployed"] = s.Unemployed,
@@ -342,6 +349,8 @@ public partial class SimCore : Node
             ["floors"] = floors,
             ["shops"] = shops,
             ["elevator_upgrade"] = costs.ElevatorUpgrade,
+            ["elevator_capacity"] = costs.ElevatorCapacity,
+            ["elevator_car"] = costs.ElevatorCar,
             ["restock"] = costs.Restock,
         };
     }

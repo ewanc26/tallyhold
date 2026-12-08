@@ -26,7 +26,7 @@ public static class DayResolver
         var firings = rules.Dispatch(events, s);
 
         // 3: elevator trips for the day come from the speed tier.
-        int trips = s.Elevator.Speed;
+        int trips = s.Elevator.TripsPerDay;
 
         // 4: resident moves. Arrivals use the seeded RNG; departures use the satisfaction threshold. The hive
         // chooses each resident's shop, and records the jobs residents hold for the day's learning.
@@ -56,7 +56,8 @@ public static class DayResolver
         // 6: satisfaction moves with commute time and with the empty shops residents chose.
         foreach (var r in s.Residents)
         {
-            r.Satisfaction.Add(trips >= s.Residents.Count ? b.CommuteGain : -b.CommuteLoss);
+            // The commute is met when the shaft can carry every resident in a day (brief 6.6).
+            r.Satisfaction.Add(s.Elevator.DailyCapacity >= s.Residents.Count ? b.CommuteGain : -b.CommuteLoss);
             r.Satisfaction.Add(b.RentLevels[s.RentLevel].Satisfaction);
         }
         if (shortfall > 0)

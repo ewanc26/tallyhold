@@ -9,6 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- The elevator can carry more. The player can add capacity, one resident more per trip for each upgrade (up to four), and up to two extra cars. Each car makes its own trips and costs upkeep. A full shaft carries 120 residents a day. The commute and the congestion penalty both follow what the shaft can carry, so a tower no longer tops out at ten residents. Saves are format version 6, and older saves load with the starting capacity and one car.
 - A row under the top bar shows how the last day paid for itself: income, upkeep and net, and it names any upkeep that went unpaid. It is empty until a day has ended, and a new game or a loaded save clears it. ([#74](https://github.com/ewanc26/tallyhold/pull/74))
 - A line under the top bar says what the tower needs: open jobs, residents out of work and free rooms. Each count is in words, so it reads without colour. ([#73](https://github.com/ewanc26/tallyhold/pull/73))
 - The sidebar has a rent button that cycles the rent level, and it shows the rent a resident pays and the mood change each day. The top bar shows the tower's upkeep for a day. ([#72](https://github.com/ewanc26/tallyhold/pull/72))
@@ -67,6 +68,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Changed
 
+- The "Upgrade elevator" button is now "Upgrade elevator speed", so it reads apart from the new capacity button.
 - The build-kind picker in the sidebar reads "Build park" rather than "Build selected: park", wears the kind's pixel icon where it has one, and its cycle buttons name the kinds either side ("< pharmacy", "office >"). ([#65](https://github.com/ewanc26/tallyhold/pull/65))
 - The top bar shows the tower's name, then the coins, the day and the elevator's speed, each with a pixel icon, instead of one line of text. ([#63](https://github.com/ewanc26/tallyhold/pull/63))
 - The status line under the tower says "done" when a command goes through, and gives the reason in a sentence when it does not (for example "Not enough coins."), instead of showing internal codes. ([#59](https://github.com/ewanc26/tallyhold/pull/59))

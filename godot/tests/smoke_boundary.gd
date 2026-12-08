@@ -94,6 +94,7 @@ func _initialize() -> void:
 	_check_action_costs()
 	_check_build_picker()
 	_check_rent_lever()
+	_check_elevator_levers()
 	_check_header_readout()
 	_check_demand_readout()
 	_check_budget_readout()
@@ -1300,8 +1301,8 @@ func _check_budget_readout() -> void:
 func _check_demand_readout() -> void:
 	var line := DemandReadout.new()
 	root.add_child(line)
-	line.show_snapshot({"open_jobs": 2, "unemployed": 3, "free_rooms": 1})
-	_check(line.text == "Jobs open: 2      Unemployed: 3      Free rooms: 1", "the demand line names jobs, unemployed and rooms (got '%s')" % line.text)
+	line.show_snapshot({"open_jobs": 2, "unemployed": 3, "free_rooms": 1, "daily_capacity": 10})
+	_check(line.text == "Jobs open: 2      Unemployed: 3      Free rooms: 1      Carries 10 a day", "the demand line names jobs, unemployed, rooms and the shaft's capacity (got '%s')" % line.text)
 	root.remove_child(line)
 	line.free()
 
@@ -1333,6 +1334,21 @@ func _check_rent_command(core: Node) -> void:
 
 
 ## The rent button names the rent it charges and the mood change it brings each day, with a sign on a change.
+## The sidebar's levers include the two elevator purchases, after the rent button.
+func _check_elevator_levers() -> void:
+	var levers := SidebarLevers.new(null, Callable(), Callable())
+	var buttons := levers.make_buttons(func(_text: String, node_name: String, _press: Callable) -> Button:
+		var b := Button.new()
+		b.name = node_name
+		return b
+	)
+	var names := buttons.map(func(b: Button) -> String: return String(b.name))
+	_check(names == ["prev_build_kind_button", "build_selected_button", "next_build_kind_button", "rent_button",
+		"elevator_capacity_button", "elevator_car_button"], "the levers include the elevator capacity and car (got %s)" % str(names))
+	for b in buttons:
+		b.free()
+
+
 func _check_rent_lever() -> void:
 	var levers := SidebarLevers.new(null, Callable(), Callable())
 	var rent := levers.make_buttons(func(_text: String, node_name: String, _press: Callable) -> Button:

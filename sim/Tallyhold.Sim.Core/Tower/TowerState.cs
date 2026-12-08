@@ -12,7 +12,8 @@ public sealed class TowerState
 {
     public TowerState(ulong seed, Balance balance)
         : this(new DeterministicRng(seed), new Wallet(balance.StartingCoins),
-            new Elevator(balance.StartingElevatorSpeed, balance.MaxElevatorSpeed),
+            new Elevator(balance.StartingElevatorSpeed, balance.MaxElevatorSpeed,
+                balance.StartingElevatorCapacity, balance.MaxElevatorCapacity, balance.StartingElevatorCars, balance.MaxElevatorCars),
             HiveNetwork.Initial(balance.RequireHive()))
     {
         RentLevel = balance.StartingRentLevel;

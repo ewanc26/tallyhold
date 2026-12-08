@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Tallyhold.Sim.Core.Persistence;
 using Tallyhold.Sim.Core.Residents;
 using Tallyhold.Sim.Core.Simulation;
@@ -100,8 +101,8 @@ public class RentLevelTests
         var sim = SimWithResident(b.StartingRentLevel);
         string v5 = SaveFormat.Write(sim);
         // Rebuild the same tower as a version 4 file: no rent level, and the hash that version carried.
-        string v4 = v5
-            .Replace("\"schemaVersion\": 5", "\"schemaVersion\": 4")
+        string v4 = WithoutElevatorFields(v5)
+            .Replace("\"schemaVersion\": 6", "\"schemaVersion\": 4")
             .Replace($"  \"rentLevel\": {b.StartingRentLevel},\n", string.Empty)
             .Replace(TowerHash.Of(sim.State), TowerHash.OfV4(sim.State));
 
@@ -110,4 +111,8 @@ public class RentLevelTests
         Assert.True(loaded.Accepted, loaded.Detail);
         Assert.Equal(b.StartingRentLevel, loaded.Game!.State.RentLevel);
     }
+
+    /// <summary>A current save with the version 6 elevator fields removed, so it reads as an older file.</summary>
+    internal static string WithoutElevatorFields(string json) =>
+        Regex.Replace(json, "\n  \"elevator(Capacity|Cars)\": [0-9]+,", string.Empty);
 }

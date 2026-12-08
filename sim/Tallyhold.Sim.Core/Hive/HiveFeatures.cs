@@ -31,7 +31,7 @@ public static class HiveFeatures
         int? jobState = null, Floor? amenityCenter = null)
     {
         int residents = s.Residents.Count;
-        int commute = residents == 0 ? Scale.Max : Scale.Clamp(s.Elevator.Speed * 100 / residents);
+        int commute = residents == 0 ? Scale.Max : Scale.Clamp(s.Elevator.DailyCapacity * 100 / residents);
         int congestion = s.TotalCapacity == 0 ? 0 : Scale.Clamp(residents * 100 / s.TotalCapacity);
 
         int home = s.Floors.FindIndex(f => f.Id == r.HomeFloorId);
