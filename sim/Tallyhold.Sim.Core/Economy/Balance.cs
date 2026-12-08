@@ -61,6 +61,9 @@ public sealed record Balance
     public required int MaxLandmarks { get; init; }
     public required int LandmarkSatisfaction { get; init; }
 
+    /// <summary>Upkeep each built landmark costs every day, so a larger collection drains more income.</summary>
+    public required int LandmarkUpkeep { get; init; }
+
     /// <summary>
     /// Residents per price step. The price rises by one base price for every full step of residents above the first,
     /// so the sink tracks the population that earns the income. Floors do not move it, because a tower can build
@@ -133,8 +136,9 @@ public sealed record Balance
             if (start < 1 || max < start)
                 throw new InvalidDataException($"{name}: the starting value must be at least 1 and no more than the maximum");
         }
-        if (JsonFields.Int(r, "maxLandmarks") < 0 || JsonFields.Int(r, "landmarkSatisfaction") < 0)
-            throw new InvalidDataException("maxLandmarks and landmarkSatisfaction must not be negative");
+        if (JsonFields.Int(r, "maxLandmarks") < 0 || JsonFields.Int(r, "landmarkSatisfaction") < 0
+            || JsonFields.Int(r, "landmarkUpkeep") < 0)
+            throw new InvalidDataException("maxLandmarks, landmarkSatisfaction and landmarkUpkeep must not be negative");
         if (JsonFields.Int(r, "landmarkResidentsPerStep") < 1)
             throw new InvalidDataException("landmarkResidentsPerStep must be at least 1");
         int startingRentLevel = JsonFields.Int(r, "startingRentLevel");
@@ -171,6 +175,7 @@ public sealed record Balance
             LandmarkBaseCost = JsonFields.Long(r, "landmarkBaseCost"),
             MaxLandmarks = JsonFields.Int(r, "maxLandmarks"),
             LandmarkSatisfaction = JsonFields.Int(r, "landmarkSatisfaction"),
+            LandmarkUpkeep = JsonFields.Int(r, "landmarkUpkeep"),
             LandmarkResidentsPerStep = JsonFields.Int(r, "landmarkResidentsPerStep"),
         };
     }
