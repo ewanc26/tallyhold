@@ -62,4 +62,26 @@ public class SatisfactionThresholdTests
         // Two residents are under the threshold, and the third at the threshold pays.
         Assert.Equal(2, report.ResidentsWithoutRent);
     }
+
+    [Fact]
+    public void A_full_tower_at_the_default_rent_keeps_every_resident_above_the_leave_threshold()
+    {
+        // A tower at the shaft's full 120 residents, with the elevator at its maximum, for a month of days.
+        var (b, _) = TestData.Load();
+        var sim = Sim(satisfaction: 50, residents: 0, rentLevel: 1);
+        for (int i = 0; i < 120; i++) sim.State.Residents.Add(new Resident(sim.State.NextResidentId++, 1, 50));
+        for (int i = 0; i < 20; i++)
+        {
+            sim.UpgradeElevator();
+            sim.UpgradeElevatorCapacity();
+            sim.AddElevatorCar();
+        }
+        Assert.Equal(120, sim.State.Elevator.DailyCapacity);
+
+        for (int day = 0; day < 30; day++) sim.EndDay();
+
+        Assert.Equal(120, sim.State.Residents.Count);
+        Assert.All(sim.State.Residents, r => Assert.True(r.Satisfaction.Value >= b.LeaveSatisfactionThreshold,
+            $"resident {r.Id} fell to {r.Satisfaction.Value}"));
+    }
 }
