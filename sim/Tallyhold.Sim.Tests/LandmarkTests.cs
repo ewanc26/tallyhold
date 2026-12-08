@@ -34,15 +34,26 @@ public class LandmarkTests
     }
 
     [Fact]
-    public void The_price_rises_with_the_floors_the_tower_has()
+    public void The_price_rises_with_the_residents_the_tower_holds()
     {
         var (b, _) = TestData.Load();
         var sim = Sim();
-        // Ten floors is one step, so the base price still holds; twenty floors is two steps.
-        for (int i = 0; i < 10; i++) sim.State.Floors.Add(new Tallyhold.Sim.Core.Floors.Floor(sim.State.NextFloorId++, "park", 0, 0));
+        // Ten residents is one step, so the base price still holds; twenty residents is two steps.
+        for (int i = 0; i < b.LandmarkResidentsPerStep; i++) sim.State.Residents.Add(new Resident(sim.State.NextResidentId++, 1, 50));
         Assert.Equal(b.LandmarkBaseCost, sim.Snapshot().Costs.Landmark);
-        for (int i = 0; i < 10; i++) sim.State.Floors.Add(new Tallyhold.Sim.Core.Floors.Floor(sim.State.NextFloorId++, "park", 0, 0));
+        for (int i = 0; i < b.LandmarkResidentsPerStep; i++) sim.State.Residents.Add(new Resident(sim.State.NextResidentId++, 1, 50));
         Assert.Equal(2 * b.LandmarkBaseCost, sim.Snapshot().Costs.Landmark);
+    }
+
+    [Fact]
+    public void Floors_alone_do_not_raise_the_landmark_price()
+    {
+        // Income comes from residents, so building floors without them must not make the sink dearer.
+        var (b, _) = TestData.Load();
+        var sim = Sim();
+        for (int i = 0; i < 40; i++) sim.State.Floors.Add(new Tallyhold.Sim.Core.Floors.Floor(sim.State.NextFloorId++, "park", 0, 0));
+
+        Assert.Equal(b.LandmarkBaseCost, sim.Snapshot().Costs.Landmark);
     }
 
     [Fact]

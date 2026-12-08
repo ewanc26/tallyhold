@@ -71,6 +71,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Changed
 
+- Landmark prices follow the tower's residents, not its floor count, so building floors no longer prices the late-game sink out of reach. The tower can hold up to twelve landmarks, up from six, so the sink lasts longer.
 - Each shop type sets its own upkeep in its file under `data/shops/`. Every shop still costs 2 a day, so nothing changes until the types are tuned apart. ([#81](https://github.com/ewanc26/tallyhold/pull/81))
 - Landmarks cost more as the tower grows. The price rises by one base price for every ten floors above the first ten, so the late-game sink keeps pace with a large tower's income. Towers under ten floors pay the same as before. ([#79](https://github.com/ewanc26/tallyhold/pull/79))
 - The "Upgrade elevator" button is now "Upgrade elevator speed", so it reads apart from the new capacity button. ([#75](https://github.com/ewanc26/tallyhold/pull/75))
