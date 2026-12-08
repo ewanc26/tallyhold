@@ -46,12 +46,12 @@ public class HiveSaveTests
     }
 
     [Fact]
-    public void A_version_1_save_re_saves_as_version_4_and_loads_to_the_same_hash()
+    public void A_version_1_save_re_saves_as_version_5_and_loads_to_the_same_hash()
     {
         var game = Loaded(Fixture("save_v1.json"), out _);
         string resaved = SaveFormat.Write(game);
 
-        Assert.Contains("\"schemaVersion\": 4", resaved);
+        Assert.Contains("\"schemaVersion\": 5", resaved);
         var again = Loaded(resaved, out _);
         Assert.Equal(TowerHash.Of(game.State), TowerHash.Of(again.State));
     }

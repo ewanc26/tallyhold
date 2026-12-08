@@ -39,9 +39,10 @@ public static class DayResolver
 
         // 5: income from residents who are content enough to pay rent, and from stocked shops.
         long income = 0;
+        long rent = b.RentFor(s.RentLevel);
         foreach (var r in s.Residents)
         {
-            if (r.Satisfaction.Value >= b.RentSatisfactionThreshold) income += b.RentPerResident;
+            if (r.Satisfaction.Value >= b.RentSatisfactionThreshold) income += rent;
         }
         income += ShopDay.Income(s, b, shopChoices) + OfficeDay.Income(s, b);
         s.Wallet.Earn(income);
@@ -56,6 +57,7 @@ public static class DayResolver
         foreach (var r in s.Residents)
         {
             r.Satisfaction.Add(trips >= s.Residents.Count ? b.CommuteGain : -b.CommuteLoss);
+            r.Satisfaction.Add(b.RentLevels[s.RentLevel].Satisfaction);
         }
         if (shortfall > 0)
         {

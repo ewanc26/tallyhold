@@ -12,6 +12,7 @@ public static class ReasonCodes
     public const string NotAnOffice = "not_an_office";
     public const string NoOpenJobs = "no_open_jobs";
     public const string NoUnemployedResidents = "no_unemployed_residents";
+    public const string InvalidRentLevel = "invalid_rent_level";
 }
 
 /// <summary>The result of a player command: accepted, or rejected with a reason code.</summary>

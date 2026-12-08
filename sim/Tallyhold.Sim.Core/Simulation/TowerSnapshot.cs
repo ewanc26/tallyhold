@@ -20,6 +20,9 @@ public sealed record CostView(
     long ElevatorUpgrade,
     long Restock);
 
+/// <summary>A rent level as the player sees it: the rent a resident pays at it, and the satisfaction change each day.</summary>
+public sealed record RentLevelView(long Rent, int Satisfaction);
+
 /// <summary>A resident as the front-end sees them. Satisfaction is the quantised value, never the raw accumulator.</summary>
 /// <summary>JobFloorId is the office the resident works at, or null while unemployed.</summary>
 public sealed record ResidentView(int Id, int HomeFloorId, int Satisfaction, int? JobFloorId);
@@ -33,6 +36,8 @@ public sealed record TowerSnapshot(
     IReadOnlyList<ResidentView> Residents,
     CostView Costs,
     long UpkeepPerDay,
+    int RentLevel,
+    IReadOnlyList<RentLevelView> RentLevels,
     string StateHash)
 {
     public static TowerSnapshot Of(TowerState s, Balance b) => new(
@@ -50,5 +55,7 @@ public sealed record TowerSnapshot(
             b.ElevatorUpgradeCost,
             b.RestockCost),
         Upkeep.PerDay(s, b),
+        s.RentLevel,
+        b.RentLevels.Select((level, i) => new RentLevelView(b.RentFor(i), level.Satisfaction)).ToList(),
         TowerHash.Of(s));
 }

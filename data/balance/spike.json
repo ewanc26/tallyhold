@@ -17,6 +17,13 @@
   "elevatorRunningCostPerSpeed": 1,
   "shopUpkeep": 2,
   "unpaidSatisfactionLoss": 5,
+  "startingRentLevel": 1,
+  "rentLevels": [
+    { "percent": 60, "satisfaction": 3 },
+    { "percent": 100, "satisfaction": 0 },
+    { "percent": 140, "satisfaction": -3 },
+    { "percent": 200, "satisfaction": -6 }
+  ],
   "floors": {
     "home": { "cost": 30, "capacity": 2, "jobs": 0, "upkeep": 2 },
     "office": { "cost": 30, "capacity": 0, "jobs": 2, "upkeep": 3 },

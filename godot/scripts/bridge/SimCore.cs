@@ -41,6 +41,8 @@ public partial class SimCore : Node
 
     public GDict UpgradeElevator() => ToDict(Sim().UpgradeElevator());
 
+    public GDict SetRentLevel(long level) => ToDict(Sim().SetRentLevel((int)level));
+
     public GDict RestockShop(long floorId) => ToDict(Sim().RestockShop((int)floorId));
 
     public GDict StaffOffice() => ToDict(Sim().StaffOffice());
@@ -313,8 +315,17 @@ public partial class SimCore : Node
             ["residents"] = residents,
             ["costs"] = CostsToDict(s.Costs),
             ["upkeep_per_day"] = s.UpkeepPerDay,
+            ["rent_level"] = s.RentLevel,
+            ["rent_levels"] = RentLevelsToArray(s.RentLevels),
             ["state_hash"] = s.StateHash,
         };
+    }
+
+    private static GArray RentLevelsToArray(IReadOnlyList<RentLevelView> levels)
+    {
+        var array = new GArray();
+        foreach (var level in levels) array.Add(new GDict { ["rent"] = level.Rent, ["satisfaction"] = level.Satisfaction });
+        return array;
     }
 
     private static GDict CostsToDict(CostView costs)

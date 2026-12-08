@@ -15,6 +15,7 @@ public sealed class TowerState
             new Elevator(balance.StartingElevatorSpeed, balance.MaxElevatorSpeed),
             HiveNetwork.Initial(balance.RequireHive()))
     {
+        RentLevel = balance.StartingRentLevel;
     }
 
     /// <summary>Builds a tower from saved parts. Floors, residents and events are added by the caller.</summary>
@@ -27,6 +28,9 @@ public sealed class TowerState
     }
 
     public int Day { get; set; }
+
+    /// <summary>The rent level the player chose, an index into the balance's RentLevels. It is part of the hash and of every save.</summary>
+    public int RentLevel { get; set; }
 
     /// <summary>True when a debug save editor wrote this state. The tag is kept in every later save (brief 7.5).</summary>
     public bool Edited { get; set; }
