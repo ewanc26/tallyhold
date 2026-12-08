@@ -38,8 +38,9 @@ public sealed record ReplayResult(
 ///   seed: "42",
 ///   commands: [{type: "place_floor", kind: "home"}, {type: "end_day"}, ...],
 ///   expectedHashes: [{day: 0, hash: "..."}]   (optional)
-/// Command types are place_floor, upgrade_elevator, restock_shop, staff_office and end_day. A staff_office command
-/// may omit floorId to let the hive choose the office and resident; with floorId it uses that office.
+/// Command types are place_floor, upgrade_elevator, restock_shop, staff_office, set_rent_level (with an integer
+/// 'level'), upgrade_elevator_capacity, add_elevator_car, build_landmark and end_day. A staff_office command may omit
+/// floorId to let the hive choose the office and resident; with floorId it uses that office.
 /// </summary>
 public static class Replay
 {
@@ -139,6 +140,20 @@ public static class Replay
                 return null;
             case "upgrade_elevator":
                 Record(log, type, sim.UpgradeElevator());
+                return null;
+            case "set_rent_level":
+                if (!command.TryGetProperty("level", out var levelValue) || !levelValue.TryGetInt32(out int level))
+                    return "set_rent_level needs an integer 'level'";
+                Record(log, type, sim.SetRentLevel(level));
+                return null;
+            case "upgrade_elevator_capacity":
+                Record(log, type, sim.UpgradeElevatorCapacity());
+                return null;
+            case "add_elevator_car":
+                Record(log, type, sim.AddElevatorCar());
+                return null;
+            case "build_landmark":
+                Record(log, type, sim.BuildLandmark());
                 return null;
             case "restock_shop":
                 return WithFloorId(command, type, id => sim.RestockShop(id), log);
