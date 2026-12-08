@@ -34,6 +34,18 @@ public class LandmarkTests
     }
 
     [Fact]
+    public void The_price_rises_with_the_floors_the_tower_has()
+    {
+        var (b, _) = TestData.Load();
+        var sim = Sim();
+        // Ten floors is one step, so the base price still holds; twenty floors is two steps.
+        for (int i = 0; i < 10; i++) sim.State.Floors.Add(new Tallyhold.Sim.Core.Floors.Floor(sim.State.NextFloorId++, "park", 0, 0));
+        Assert.Equal(b.LandmarkBaseCost, sim.Snapshot().Costs.Landmark);
+        for (int i = 0; i < 10; i++) sim.State.Floors.Add(new Tallyhold.Sim.Core.Floors.Floor(sim.State.NextFloorId++, "park", 0, 0));
+        Assert.Equal(2 * b.LandmarkBaseCost, sim.Snapshot().Costs.Landmark);
+    }
+
+    [Fact]
     public void A_tower_holds_no_more_than_the_maximum_landmarks()
     {
         var (b, _) = TestData.Load();

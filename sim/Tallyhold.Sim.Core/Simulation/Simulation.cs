@@ -102,7 +102,7 @@ public sealed class Simulation
     {
         if (State.Landmarks >= _balance.MaxLandmarks)
             return CommandResult.Reject(ReasonCodes.LandmarkAtMax);
-        if (!State.Wallet.TrySpend(_balance.LandmarkCost(State.Landmarks)))
+        if (!State.Wallet.TrySpend(_balance.LandmarkCost(State.Landmarks, State.Floors.Count)))
             return CommandResult.Reject(ReasonCodes.InsufficientCoins);
 
         State.Landmarks++;

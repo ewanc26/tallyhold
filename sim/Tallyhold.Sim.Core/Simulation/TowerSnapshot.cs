@@ -67,7 +67,7 @@ public sealed record TowerSnapshot(
             b.RestockCost,
             b.ElevatorCapacityUpgradeCost,
             b.ElevatorCarCost,
-            b.LandmarkCost(s.Landmarks)),
+            b.LandmarkCost(s.Landmarks, s.Floors.Count)),
         Upkeep.PerDay(s, b),
         s.RentLevel,
         b.RentLevels.Select((level, i) => new RentLevelView(b.RentFor(i), level.Satisfaction)).ToList(),
