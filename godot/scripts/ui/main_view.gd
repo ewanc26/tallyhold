@@ -121,6 +121,8 @@ func _build_ui() -> void:
 
 	_settings_button = _make_button("Settings  [%s]" % _bindings.hint(&"open_settings"), "settings_button", _open_settings)
 	_settings_button.custom_minimum_size = Vector2(200, 32)
+	_settings_button.icon = UiIcon.texture("gear")
+	_settings_button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_settings_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_settings_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top_bar.add_child(_settings_button)

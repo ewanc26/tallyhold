@@ -1302,6 +1302,10 @@ func _check_action_costs() -> void:
 	ActionRow.show_costs({"coins": 60, "costs": costs})
 	_check(chip.cost() == 50 and chip.affordable(), "a home shows full colour once the purse covers it")
 	_check(button.icon != null and button.icon.get_width() == 24, "a home action wears its 12 pixel icon at 2x")
+	var pause := Button.new()
+	pause.name = "pause_button"
+	ActionRow.wrap(pause)
+	_check(pause.icon != null and pause.icon.get_width() == 24, "the pause action wears its pixel icon")
 	var plain := ActionRow.wrap(Button.new())
 	_check(not plain.chip().visible, "an unpriced action shows no chip")
 	_check(plain.get_child(0).icon == null, "an action with no icon keeps its text alone")
