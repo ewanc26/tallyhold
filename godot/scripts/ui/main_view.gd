@@ -12,6 +12,7 @@ var save_path := "user://save.json"
 
 var _header: TowerHeader
 var _demand: DemandReadout
+var _budget: BudgetReadout
 var _message: StatusLine
 var _shaft: TowerShaft
 var _tower_scroll: ScrollContainer
@@ -112,8 +113,14 @@ func _build_ui() -> void:
 	var top_bar := HBoxContainer.new()
 	top_bar.add_theme_constant_override("separation", 6)
 	column.add_child(top_bar)
+	# One row for the two signals, so the tower keeps its height.
+	var signals := HBoxContainer.new()
+	signals.add_theme_constant_override("separation", 40)
 	_demand = DemandReadout.new()
-	column.add_child(_demand)
+	_budget = BudgetReadout.new()
+	signals.add_child(_demand)
+	signals.add_child(_budget)
+	column.add_child(signals)
 
 	_header = TowerHeader.new()
 	_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -260,12 +267,14 @@ func _open_remap(explicit_opener: Control = null) -> void:
 
 func _start_new_game() -> void:
 	_last_floor_count = -1
+	_budget.clear()
 	_core.NewGame(SEED)
 	_refresh(_core.Snapshot())
 	_default_focus.grab_focus()
 
 
 func _on_game_loaded() -> void:
+	_budget.clear()
 	_refresh(_core.Snapshot())
 	_default_focus.grab_focus()
 
@@ -294,6 +303,7 @@ func _on_day_resolved(payload: Dictionary) -> void:
 	var report: Dictionary = payload["report"]
 	# The last command's feedback belongs to the day it was issued; replace it with the day's summary.
 	_message.show_message(DaySummary.format(report, int(payload["snapshot"]["day"])))
+	_budget.show_day(report)
 	_sfx.play(&"day_end")
 	if int(report["income"]) > 0:
 		_sfx.play(&"coin")
