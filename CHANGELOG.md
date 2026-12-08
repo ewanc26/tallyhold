@@ -9,7 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
-- A line under the top bar says what the tower needs: open jobs, residents out of work and free rooms. Each count is in words, so it reads without colour.
+- A line under the top bar says what the tower needs: open jobs, residents out of work and free rooms. Each count is in words, so it reads without colour. ([#73](https://github.com/ewanc26/tallyhold/pull/73))
 - The sidebar has a rent button that cycles the rent level, and it shows the rent a resident pays and the mood change each day. The top bar shows the tower's upkeep for a day. ([#72](https://github.com/ewanc26/tallyhold/pull/72))
 - The player sets the rent. Four levels (60, 100, 140 and 200 per cent of the base rent) trade income against contentment: a cheap rent keeps residents happier, and a dear one earns more only while they stay above the rent threshold. The level is saved, and older saves load at the starting level. ([#71](https://github.com/ewanc26/tallyhold/pull/71))
 - The tower now has running costs. Each day it pays upkeep for its floors (homes 2, offices 3, parks 1), 2 for each shop, and 1 for each elevator speed tier, after the day's income. The day summary shows the upkeep, and a day that cannot pay it in full says so, and residents lose satisfaction. ([#70](https://github.com/ewanc26/tallyhold/pull/70))
