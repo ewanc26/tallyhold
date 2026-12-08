@@ -16,17 +16,32 @@ func selected() -> String:
 	return _kinds[clampi(_index, 0, _kinds.size() - 1)]
 
 
+## The kind the build button will place, by name: "Build park".
 func text() -> String:
-	return "Build selected: %s" % selected()
+	return "Build %s" % selected()
 
 
-func select_previous() -> String:
+## The kind `offset` steps from the selection, wrapping, so the cycle buttons can name their target.
+func neighbour(offset: int) -> String:
+	if _kinds.is_empty():
+		return selected()
+	return _kinds[posmod(_index + offset, _kinds.size())]
+
+
+## Moves the selection by `step` kinds, wrapping at either end.
+func move(step: int) -> void:
 	if not _kinds.is_empty():
-		_index = posmod(_index - 1, _kinds.size())
-	return text()
+		_index = posmod(_index + step, _kinds.size())
 
 
-func select_next() -> String:
-	if not _kinds.is_empty():
-		_index = posmod(_index + 1, _kinds.size())
-	return text()
+## Writes the labels and icon onto the three buttons, in order: the cycle back, the build, and the cycle forward.
+func apply(buttons: Array[Button]) -> void:
+	buttons[0].text = "< %s" % neighbour(-1)
+	buttons[1].text = text()
+	buttons[2].text = "%s >" % neighbour(1)
+	var icon_name := selected()
+	if ResourceLoader.exists("res://assets/ui/icon_%s.png" % icon_name):
+		buttons[1].icon = UiIcon.texture(icon_name)
+		buttons[1].icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	else:
+		buttons[1].icon = null

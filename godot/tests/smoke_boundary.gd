@@ -85,6 +85,7 @@ func _initialize() -> void:
 	_check_commute()
 	_check_settings_scroll()
 	_check_action_costs()
+	_check_build_picker()
 	_check_header_readout()
 	_check_status_tone()
 	_check_resident_mood()
@@ -1269,6 +1270,26 @@ func _check_header_readout() -> void:
 
 ## A priced sidebar action shows its price from the snapshot and dims while the purse cannot cover it. An unpriced
 ## action shows no chip.
+## The kind picker names the kind it will build, and its cycle buttons name the kinds either side of it.
+func _check_build_picker() -> void:
+	var picker := BuildPicker.new()
+	var buttons: Array[Button] = [Button.new(), Button.new(), Button.new()]
+	var kinds := BuildKinds.discover()
+	_check(kinds.size() >= 2, "the data defines at least two build kinds")
+	if kinds.size() < 2:
+		return
+	picker.apply(buttons)
+	_check(buttons[1].text == "Build %s" % kinds[0], "the build button names the first kind")
+	_check(buttons[2].text == "%s >" % kinds[1], "the forward button names the next kind")
+	_check(buttons[0].text == "< %s" % kinds[kinds.size() - 1], "the back button wraps to the last kind")
+	_check(buttons[1].icon != null, "a kind with an icon shows it on the build button")
+	picker.move(1)
+	picker.apply(buttons)
+	_check(buttons[1].text == "Build %s" % kinds[1], "moving the selection changes the build button")
+	for b in buttons:
+		b.free()
+
+
 func _check_action_costs() -> void:
 	var button := Button.new()
 	button.name = "place_home_button"
