@@ -69,6 +69,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Changed
 
+- Each shop type sets its own upkeep in its file under `data/shops/`. Every shop still costs 2 a day, so nothing changes until the types are tuned apart.
 - Landmarks cost more as the tower grows. The price rises by one base price for every ten floors above the first ten, so the late-game sink keeps pace with a large tower's income. Towers under ten floors pay the same as before. ([#79](https://github.com/ewanc26/tallyhold/pull/79))
 - The "Upgrade elevator" button is now "Upgrade elevator speed", so it reads apart from the new capacity button. ([#75](https://github.com/ewanc26/tallyhold/pull/75))
 - The build-kind picker in the sidebar reads "Build park" rather than "Build selected: park", wears the kind's pixel icon where it has one, and its cycle buttons name the kinds either side ("< pharmacy", "office >"). ([#65](https://github.com/ewanc26/tallyhold/pull/65))

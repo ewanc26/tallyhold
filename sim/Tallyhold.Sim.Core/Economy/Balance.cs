@@ -41,9 +41,6 @@ public sealed record Balance
     /// <summary>Coins a day for each elevator speed tier. The car costs its tier times this, every day.</summary>
     public required long ElevatorRunningCostPerSpeed { get; init; }
 
-    /// <summary>Coins a day for each shop, whatever its type. Floors of a kind pay the upkeep in their FloorSpec.</summary>
-    public required long ShopUpkeep { get; init; }
-
     /// <summary>Satisfaction each resident loses on a day when upkeep could not be paid in full.</summary>
     public required int UnpaidSatisfactionLoss { get; init; }
 
@@ -167,7 +164,6 @@ public sealed record Balance
             OfficeIncomePerJob = JsonFields.Long(r, "officeIncomePerJob"),
             Floors = floors,
             ElevatorRunningCostPerSpeed = JsonFields.Long(r, "elevatorRunningCostPerSpeed"),
-            ShopUpkeep = JsonFields.Long(r, "shopUpkeep"),
             UnpaidSatisfactionLoss = JsonFields.Int(r, "unpaidSatisfactionLoss"),
             RentLevels = rentLevels,
             StartingRentLevel = startingRentLevel,

@@ -19,7 +19,8 @@ public sealed record ShopSpec(
     long PricePerUnit,
     int RestockAmount,
     int NearbyFloorRange,
-    int OutOfStockSatisfactionLoss)
+    int OutOfStockSatisfactionLoss,
+    long Upkeep)
 {
     public const int SupportedSchemaVersion = 1;
 
@@ -44,7 +45,11 @@ public sealed record ShopSpec(
             JsonFields.Long(r, "pricePerUnit"),
             JsonFields.Int(r, "restockAmount"),
             JsonFields.Int(r, "nearbyFloorRange"),
-            JsonFields.Int(r, "outOfStockSatisfactionLoss"));
+            JsonFields.Int(r, "outOfStockSatisfactionLoss"),
+            JsonFields.Long(r, "upkeep"));
+
+        if (spec.Upkeep < 0)
+            throw new InvalidDataException($"shop '{spec.Id}': upkeep must not be negative");
 
         if (spec.DemandPerUnit <= 0)
             throw new InvalidDataException($"shop '{spec.Id}': demandPerUnit must be positive");

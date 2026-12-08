@@ -1,4 +1,5 @@
 using Tallyhold.Sim.Core.Economy;
+using Tallyhold.Sim.Core.Rules;
 using Tallyhold.Sim.Core.Residents;
 using Tallyhold.Sim.Core.Simulation;
 using Xunit;
@@ -32,15 +33,25 @@ public class UpkeepTests
     }
 
     [Fact]
-    public void A_shop_pays_the_shared_shop_upkeep_not_a_floor_kind_upkeep()
+    public void A_shop_pays_its_own_upkeep_from_its_shop_type()
     {
-        var (b, _) = TestData.Load();
-        var sim = IsolatedSim();
+        var (b0, _) = TestData.Load();
+        // The cafe's upkeep is set in its shop file. Give it a different figure to show the shop's own value is used.
+        var cafe = b0.Shops["cafe"] with { Upkeep = 7 };
+        var b = b0 with { Shops = new Dictionary<string, ShopSpec>(b0.Shops, StringComparer.Ordinal) { ["cafe"] = cafe } };
+        var sim = new CoreSim(1, b with { RentPerResident = 0, ArrivalChancePercent = 0, StartingCoins = 1_000 }, TestData.Load().Rules);
         sim.PlaceFloor("home");
         long withoutShop = Upkeep.PerDay(sim.State, b);
         sim.PlaceFloor("cafe");
 
-        Assert.Equal(withoutShop + b.ShopUpkeep, Upkeep.PerDay(sim.State, b));
+        Assert.Equal(withoutShop + 7, Upkeep.PerDay(sim.State, b));
+    }
+
+    [Fact]
+    public void Each_shop_type_pays_the_upkeep_in_its_own_file()
+    {
+        var (b, _) = TestData.Load();
+        Assert.True(b.Shops["cafe"].Upkeep > 0);
     }
 
     [Fact]

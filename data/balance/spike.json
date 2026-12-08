@@ -21,7 +21,6 @@
   "jobSatisfactionGain": 5,
   "officeIncomePerJob": 8,
   "elevatorRunningCostPerSpeed": 1,
-  "shopUpkeep": 2,
   "unpaidSatisfactionLoss": 5,
   "startingRentLevel": 1,
   "landmarkBaseCost": 4000,
