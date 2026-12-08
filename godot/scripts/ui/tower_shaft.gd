@@ -31,6 +31,7 @@ var _step_elapsed := 0.0
 var _travel_from := 0.0
 var _travel_to := 0.0
 var _time_scale := 1.0
+var _doors_open := false
 
 
 func _init() -> void:
@@ -68,31 +69,55 @@ func set_speed(speed: int) -> void:
 
 ## Runs a day's trips. `stops` are floor-row tops in the shaft's coordinates, top floor first, and `floor_ids` gives
 ## each stop's floor id in the same order. At most one visit per floor and VISIT_CAP visits, so the day stays legible.
-## No trips, or no floors, leaves the car at the lobby.
+## No trips, or no floors, sends the car back to the lobby. The car never jumps: a day that arrives while it is
+## still on the way carries on from its current height, and the return to the lobby is measured when it starts.
 func run_day(trips: int, stops: Array = [], floor_ids: Array = []) -> void:
+	# An idle car rests at the lobby, so one that has not been laid out yet starts there.
+	if _step_kind == "" and _plan.is_empty():
+		_car.position.y = _lobby_y()
 	_plan.clear()
 	_step_kind = ""
 	_step_seconds = 0.0
 	_step_elapsed = 0.0
-	_car.position.y = _lobby_y()
+	var away := not _at_lobby()
 
 	if trips <= 0 or stops.is_empty():
-		if _car.is_busy():
-			_car.play_clip(OPEN_CLIP)
-		set_process(false)
+		if not away:
+			if _car.is_busy():
+				_car.play_clip(OPEN_CLIP)
+			set_process(false)
+			return
+		_append_close_if_open(away)
+		_plan.append({"kind": "move", "lobby": true})
+		_plan.append({"kind": "open"})
+		_start_plan()
 		return
 
 	var visits := mini(trips, mini(stops.size(), VISIT_CAP))
-	_plan.append({"kind": "close"})
+	_append_close_if_open(away)
 	for i in visits:
 		_plan.append({"kind": "move", "y": float(stops[i])})
 		_plan.append({"kind": "open", "ding": true, "floor_id": int(floor_ids[i]) if i < floor_ids.size() else -1})
 		_plan.append({"kind": "dwell"})
 		_plan.append({"kind": "close"})
-	_plan.append({"kind": "move", "y": _lobby_y()})
+	_plan.append({"kind": "move", "lobby": true})
 	_plan.append({"kind": "open"})
+	_start_plan()
+
+
+func _start_plan() -> void:
 	set_process(true)
 	_begin_step()
+
+
+## A car on the way has its doors shut, so it only closes them again when they are open (a closed door would flash).
+func _append_close_if_open(away: bool) -> void:
+	if not away or _doors_open:
+		_plan.append({"kind": "close"})
+
+
+func _at_lobby() -> bool:
+	return absf(_car.position.y - _lobby_y()) < 0.5
 
 
 func is_busy() -> bool:
@@ -130,9 +155,11 @@ func _begin_step() -> void:
 	_step_kind = str(step.get("kind", ""))
 	match _step_kind:
 		"close":
+			_doors_open = false
 			_car.play_clip(CLOSE_CLIP)
 			_step_seconds = _clip_seconds(CLOSE_CLIP)
 		"open":
+			_doors_open = true
 			_car.play_clip(OPEN_CLIP)
 			_step_seconds = _clip_seconds(OPEN_CLIP)
 			if bool(step.get("ding", false)):
@@ -145,7 +172,7 @@ func _begin_step() -> void:
 		"move":
 			_car.play_clip(MOVING_CLIP, 0)
 			_travel_from = _car.position.y
-			_travel_to = float(step.get("y", _lobby_y()))
+			_travel_to = _lobby_y() if bool(step.get("lobby", false)) else float(step.get("y", _lobby_y()))
 			_step_seconds = _travel_seconds(_travel_from, _travel_to)
 
 
@@ -183,17 +210,15 @@ func _lobby_y() -> float:
 
 
 ## The car's frame is 288 wide with the car art at x 180..239. Shift it left so that art sits in the shaft column.
+## An idle car rests at the lobby, which moves with the shaft. A car on its way keeps its height, so a resize (for
+## example a floor built mid-day) never drops it; the rest of its trip carries on from there.
 func _place_car() -> void:
 	if _car == null:
 		return
-	_car.position = Vector2(CAR_OFFSET.x, _lobby_y())
-	# A resize moves the rows under the car, so a plan built for the old height is no longer aligned.
-	if _step_kind != "" or not _plan.is_empty():
-		_plan.clear()
-		_step_kind = ""
-		_step_seconds = 0.0
-		_car.play_clip(OPEN_CLIP)
-		set_process(false)
+	if _step_kind == "" and _plan.is_empty():
+		_car.position = Vector2(CAR_OFFSET.x, _lobby_y())
+	else:
+		_car.position.x = CAR_OFFSET.x
 
 
 ## The shaft layer cropped to its opaque 20x48 column, scaled 3x so it tiles once per floor.
