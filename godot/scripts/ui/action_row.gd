@@ -23,6 +23,7 @@ const ICONS := {
 	"restock_shop_button": "crate",
 	"staff_office_button": "staff",
 	"end_day_button": "hourglass",
+	"pause_button": "pause",
 }
 
 static var _priced: Array[ActionRow] = []

@@ -9,6 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
+- Pause and Settings wear pixel icons: two bars for Pause and a gear for Settings, in the top bar and the sidebar.
 - The status line under the tower marks its messages: a check for a finished command, a warning for a refused one, and no icon for a day's summary. The words are unchanged. ([#64](https://github.com/ewanc26/tallyhold/pull/64))
 - Sidebar actions wear pixel-art icons: a house for Build home, a tree for park, an office block, a cafe cup, a lift arrow for the elevator, a crate for restock, a figure for staff and an hourglass for End day. ([#61](https://github.com/ewanc26/tallyhold/pull/61))
 - Sidebar actions show what they cost: a pixel coin and its price sit beside Build home, park, office and cafe, Upgrade elevator and Restock shop. The price is gold when the coins cover it and dimmed when they do not. ([#60](https://github.com/ewanc26/tallyhold/pull/60))

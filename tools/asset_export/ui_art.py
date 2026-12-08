@@ -226,6 +226,14 @@ ICONS = {
         "............", ".oooooooooo.", ".oWWWWWWWWo.", "..oWWWWWWo..", "...oWWWWo...", "....oWWo....",
         "....oggo....", "...oggggo...", "..oggggggo..", "..oooooooo..", "............", "............",
     ],
+    "pause": [
+        "............", "............", "..oooo.oooo.", "..oWWo.oWWo.", "..oWWo.oWWo.", "..oWWo.oWWo.",
+        "..oWWo.oWWo.", "..oWWo.oWWo.", "..oWWo.oWWo.", "..oooo.oooo.", "............", "............",
+    ],
+    "gear": [
+        "............", ".....oo.....", "..oooggooo..", "..oggggggo..", "..oggooggo..", ".oggo..oggo.",
+        ".oggo..oggo.", "..oggooggo..", "..oggggggo..", "..oooggooo..", ".....oo.....", "............",
+    ],
 }
 
 
