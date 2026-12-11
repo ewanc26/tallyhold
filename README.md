@@ -107,3 +107,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+## Support
+
+If you enjoy Tallyhold, you can help keep it going:
+
+- Ko-fi: https://ko-fi.com/ewancroft
+- GitHub Sponsors: https://github.com/sponsors/ewanc26
+- Liberapay: https://liberapay.com/ewanc26/
