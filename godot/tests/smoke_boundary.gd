@@ -8,6 +8,7 @@ const SNAPSHOT_CALLS := 1000
 const END_DAY_CALLS := 200
 const TEST_SETTINGS := "user://smoke_settings.cfg"
 const TEST_SAVE := "user://smoke_menu_save.json"
+const TEST_SUPPORT := "user://smoke_support_notice.cfg"
 
 var _failures: Array[String] = []
 
@@ -37,6 +38,7 @@ func _initialize() -> void:
 	_check_input_bindings()
 	_check_staffing_boundary()
 	await _check_menus(main)
+	await _check_support_notice(main)
 
 	core.NewGame(1)
 	var floor_result: Dictionary = core.PlaceFloor("home")
@@ -647,6 +649,69 @@ func _check_credits(main: Node) -> void:
 	_check(not credits.visible and main_menu.visible and main_credits.has_focus(),
 		"cancel closes the credits screen and returns focus to its menu action")
 	_check(panel != null and panel.visible, "the menu panel returns behind the credits screen")
+
+
+## The support card never shows headless, so it is built directly here. A controller player has to be able to
+## reach both buttons, dismiss it with cancel, and get focus back where it was.
+func _check_support_notice(main: Node) -> void:
+	_remove_saves(TEST_SUPPORT)
+	var opener := main.get_viewport().gui_get_focus_owner()
+	_check(opener != null, "something has focus before the support card shows")
+	var card := await _show_support_card()
+	var buttons := card.find_children("*", "Button", true, false)
+	var never := buttons[0] as Button
+	var dismiss := buttons[1] as Button
+	_check(dismiss.has_focus(), "the support card focuses Dismiss")
+	var panel := card.find_child("SupportCard", true, false) as Control
+	await process_frame
+	_check(Rect2(Vector2.ZERO, main.get_viewport().get_visible_rect().size).encloses(panel.get_global_rect()),
+		"the support card is wholly on screen")
+	if dismiss.has_focus():
+		_press_ui(&"ui_left")
+		_check(never.has_focus(), "left reaches Don't show again")
+		_press_ui(&"ui_up")
+		_check(never.has_focus(), "focus stays inside the support card")
+		_press_ui(&"ui_cancel")
+		_check(not dismiss.is_visible_in_tree() and opener.has_focus(), "cancel dismisses the card and returns focus")
+		var label := card.find_children("*", "Label", true, false)[0] as Label
+		UiText.set_percent(150)
+		_check(label.get_theme_font_size("font_size") == UiText.font(UiText.DEFAULT_FONT_SIZE),
+			"the support card follows the text size")
+		UiText.set_percent(100)
+	card.free()
+
+	card = await _show_support_card()
+	(card.find_children("*", "Button", true, false)[0] as Button).grab_focus()
+	_press_ui(&"ui_accept")
+	var config := ConfigFile.new()
+	_check(config.load(TEST_SUPPORT) == OK and bool(config.get_value("support", "opt_out", false)),
+		"Don't show again saves the opt-out")
+	_check(opener.has_focus(), "opting out returns focus")
+	card.free()
+
+	card = await _show_support_card()
+	opener.grab_focus()
+	_check(not (card.find_children("*", "Button", true, false)[0] as Button).is_visible_in_tree(),
+		"the card closes when focus moves elsewhere")
+	card.free()
+	_remove_saves(TEST_SUPPORT)
+
+
+func _show_support_card() -> Node:
+	var card: Node = (load("res://scripts/ui/support_notice.gd") as GDScript).new()
+	card.set("state_path", TEST_SUPPORT)
+	root.add_child(card)
+	card.call("_build")
+	await process_frame
+	return card
+
+
+func _press_ui(action: StringName) -> void:
+	for pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		root.push_input(event)
 
 
 func _has_joypad_event(action: StringName) -> bool:

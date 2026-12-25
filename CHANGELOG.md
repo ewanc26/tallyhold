@@ -9,7 +9,7 @@ the GitHub release notes, so keep the `## [x.y.z] - date` headings exact.
 
 ### Added
 
-- An occasional support card points to a Support section in the README. It first appears two weeks after the first launch, then at most once every 180 days, and "Don't show again" turns it off. ([#90](https://github.com/ewanc26/tallyhold/pull/90))
+- An occasional support card points to the Credits and support screen; it takes focus, so a controller can use or dismiss it. It first appears two weeks after the first launch, then at most once every 180 days, and "Don't show again" turns it off. ([#90](https://github.com/ewanc26/tallyhold/pull/90))
 - The day's status line says how many residents paid no rent because they were below the rent threshold, so a falling income has a visible cause. ([#84](https://github.com/ewanc26/tallyhold/pull/84))
 - The headless replay runs rent level, elevator capacity, elevator car and landmark commands, so a replay can reproduce a run that uses them. ([#82](https://github.com/ewanc26/tallyhold/pull/82))
 - The tower has a late-game coin sink: landmarks. The sidebar's landmark button builds the next one for a price that rises with each (4,000, then 8,000, and so on, up to six). Each landmark adds one contentment to every resident a day, which lets a tower charge a dearer rent and keep its residents. Saves are format version 7, and older saves load with none. ([#77](https://github.com/ewanc26/tallyhold/pull/77))
