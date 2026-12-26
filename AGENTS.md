@@ -18,6 +18,7 @@ A 2D pixel-art tower-building civilisation game. The simulation core is C# with 
 - Inspect the README, manifests, CI workflows and nearby code before editing.
 - Preserve existing architecture, naming, formatting and error-handling conventions.
 - Use project scripts for validation. Never claim checks you did not run.
+- Build incrementally, using compile and build caching so only what changed is rebuilt. A failed step never restarts the whole build from scratch: fix that step and resume.
 - The core stays integer-only and free of Godot types. `tools/ci/check_core.sh` enforces this.
 - Gameplay numbers and rules live in `data/`, never in code.
 - GDScript files use snake_case. C# files match their class name.
